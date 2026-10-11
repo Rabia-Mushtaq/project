@@ -22,6 +22,22 @@ CogniVoice is an Edge-AI mobile application that measures cognitive stress and p
 6. **Active Interventions & Coping**: Guided 4-7-8 breathing circle, Pomodoro micro-breaks, and pacing recommendations.
 7. **Longitudinal History & Feedback**: Historical session timelines and user prediction feedback.
 
+## Running the Application
+
+To launch CogniVoice on your connected device or emulator:
+
+```bash
+flutter pub get
+flutter run
+```
+
+To run test suites and code analysis:
+
+```bash
+flutter analyze
+flutter test
+```
+
 ## Implementation Plan
 
 Refer to [FRONTEND_PLAN.md](FRONTEND_PLAN.md) for the complete screen-by-screen breakdown, system architecture, data models, and file roadmap.
