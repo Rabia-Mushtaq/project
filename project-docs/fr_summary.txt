@@ -1,0 +1,510 @@
+===========================================
+Table 3.2  Functional Requirement 0120
+===========================================
+Table 3.3  Functional Requirement 0220
+===========================================
+Table 3.4  Functional Requirement 0321
+===========================================
+Table 3.5  Functional Requirement 0421
+===========================================
+Table 3.6  Functional Requirement 0521
+===========================================
+Table 3.7  Functional Requirement 0622
+===========================================
+Table 3.8  Functional Requirement 0722
+===========================================
+Table 3.9  Functional Requirement 0822
+===========================================
+Table 3.10  Functional Requirement 0923
+===========================================
+Table 3.11  Functional Requirement 1023
+===========================================
+Table 3.12  Functional Requirement 1124
+===========================================
+Table 3.13  Functional Requirement 1224
+===========================================
+Table 3.14  Functional Requirement 1324
+===========================================
+Table 3.15  Functional Requirement 1425
+===========================================
+Table 3.16  Functional Requirement 1525
+===========================================
+Table 3.2 Functional Requirement 01
+
+Functional Requirement ID
+
+FR-01
+
+Name
+
+Account Registration and User Authentication
+
+Description
+
+The system should allow a new user to create an account and securely log in to access personalized stress monitoring features.
+
+Input
+
+Name, email/username, password
+
+Output
+
+Authenticated user session and user profile
+
+Precondition
+
+App installed and registration/login screen accessible
+
+Postcondition
+
+User account is created or authenticated and dashboard access is granted - email sent to user for confirmation
+===========================================
+Table 3.3 Functional Requirement 02
+
+Functional Requirement ID
+
+FR-02
+
+Name
+
+Voice Input
+
+Description
+
+The system should allow the user to input voice
+
+Input
+
+Microphone audio stream
+
+Output
+
+Captured audio clip and saved in Database
+
+Precondition
+
+User is logged in and microphone input permission is available
+
+Postcondition
+
+User input is stored and made available for further analysis -success message is displayed
+===========================================
+Table 3.4 Functional Requirement 03
+
+Functional Requirement ID
+
+FR-03
+
+Name
+
+Survey Input
+
+Description
+
+The system should present a short questionnaire so the user can report stress-related feelings when needed.
+
+Input
+
+User responses on PSS-4 questionnaire
+
+Output
+
+Completed questionnaire response set
+
+Precondition
+
+User is logged in and questionnaire screen is available
+
+Postcondition
+
+Responses are stored and forwarded for questionnaire analysis
+===========================================
+Table 3.5 Functional Requirement 04
+
+Functional Requirement ID
+
+FR-04
+
+Name
+
+Voice Input Analysis
+
+Description
+
+The system should analyze the submitted voice input to prepare it for stress and emotion assessment.
+
+Input
+
+Recorded audio clip
+
+Output
+
+Processed input data for downstream modules
+
+Precondition
+
+Raw user input is available in the current session
+
+Postcondition
+
+Prepared data is available for transcription, feature extraction, analysis
+===========================================
+Table 3.6 Functional Requirement 05
+
+Functional Requirement ID
+
+FR-05
+
+Name
+
+Voice-to-Text Conversion
+
+Description
+
+The system should convert recorded speech into text to support linguistic and sentiment analysis.
+
+Input
+
+Recorded voice sample
+
+Output
+
+Transcribed text
+
+Precondition
+
+A valid audio recording is available
+
+Postcondition
+
+Transcript is stored and ready for linguistic analysis
+===========================================
+Table 3.7 Functional Requirement 06
+
+Functional Requirement ID
+
+FR-06
+
+Name
+
+Acoustic Feature Extraction
+
+Description
+
+The system should extract relevant speech features 
+
+Input
+
+Recorded voice sample
+
+Output
+
+Acoustic feature vector
+
+Precondition
+
+A valid audio recording is available for processing
+
+Postcondition
+
+Extracted features are stored and forwarded to prediction models
+===========================================
+Table 3.8 Functional Requirement 07
+
+Functional Requirement ID
+
+FR-07
+
+Name
+
+Survey Analysis
+
+Description
+
+The system should analyze questionnaire responses to estimate the user's subjective stress condition.
+
+Input
+
+Completed questionnaire responses
+
+Output
+
+Questionnaire-based stress score
+
+Precondition
+
+Questionnaire has been completed
+
+Postcondition
+
+Score is stored and can be combined with voice/text-based indicators
+===========================================
+Table 3.9 Functional Requirement 08
+
+Functional Requirement ID
+
+FR-08
+
+Name
+
+Stress Level Prediction
+
+Description
+
+The system should predict the user's stress level using analyzed voice, text, and questionnaire data.
+
+Input
+
+Feature vector, transcript/text analysis results, questionnaire score
+
+Output
+
+Stress score and stress category
+
+Precondition
+
+Required analysis outputs are available
+
+Postcondition
+
+Predicted stress level is stored with a timestamp and shown to the user
+===========================================
+Table 3.10 Functional Requirement 09
+
+Functional Requirement ID
+
+FR-09
+
+Name
+
+Productivity Level Prediction
+
+Description
+
+The system should estimate the user's productivity level based on stress indicators and task-related activity data.
+
+Input
+
+Stress indicators, task status, productivity-related records
+
+Output
+
+Productivity score or category
+
+Precondition
+
+Stress assessment and task data are available
+
+Postcondition
+
+Predicted productivity level is stored and made available for dashboard visualization
+===========================================
+Table 3.11 Functional Requirement 10
+
+Functional Requirement ID
+
+FR-10
+
+Name
+
+Stress History Storage
+
+Description
+
+The system should store stress-related records over time to support longitudinal analysis of overall stress patterns.
+
+Input
+
+Stress scores, timestamps, session data, task data
+
+Output
+
+Historical records in local database
+
+Precondition
+
+Local storage/database is available
+
+Postcondition
+
+Records are securely saved and can be retrieved for future analysis
+===========================================
+Table 3.12 Functional Requirement 11
+
+Functional Requirement ID
+
+FR-11
+
+Name
+
+User Feedback Submission
+
+Description
+
+The system should allow users to provide feedback about app experience and prediction usefulness.
+
+Input
+
+User rating, comments, or correction feedback
+
+Output
+
+Stored feedback record
+
+Precondition
+
+User is logged in and feedback form is available
+
+Postcondition
+
+Feedback is saved for review and future system improvement
+===========================================
+Table 3.13 Functional Requirement 12
+
+Functional Requirement ID
+
+FR-12
+
+Name
+
+Stress and Productivity Visualization
+
+Description
+
+The system should visualize the user's stress and productivity levels using charts, dashboards, and trends.
+
+Input
+
+Historical stress and productivity records
+
+Output
+
+Graphs, charts, and dashboard insights
+
+Precondition
+
+Sufficient historical data is available
+
+Postcondition
+
+Dashboard is updated with the latest visual analytics
+===========================================
+Table 3.14 Functional Requirement 13
+
+Functional Requirement ID
+
+FR-13
+
+Name
+
+Task Management
+
+Description
+
+The system should allow the user to create, edit, and delete tasks for daily planning and productivity tracking.
+
+Input
+
+Task title, description, due date, priority, and status
+
+Output
+
+Created, updated, or deleted task record
+
+Precondition
+
+User is logged in and task management screen is available
+
+Postcondition
+
+Task list is updated and the changes are saved successfully
+===========================================
+Table 3.15 Functional Requirement 14
+
+Functional Requirement ID
+
+FR-14
+
+Name
+
+Task Timer Control
+
+Description
+
+The system should provide timer options for tasks and allow the user to start and pause the timer while working on a task.
+
+Input
+
+Selected task, timer duration, and start/pause action
+
+Output
+
+Running or paused timer state with tracked task time
+
+Precondition
+
+User is logged in and at least one task exists
+
+Postcondition
+
+Timer state and elapsed time are saved and reflected in the task record
+===========================================
+Table 3.16 Functional Requirement 15
+
+Functional Requirement ID
+
+FR-15
+
+Name
+
+Personalized Recommendations
+
+Description
+
+The system should provide personalized recommendations or interventions based on detected stress, emotion, and productivity status
+
+Input
+
+Stress level, emotion label, productivity score, history patterns
+
+Output
+
+Personalized recommendation, alert, or coping suggestion
+
+Precondition
+
+Current assessment results are available
+
+Postcondition
+
+Recommendation is displayed to the user and logged in history when applicable
+
+Non-Functional Requirements
+
+Non-functional requirements specify the "quality attributes" of the system, defining how the system should perform rather than what it does.
+
+Privacy & Security (NFR-01): As the system works with biometric voice data, all audio processing and feature extraction must happen on the device itself. To follow 2026 data ethics standards, raw audio must be deleted right away after processing [11].
+
+Performance & Latency (NFR-02): 2. The vocal analysis inference (using TensorFlow Lite) must finish in less than five seconds so that users can have a seamless experience during high-pressure work sessions.
+
+Usability (NFR-03): The application must feature a low-friction UI, requiring no more than three taps for a user to start a "Stress Check" or log a completed task.
+
+Reliability (NFR-04): The system must accurately differentiate between background environmental noise and the user's vocal biomarkers to maintain a classification accuracy of at least 75% [12].
+
+Requirements Baseline
+
+The Requirements Baseline is the list of features that will be included in the initial prototype of CogniVoice. It acts as a "Fixed Point" for development. For this FYP, the baseline includes:
+
+The core Acoustic Feature Extraction module.
+
+The PSS-4 validation survey integration. 
+
+The Task-List manager with difficulty categorization.
+
+The Yerkes-Dodson Visualization dashboard.
+
+Any feature requested beyond this (multiplayer productivity modes) is considered "Out of Scope" for the initial delivery.
+
+Need to Feature Mapping
+
+Below is the table showing the feature mapping between the User Needs (UN) for the system stated in
