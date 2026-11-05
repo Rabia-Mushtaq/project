@@ -5,6 +5,7 @@ import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/stress_assessment_controller.dart';
 import '../widgets/acoustic_metrics_grid.dart';
@@ -19,15 +20,18 @@ class VoiceRecordingView extends StatelessWidget {
     final ctrl = context.watch<StressAssessmentController>();
 
     final isRecording = ctrl.recordingState == RecordingState.recording;
+    final isRecorded = ctrl.recordingState == RecordingState.recorded;
     final isAnalyzing = ctrl.recordingState == RecordingState.analyzing;
     final isDone = ctrl.recordingState == RecordingState.completed;
+    final hasError = ctrl.recordingState == RecordingState.error;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Voice Stress Check'),
+        title: const Text('WavLM AI Stress Lab'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Reset Recording',
             onPressed: () => ctrl.reset(),
           ),
         ],
@@ -57,7 +61,7 @@ class VoiceRecordingView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
-                            'Read Aloud',
+                            'WavLM 16kHz',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -77,49 +81,117 @@ class VoiceRecordingView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.sm),
                     Text(
-                      'Maintain your ordinary conversational tone and speak continuously for 5-8 seconds.',
+                      'Speak naturally for 3-8 seconds. The audio is streamed to the backend WavLM model.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppDimensions.xl),
+              const SizedBox(height: AppDimensions.lg),
 
               // Waveform Display
               AudioWaveformWidget(
                 isRecording: isRecording,
-                height: 80,
+                height: 70,
               ),
               const SizedBox(height: AppDimensions.base),
 
-              // Recording Timer or Status
-              Text(
-                isRecording
-                    ? 'Recording: 00:0${ctrl.recordingSeconds} / 00:08'
-                    : (isAnalyzing
-                        ? 'Edge-AI Extracting Biomarkers (<3s)...'
-                        : (isDone ? 'Acoustic Features Extracted' : 'Tap to Start Speaking')),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: isRecording ? AppColors.secondary : null,
-                  fontWeight: FontWeight.w600,
+              // Recording Status & Duration Display
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: isRecording
+                      ? AppColors.highStress.withValues(alpha: 0.12)
+                      : (isDone
+                          ? AppColors.flowState.withValues(alpha: 0.12)
+                          : theme.cardTheme.color),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isRecording
+                        ? AppColors.highStress.withValues(alpha: 0.4)
+                        : (isDone ? AppColors.flowState.withValues(alpha: 0.4) : AppColors.darkBorder),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isRecording
+                            ? AppColors.highStress
+                            : (isAnalyzing
+                                ? AppColors.warning
+                                : (isDone ? AppColors.flowState : AppColors.primary)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      isRecording
+                          ? 'Recording: 00:0${ctrl.recordingSeconds} / 00:10'
+                          : (isRecorded
+                              ? 'Audio Recorded (${ctrl.recordingSeconds}s) - Ready to Submit'
+                              : (isAnalyzing
+                                  ? 'WavLM Model Running Inference...'
+                                  : (isDone
+                                      ? 'AI Prediction Completed'
+                                      : 'Microphone Ready'))),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: isRecording ? AppColors.highStress : null,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
 
-              // Big Animated Mic Button
+              // Error banner if any
+              if (hasError && ctrl.errorMessage != null) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                    border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          ctrl.errorMessage!,
+                          style: const TextStyle(color: AppColors.error, fontSize: 12),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.refresh_rounded, color: AppColors.error, size: 20),
+                        onPressed: () => ctrl.reset(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.lg),
+              ],
+
+              // Central Animated Mic Button
               GestureDetector(
                 onTap: isAnalyzing
                     ? null
                     : () {
                         if (isRecording) {
-                          ctrl.stopAndExtractFeatures();
-                        } else {
+                          ctrl.stopRecording();
+                        } else if (!isDone) {
                           ctrl.startRecording();
                         }
                       },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.all(28),
+                  padding: const EdgeInsets.all(26),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
@@ -138,32 +210,152 @@ class VoiceRecordingView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    isRecording
-                        ? Icons.stop_rounded
-                        : (isDone ? Icons.check_rounded : Icons.mic_rounded),
-                    size: 52,
-                    color: Colors.white,
-                  ),
+                  child: isAnalyzing
+                      ? const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 3.5,
+                          ),
+                        )
+                      : Icon(
+                          isRecording
+                              ? Icons.stop_rounded
+                              : (isDone ? Icons.check_rounded : Icons.mic_rounded),
+                          size: 48,
+                          color: Colors.white,
+                        ),
                 ),
               ),
-              const SizedBox(height: AppDimensions.base),
+              const SizedBox(height: AppDimensions.md),
 
-              Text(
-                AppStrings.privacyNotice,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+              // Explicit Action Buttons: Start Recording, Stop Recording, Submit Audio
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isRecording ? Colors.grey : AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    ),
+                    icon: const Icon(Icons.mic, size: 16),
+                    label: const Text('Start Recording', style: TextStyle(fontSize: 12)),
+                    onPressed: (isRecording || isAnalyzing) ? null : () => ctrl.startRecording(),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isRecording ? AppColors.highStress : Colors.grey,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    ),
+                    icon: const Icon(Icons.stop, size: 16),
+                    label: const Text('Stop Recording', style: TextStyle(fontSize: 12)),
+                    onPressed: isRecording ? () => ctrl.stopRecording() : null,
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: (isRecorded || isDone) ? AppColors.flowState : Colors.grey,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    ),
+                    icon: isAnalyzing
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.upload_rounded, size: 16),
+                    label: const Text('Submit Audio', style: TextStyle(fontSize: 12)),
+                    onPressed: (isRecorded && !isAnalyzing) ? () => ctrl.submitAudioToBackend() : null,
+                  ),
+                ],
               ),
-              const SizedBox(height: AppDimensions.xl),
+              const SizedBox(height: AppDimensions.lg),
 
-              // Extracted Features Display
+              // --- AI STRESS PREDICTION RESULT CARD ---
+              if (isDone && ctrl.predictedStressLabel != null) ...[
+                AppCard(
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 20),
+                              const SizedBox(width: 8),
+                              Text(
+                                'WavLM AI Stress Prediction',
+                                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                          StatusBadge(label: ctrl.predictedStressLabel!),
+                        ],
+                      ),
+                      const Divider(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          Column(
+                            children: [
+                              Text(
+                                'Predicted Stress',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                ctrl.predictedStressLabel!,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                                      ? AppColors.highStress
+                                      : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
+                                          ? AppColors.flowState
+                                          : AppColors.moderateStress),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Container(width: 1, height: 40, color: theme.dividerColor),
+                          Column(
+                            children: [
+                              Text(
+                                'Model Confidence',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${ctrl.predictedConfidenceScore?.toStringAsFixed(1)}%',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.lg),
+              ],
+
+              // Acoustic Metrics Display
               if (isDone && ctrl.extractedFeatures != null) ...[
                 AcousticMetricsGrid(features: ctrl.extractedFeatures!),
-                const SizedBox(height: AppDimensions.xl),
+                const SizedBox(height: AppDimensions.lg),
                 CustomButton(
                   label: ctrl.mode == AssessmentMode.combined
                       ? 'Continue to PSS-4 Questionnaire'
-                      : 'Finalize & View Stress Score',
+                      : 'Finalize & View Comprehensive Report',
                   icon: Icons.arrow_forward_rounded,
                   onPressed: () async {
                     if (ctrl.mode == AssessmentMode.combined) {

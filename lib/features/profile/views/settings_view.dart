@@ -67,13 +67,16 @@ class SettingsView extends StatelessWidget {
               Text('Interface Preferences', style: theme.textTheme.titleMedium),
               const SizedBox(height: AppDimensions.sm),
               AppCard(
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Dark Mode Display'),
-                  subtitle: const Text('Saves OLED battery and reduces visual eye fatigue'),
-                  value: profile.isDarkMode,
-                  activeThumbColor: AppColors.primary,
-                  onChanged: (val) => profile.toggleTheme(val),
+                child: Material(
+                  color: Colors.transparent,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Dark Mode Display'),
+                    subtitle: const Text('Saves OLED battery and reduces visual eye fatigue'),
+                    value: profile.isDarkMode,
+                    activeThumbColor: AppColors.primary,
+                    onChanged: (val) => profile.toggleTheme(val),
+                  ),
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
@@ -81,22 +84,25 @@ class SettingsView extends StatelessWidget {
               Text('Biometric Privacy & Ethics', style: theme.textTheme.titleMedium),
               const SizedBox(height: AppDimensions.sm),
               AppCard(
-                child: Column(
-                  children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.shield_outlined, color: AppColors.flowState),
-                      title: const Text('Zero Cloud Voice Streaming'),
-                      subtitle: const Text('Audio is processed strictly on device. No audio files are sent over the network.'),
-                    ),
-                    const Divider(),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.delete_sweep_outlined, color: AppColors.warning),
-                      title: const Text('Immediate Raw Audio Purge'),
-                      subtitle: const Text('Raw PCM microphone buffers are wiped immediately once Jitter and MFCCs are computed.'),
-                    ),
-                  ],
+                child: Material(
+                  color: Colors.transparent,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.shield_outlined, color: AppColors.flowState),
+                        title: const Text('Zero Cloud Voice Streaming'),
+                        subtitle: const Text('Audio is processed strictly on device. No audio files are sent over the network.'),
+                      ),
+                      const Divider(),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.delete_sweep_outlined, color: AppColors.warning),
+                        title: const Text('Immediate Raw Audio Purge'),
+                        subtitle: const Text('Raw PCM microphone buffers are wiped immediately once Jitter and MFCCs are computed.'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
@@ -105,27 +111,30 @@ class SettingsView extends StatelessWidget {
               const SizedBox(height: AppDimensions.sm),
               AppCard(
                 padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.info_outline, color: AppColors.primaryLight),
-                      title: const Text('Project & Authors'),
-                      subtitle: const Text('KFUEIT BSCS Final Year Project 2026'),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => _showAboutDialog(context),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.menu_book_outlined, color: AppColors.secondary),
-                      title: const Text('Methodology References'),
-                      subtitle: const Text('Ahmed (2024), Yerkes & Dodson (1908), Cohen PSS-4'),
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Methodology based on Chapter 4 System Architecture.')),
-                        );
-                      },
-                    ),
-                  ],
+                child: Material(
+                  color: Colors.transparent,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.info_outline, color: AppColors.primaryLight),
+                        title: const Text('Project & Authors'),
+                        subtitle: const Text('KFUEIT BSCS Final Year Project 2026'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _showAboutDialog(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.menu_book_outlined, color: AppColors.secondary),
+                        title: const Text('Methodology References'),
+                        subtitle: const Text('Ahmed (2024), Yerkes & Dodson (1908), Cohen PSS-4'),
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Methodology based on Chapter 4 System Architecture.')),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: AppDimensions.xxl),

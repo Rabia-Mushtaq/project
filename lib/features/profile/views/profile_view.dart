@@ -189,19 +189,22 @@ class _MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: (iconColor ?? AppColors.primary).withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: (iconColor ?? AppColors.primary).withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+          ),
+          child: Icon(icon, color: iconColor ?? AppColors.primaryLight, size: 20),
         ),
-        child: Icon(icon, color: iconColor ?? AppColors.primaryLight, size: 20),
+        title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontSize: 14)),
+        subtitle: Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(fontSize: 12)),
+        trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+        onTap: onTap,
       ),
-      title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontSize: 14)),
-      subtitle: Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(fontSize: 12)),
-      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-      onTap: onTap,
     );
   }
 }

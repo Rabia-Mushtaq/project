@@ -16,13 +16,16 @@ class TaskController extends ChangeNotifier {
   List<TaskModel> _tasks = [];
   List<TaskModel> get tasks => _tasks;
 
+  List<TaskModel> get pendingTasks => _tasks.where((t) => t.isPending).toList();
+  List<TaskModel> get completedTasks => _tasks.where((t) => t.isCompleted).toList();
+
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
 
-  TaskDifficulty? _difficultyFilter;
-  TaskDifficulty? get difficultyFilter => _difficultyFilter;
+  String _priorityFilter = 'All'; // All, Low, Medium, High
+  String get priorityFilter => _priorityFilter;
 
-  TaskStatus? _statusFilter;
+  TaskStatus? _statusFilter; // null means All, TaskStatus.todo, TaskStatus.completed
   TaskStatus? get statusFilter => _statusFilter;
 
   // Focus Timer state
@@ -42,7 +45,7 @@ class TaskController extends ChangeNotifier {
 
     _tasks = await _repo.getTasks(
       query: _searchQuery,
-      difficulty: _difficultyFilter,
+      priority: _priorityFilter == 'All' ? null : _priorityFilter,
       status: _statusFilter,
     );
 
@@ -55,8 +58,8 @@ class TaskController extends ChangeNotifier {
     loadTasks();
   }
 
-  void setDifficultyFilter(TaskDifficulty? d) {
-    _difficultyFilter = d;
+  void setPriorityFilter(String p) {
+    _priorityFilter = p;
     loadTasks();
   }
 
@@ -68,13 +71,25 @@ class TaskController extends ChangeNotifier {
   Future<void> addTask({
     required String title,
     required String description,
-    required TaskDifficulty difficulty,
+    required String priority,
+    DateTime? dueDate,
   }) async {
+    TaskDifficulty diff = TaskDifficulty.medium;
+    if (priority.toLowerCase() == 'low') diff = TaskDifficulty.low;
+    if (priority.toLowerCase() == 'high') diff = TaskDifficulty.high;
+
     await _repo.addTask(
       title: title,
       description: description,
-      difficulty: difficulty,
+      difficulty: diff,
+      priority: priority,
+      dueDate: dueDate,
     );
+    await loadTasks();
+  }
+
+  Future<void> updateTask(TaskModel updated) async {
+    await _repo.updateTask(updated);
     await loadTasks();
   }
 

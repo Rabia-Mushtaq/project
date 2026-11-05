@@ -1,0 +1,32 @@
+from typing import Optional
+from pydantic import BaseModel, Field
+
+class TaskBase(BaseModel):
+    title: str = Field(..., min_length=1, description="Task title")
+    description: Optional[str] = Field(default="", description="Task description")
+    priority: str = Field(default="Medium", description="Priority level: Low, Medium, High")
+    due_date: Optional[str] = Field(default=None, description="ISO-8601 formatted due date and time")
+
+class TaskCreate(TaskBase):
+    difficulty_weight: Optional[int] = Field(default=2, description="Cognitive difficulty weight 1-3")
+
+class TaskUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    status: Optional[str] = None
+    due_date: Optional[str] = None
+    elapsed_seconds: Optional[int] = None
+    difficulty_weight: Optional[int] = None
+
+class TaskResponse(BaseModel):
+    task_id: str
+    title: str
+    description: str
+    priority: str
+    status: str
+    due_date: Optional[str] = None
+    created_at: str
+    completed_at: Optional[str] = None
+    elapsed_seconds: int = 0
+    difficulty_weight: int = 2

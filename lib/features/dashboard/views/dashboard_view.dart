@@ -7,10 +7,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/metric_card.dart';
 import '../../../core/widgets/status_badge.dart';
-import '../../../data/models/task_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../auth/controllers/auth_controller.dart';
-import '../../tasks/controllers/task_controller.dart';
 import '../controllers/dashboard_controller.dart';
 import '../widgets/cognitive_status_card.dart';
 import '../widgets/mini_yerkes_widget.dart';
@@ -54,13 +52,47 @@ class DashboardView extends StatelessWidget {
           ],
         ),
         actions: [
+          // Backend Connection Indicator
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: dashboard.backendConnected
+                  ? AppColors.flowState.withValues(alpha: 0.15)
+                  : Colors.grey.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
+                width: 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  dashboard.backendConnected ? 'Backend Live' : 'Local Mock',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
           IconButton(
-            icon: const Icon(Icons.notifications_none_rounded),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('All paralinguistic privacy buffers are active & protected.')),
-              );
-            },
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh Dashboard',
+            onPressed: () => dashboard.refresh(),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -90,6 +122,154 @@ class DashboardView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.lg),
 
+              // --- FEATURE 6: PRODUCTIVITY & TASK METRICS DASHBOARD CARD ---
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Icons.analytics_rounded, color: AppColors.primary, size: 20),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Productivity & Task Metrics',
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            if (onNavigateTab != null) onNavigateTab!(2);
+                          },
+                          child: const Text('All Tasks', style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppDimensions.md),
+
+                    // Productivity Formula Status Banner
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.25)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.secondary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Productivity Label:',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
+                                ),
+                                Text(
+                                  dashboard.productivityLabel,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.secondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppDimensions.md),
+
+                    // 3-Column Task Stats Row (Total, Completed, Pending)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatItem(
+                            context,
+                            title: 'Total Tasks',
+                            count: dashboard.totalTasks.toString(),
+                            icon: Icons.list_alt_rounded,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Container(width: 1, height: 40, color: theme.dividerColor),
+                        Expanded(
+                          child: _buildStatItem(
+                            context,
+                            title: 'Completed',
+                            count: dashboard.completedTasks.toString(),
+                            icon: Icons.check_circle_rounded,
+                            color: AppColors.flowState,
+                          ),
+                        ),
+                        Container(width: 1, height: 40, color: theme.dividerColor),
+                        Expanded(
+                          child: _buildStatItem(
+                            context,
+                            title: 'Pending',
+                            count: dashboard.pendingTasks.toString(),
+                            icon: Icons.pending_actions_rounded,
+                            color: AppColors.warning,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppDimensions.md),
+
+                    // Task Completion Progress Bar
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Task Completion Rate',
+                              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              '${dashboard.completionPercentage.toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.flowState,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: (dashboard.completionPercentage / 100.0).clamp(0.0, 1.0),
+                            minHeight: 8,
+                            backgroundColor: AppColors.flowState.withValues(alpha: 0.15),
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.flowState),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppDimensions.lg),
+
               // 2x2 Metric Tiles Grid
               Row(
                 children: [
@@ -97,11 +277,11 @@ class DashboardView extends StatelessWidget {
                     child: MetricCard(
                       title: AppStrings.stressIndex,
                       value: '${dashboard.currentStressIndex.toInt()}/100',
-                      subtitle: '${dashboard.currentStressLabel} Strain',
+                      subtitle: dashboard.currentStressLabel,
                       icon: Icons.monitor_heart_outlined,
-                      iconColor: dashboard.currentStressLabel == 'High'
+                      iconColor: dashboard.currentStressLabel.toLowerCase().contains('high')
                           ? AppColors.highStress
-                          : (dashboard.currentStressLabel == 'Moderate'
+                          : (dashboard.currentStressLabel.toLowerCase().contains('mod')
                               ? AppColors.moderateStress
                               : AppColors.lowStress),
                       onTap: () {
@@ -131,7 +311,7 @@ class DashboardView extends StatelessWidget {
                     child: MetricCard(
                       title: AppStrings.focusMinutes,
                       value: '${dashboard.focusMinutesTotal}m',
-                      subtitle: 'Active today',
+                      subtitle: 'Active focus',
                       icon: Icons.timer_outlined,
                       iconColor: AppColors.primary,
                       onTap: () {
@@ -144,7 +324,7 @@ class DashboardView extends StatelessWidget {
                     child: MetricCard(
                       title: AppStrings.tasksDone,
                       value: '${dashboard.completedTasksCount}',
-                      subtitle: 'Total finished',
+                      subtitle: 'Completed tasks',
                       icon: Icons.check_circle_outline,
                       iconColor: AppColors.flowState,
                       onTap: () {
@@ -240,126 +420,104 @@ class DashboardView extends StatelessWidget {
               const SizedBox(height: AppDimensions.sm),
               SizedBox(
                 height: 125,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: dashboard.recentStress.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: AppDimensions.md),
-                  itemBuilder: (context, index) {
-                    final item = dashboard.recentStress[index];
-                    return SizedBox(
-                      width: 200,
-                      child: AppCard(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                StatusBadge(label: item.stressLabel),
-                                Text(
-                                  Formatters.formatTime(item.dateTime),
-                                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              'Confidence: ${(item.confidenceScore * 100).toInt()}%',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Jitter: ${item.jitterVal}%', style: const TextStyle(fontSize: 10)),
-                                Text('Shimmer: ${item.shimmerVal}%', style: const TextStyle(fontSize: 10)),
-                              ],
-                            ),
-                          ],
+                child: dashboard.recentStress.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No stress checks yet today. Tap "Check Now" above.',
+                          style: theme.textTheme.bodySmall,
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: AppDimensions.xl),
-
-              // Quick Priority Tasks
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Priority Tasks', style: theme.textTheme.titleMedium),
-                  TextButton(
-                    onPressed: () {
-                      if (onNavigateTab != null) onNavigateTab!(2);
-                    },
-                    child: const Text('Manage'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppDimensions.sm),
-              Consumer<TaskController>(
-                builder: (context, taskCtrl, _) {
-                  final tasks = taskCtrl.tasks.take(3).toList();
-                  if (tasks.isEmpty) {
-                    return const Text('No tasks available.');
-                  }
-                  return Column(
-                    children: tasks.map((t) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppDimensions.sm),
-                        child: AppCard(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          child: Row(
-                            children: [
-                              Checkbox(
-                                value: t.status == TaskStatus.completed,
-                                activeColor: AppColors.flowState,
-                                onChanged: (_) => taskCtrl.toggleComplete(t.taskId),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      t.title,
-                                      style: theme.textTheme.titleSmall?.copyWith(
-                                        decoration: t.status == TaskStatus.completed
-                                            ? TextDecoration.lineThrough
-                                            : null,
+                      )
+                    : ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: dashboard.recentStress.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: AppDimensions.md),
+                        itemBuilder: (context, index) {
+                          final item = dashboard.recentStress[index];
+                          return SizedBox(
+                            width: 230,
+                            child: AppCard(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                        child: StatusBadge(label: item.stressLabel),
                                       ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        Formatters.formatTime(item.dateTime),
+                                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                                      ),
+                                    ],
+                                  ),
+                                  Text(
+                                    'Confidence: ${(item.confidenceScore * 100).toInt()}%',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    Text(
-                                      '${t.difficultyLabel} Difficulty - ${t.velocityScore.toStringAsFixed(1)} Velocity',
-                                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'Jitter: ${item.jitterVal}%',
+                                          style: const TextStyle(fontSize: 10),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Shimmer: ${item.shimmerVal}%',
+                                          style: const TextStyle(fontSize: 10),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.timer_outlined, size: 20),
-                                onPressed: () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    AppRoutes.focusTimer,
-                                    arguments: t,
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
+                            ),
+                          );
+                        },
+                      ),
               ),
               const SizedBox(height: AppDimensions.xxl),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildStatItem(
+    BuildContext context, {
+    required String title,
+    required String count,
+    required IconData icon,
+    required Color color,
+  }) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 4),
+          Text(
+            count,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          Text(
+            title,
+            style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+          ),
+        ],
       ),
     );
   }

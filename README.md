@@ -1,6 +1,6 @@
 # CogniVoice: AI-Based Cognitive Stress and Productivity Prediction System
 
-Final Year Project (FYP) Mobile Application in Flutter (Frontend Only).
+Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backend & WavLM AI Model.
 
 ## Project Overview
 
@@ -10,34 +10,175 @@ Final Year Project (FYP) Mobile Application in Flutter (Frontend Only).
 - **Supervisor**: Mam Humaira Anwer
 - **Year**: 2026
 
-CogniVoice is an Edge-AI mobile application that measures cognitive stress and predicts productivity by analyzing paralinguistic vocal biomarkers (Jitter, Shimmer, Pitch variability, MFCCs), validated with PSS-4 psychometric surveys and task velocity. Cognitive state is mapped against the Yerkes-Dodson Law to help users maintain an optimal Flow State while avoiding burnout.
+CogniVoice is an AI-powered system that measures cognitive stress and tracks productivity by analyzing paralinguistic vocal biomarkers using WavLM Base and a custom classification head (`best_head.pk` / `best_head.pt`). It integrates validated PSS-4 psychometric surveys, SQLite persistent task management, and Yerkes-Dodson Law productivity curves.
 
-## Core Features (Mapped to FR-01 - FR-15)
+---
 
-1. **Privacy-First Voice Stress Check**: On-device acoustic feature extraction (Jitter, Shimmer, Pitch F0, MFCCs) with immediate deletion of raw audio data.
-2. **PSS-4 Psychometric Survey**: Validated 4-item Perceived Stress Scale questionnaire.
-3. **Multi-Modal Stress Prediction**: Triangulated scoring combining vocal biomarkers, sentiment context, and survey scores.
-4. **Task Management & Focus Timer**: Task tracking with difficulty weights and focus stopwatch to measure task velocity.
-5. **Yerkes-Dodson Productivity Visualization**: Interactive inverted-U curve correlating cognitive arousal with performance velocity.
-6. **Active Interventions & Coping**: Guided 4-7-8 breathing circle, Pomodoro micro-breaks, and pacing recommendations.
-7. **Longitudinal History & Feedback**: Historical session timelines and user prediction feedback.
+## System Architecture
 
-## Running the Application
+The project consists of two clean, decoupled components:
 
-To launch CogniVoice on your connected device or emulator:
+1. **Flutter Mobile Frontend (`lib/`)**:
+   - Modern Material 3 UI with dark/light theme support.
+   - Professional Splash Screen auto-navigating to the main dashboard.
+   - Real-time audio recording with microphone permission handling, duration timer, and waveform.
+   - Audio upload to backend for WavLM AI stress prediction.
+   - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
+   - Productivity Dashboard displaying task completion rates and formula-ready metrics.
+
+2. **Python FastAPI Backend (`backend/`)**:
+   - Modular architecture (`backend/routers/`, `backend/services/`, `backend/models/`).
+   - SQLite persistent database (`backend/cognivoice.db`) storing all task CRUD records.
+   - Preloaded WavLM classification head (`wavlm_base/best_head.pt` / `wavlm-base/best_head.pk`).
+   - CPU-compatible PyTorch inference with NumPy high-performance execution.
+   - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.
+   - Separated productivity formula hook for future formula integration.
+
+---
+
+## AI Model Integration (`wavlm_base/best_head.pt`)
+
+The trained classification head checkpoint is located at `wavlm_base/best_head.pt` (mirrored to `wavlm-base/best_head.pk`):
+
+- **Backbone**: WavLM-Base (`microsoft/wavlm-base`, hidden dimension = 768)
+- **Head Architecture**:
+  - `LayerNorm(768)`
+  - `Linear(768, 128)`
+  - `ReLU()`
+  - `Dropout(p=0.1)` (evaluated as identity)
+  - `Linear(128, 3)`
+- **Label Mapping**:
+  - `0`: Low Stress
+  - `1`: Medium Stress
+  - `2`: High Stress
+- **Best Validation Macro F1**: 0.7723 (Epoch 22)
+- **Inference Location**: Dedicated `# AI Model here` section in `backend/services/stress_model.py`.
+
+---
+
+## Running the Python Backend
+
+### 1. Install Backend Dependencies
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+Required packages:
+`fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `torch`, `transformers`, `soundfile`, `scipy`, `numpy`.
+
+### 2. Start the FastAPI Server
+
+From the root project directory (`D:\cognivoice`):
+
+```bash
+uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Interactive API documentation (Swagger UI):
+[http://localhost:8000/docs](http://localhost:8000/docs)
+
+Health Check:
+[http://localhost:8000/](http://localhost:8000/)
+
+---
+
+## Running the Flutter Application
+
+### 1. Fetch Flutter Packages
 
 ```bash
 flutter pub get
+```
+
+### 2. Run the App
+
+For connected Android device or emulator:
+
+```bash
 flutter run
 ```
 
-To run test suites and code analysis:
+For Windows desktop:
+
+```bash
+flutter run -d windows
+```
+
+For Web:
+
+```bash
+flutter run -d chrome
+```
+
+### 3. Run Analysis & Tests
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-## Implementation Plan
+---
 
-Refer to [FRONTEND_PLAN.md](FRONTEND_PLAN.md) for the complete screen-by-screen breakdown, system architecture, data models, and file roadmap.
+## How to Test Features
+
+### 1. Splash Screen
+- Launch the application.
+- The branded CogniVoice logo with pulsating glow, typography, and progress indicator appears immediately.
+- After ~2.4 seconds, it automatically transitions to the main app dashboard.
+
+### 2. Audio Recording & AI Stress Prediction
+- Navigate to the **Voice Lab** tab.
+- Tap **Start Recording** (or the microphone button) and speak for 3-8 seconds.
+- Tap **Stop Recording**, then **Submit Audio**.
+- The audio is sent to `POST /predict-stress` on the Python backend.
+- The backend processes the audio, passes features to `best_head.pt`, and returns the predicted stress label and confidence score.
+- The result card displays the real predicted stress label (e.g. Medium Stress) and confidence score percentage (e.g. 84.6%).
+
+### 3. Task Management System
+- Navigate to the **Tasks** tab.
+- Tap **New Task** or `+`.
+- Enter title, description, select priority (Low, Medium, High), and pick optional due date/time.
+- Tap **Save Task** to persist in the backend SQLite database.
+- Use the status tabs (`All`, `Pending`, `Completed`) and priority chips to filter tasks.
+- Check the box to toggle between pending and completed (`PATCH /tasks/{id}/complete`).
+- Tap the three dots menu on any task to **Edit** or **Delete**.
+
+### 4. Productivity Dashboard
+- View the **Productivity & Task Metrics** card on the main dashboard.
+- Displays Total Tasks, Completed, Pending, and Completion Percentage progress bar.
+- Displays the status: `Formula Pending (Awaiting User Formula)`.
+- Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
+
+---
+
+## Where to Add the Productivity Formula
+
+In `backend/services/dashboard_service.py`, locate the exact comment:
+
+```python
+# Productivity formula logic code goes here
+def compute_productivity_formula(
+    total_tasks: int,
+    completed_tasks: int,
+    pending_tasks: int,
+    completion_rate: float,
+    avg_difficulty: float = 2.0,
+    total_elapsed_seconds: int = 0,
+) -> Tuple[str, Optional[float]]:
+```
+
+Insert your custom mathematical productivity formula inside this function and return the calculated label (e.g. `"Optimal Flow"`, `"Under-Arousal"`, `"Over-Arousal"`) and numerical score.
+
+---
+
+## How to Build the Release APK
+
+To generate the production Android APK:
+
+```bash
+flutter build apk --release
+```
+
+The APK will be generated at:
+`build/app/outputs/flutter-apk/app-release.apk`

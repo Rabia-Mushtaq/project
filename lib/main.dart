@@ -7,6 +7,7 @@ import 'data/repositories/feedback_repository.dart';
 import 'data/repositories/productivity_repository.dart';
 import 'data/repositories/stress_repository.dart';
 import 'data/repositories/task_repository.dart';
+import 'data/services/api_service.dart';
 import 'features/analytics/controllers/analytics_controller.dart';
 import 'features/auth/controllers/auth_controller.dart';
 import 'features/dashboard/controllers/dashboard_controller.dart';
@@ -22,9 +23,12 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Instantiate in-memory repositories
+  // Instantiate API service
+  final apiService = ApiService();
+
+  // Instantiate repositories with backend integration
   final authRepo = AuthRepository();
-  final taskRepo = TaskRepository();
+  final taskRepo = TaskRepository(apiService: apiService);
   final stressRepo = StressRepository();
   final prodRepo = ProductivityRepository();
   final feedbackRepo = FeedbackRepository();
@@ -32,7 +36,8 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        // Repositories
+        // Services & Repositories
+        Provider<ApiService>.value(value: apiService),
         Provider<AuthRepository>.value(value: authRepo),
         Provider<TaskRepository>.value(value: taskRepo),
         Provider<StressRepository>.value(value: stressRepo),
@@ -42,12 +47,15 @@ void main() async {
         // Controllers
         ChangeNotifierProvider(create: (_) => AuthController(authRepo)),
         ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
-        ChangeNotifierProvider(create: (_) => StressAssessmentController(stressRepo)),
+        ChangeNotifierProvider(
+          create: (_) => StressAssessmentController(stressRepo, apiService: apiService),
+        ),
         ChangeNotifierProvider(
           create: (_) => DashboardController(
             stressRepo: stressRepo,
             prodRepo: prodRepo,
             taskRepo: taskRepo,
+            apiService: apiService,
           ),
         ),
         ChangeNotifierProvider(

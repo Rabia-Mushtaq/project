@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Python & SQLite
+__pycache__/
+*.py[cod]
+backend/*.db
+*.sqlite3
+
