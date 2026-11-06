@@ -84,3 +84,4 @@ def get_dashboard_statistics() -> DashboardResponse:
         status_distribution=status_dist,
         priority_distribution=priority_dist,
     )
+

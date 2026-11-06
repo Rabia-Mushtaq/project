@@ -15,3 +15,4 @@ def get_dashboard():
         return stats
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to compute dashboard statistics: {str(e)}")
+

@@ -25,3 +25,4 @@ class ApiConstants {
   static Uri taskCompleteUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId/complete');
   static Uri get dashboardUri => Uri.parse('$baseUrl/dashboard');
 }
+

@@ -10,3 +10,4 @@ class DashboardResponse(BaseModel):
     productivity_score: Optional[float] = Field(default=None, description="Productivity numerical score")
     status_distribution: Dict[str, int] = Field(default_factory=dict, description="Count of tasks by status")
     priority_distribution: Dict[str, int] = Field(default_factory=dict, description="Count of tasks by priority")
+

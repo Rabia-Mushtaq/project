@@ -56,3 +56,4 @@ def toggle_complete(task_id: str):
     if not toggled:
         raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
     return toggled
+

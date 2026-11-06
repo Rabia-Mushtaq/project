@@ -152,3 +152,4 @@ def toggle_complete_task(task_id: str) -> Optional[TaskResponse]:
         conn.commit()
 
     return get_task_by_id(task_id)
+

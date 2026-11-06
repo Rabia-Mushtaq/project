@@ -6,3 +6,4 @@ class StressPredictionResponse(BaseModel):
     confidence_score: float = Field(..., description="Model confidence score percentage (0-100)")
     model_name: Optional[str] = Field(default="wavlm_base", description="Backbone model name")
     audio_duration_seconds: Optional[float] = Field(default=None, description="Processed audio duration")
+

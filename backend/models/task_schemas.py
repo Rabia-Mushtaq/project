@@ -30,3 +30,4 @@ class TaskResponse(BaseModel):
     completed_at: Optional[str] = None
     elapsed_seconds: int = 0
     difficulty_weight: int = 2
+

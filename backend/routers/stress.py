@@ -37,3 +37,4 @@ async def predict_stress(file: UploadFile = File(...)):
         model_name="wavlm_base",
         audio_duration_seconds=duration_seconds,
     )
+

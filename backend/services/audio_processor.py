@@ -67,3 +67,4 @@ def process_audio_bytes(audio_bytes: bytes, filename: str = "audio.wav") -> np.n
         data = data / max_val
 
     return data
+

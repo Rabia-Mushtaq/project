@@ -33,3 +33,4 @@ WAVLM_BACKBONE_NAME = os.getenv("WAVLM_BACKBONE_NAME", "microsoft/wavlm-base")
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", 8000))
 CORS_ORIGINS = ["*"]
+
