@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import 'app.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/feedback_repository.dart';
@@ -48,7 +49,8 @@ void main() async {
         ChangeNotifierProvider(create: (_) => AuthController(authRepo)),
         ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
         ChangeNotifierProvider(
-          create: (_) => StressAssessmentController(stressRepo, apiService: apiService),
+          create: (_) =>
+              StressAssessmentController(stressRepo, apiService: apiService),
         ),
         ChangeNotifierProvider(
           create: (_) => DashboardController(
@@ -59,10 +61,8 @@ void main() async {
           ),
         ),
         ChangeNotifierProvider(
-          create: (_) => AnalyticsController(
-            stressRepo: stressRepo,
-            prodRepo: prodRepo,
-          ),
+          create: (_) =>
+              AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo),
         ),
         ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
       ],
