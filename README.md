@@ -93,23 +93,26 @@ flutter pub get
 
 ### 2. Run the App
 
-For connected Android device or emulator:
+CogniVoice targets Android and iOS only. For a connected device or emulator:
 
 ```bash
 flutter run
 ```
 
-For Windows desktop:
+Select a specific target when both are available:
 
 ```bash
-flutter run -d windows
+flutter run -d <android-device-id>
+flutter run -d <ios-device-id>
 ```
 
-For Web:
+The backend URL is selected automatically in `lib/core/constants/api_constants.dart`:
+- Android emulator: `http://10.0.2.2:8000`
+- iOS simulator: `http://localhost:8000`
 
-```bash
-flutter run -d chrome
-```
+For a physical Android or iOS device, set `ApiConstants.baseUrl` to the PC LAN IP
+(for example `http://192.168.1.20:8000`) and ensure the backend is started with
+`--host 0.0.0.0`.
 
 ### 3. Run Analysis & Tests
 
@@ -172,9 +175,9 @@ Insert your custom mathematical productivity formula inside this function and re
 
 ---
 
-## How to Build the Release APK
+## How to Build the Release App
 
-To generate the production Android APK:
+Android APK:
 
 ```bash
 flutter build apk --release
@@ -182,3 +185,13 @@ flutter build apk --release
 
 The APK will be generated at:
 `build/app/outputs/flutter-apk/app-release.apk`
+
+iOS (requires macOS with Xcode):
+
+```bash
+flutter build ios --release
+```
+
+The iOS project uses Flutter Swift Package Manager, so no CocoaPods `Podfile` is
+required. iOS microphone access and local HTTP backend access are configured in
+`ios/Runner/Info.plist`.

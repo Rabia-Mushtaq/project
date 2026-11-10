@@ -57,3 +57,11 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Accepted Android SDK licenses via `flutter doctor --android-licenses`.
   - Successfully executed `flutter build apk --release`.
   - Release APK binary generated at `build/app/outputs/flutter-apk/app-release.apk` (53.0 MB).
+- **Phase 6 Android + iOS Platform Trim (Completed)**:
+  - Removed `web/`, `windows/`, `linux/`, and `macos/` scaffolding and their `.metadata` migration entries.
+  - Simplified `lib/core/constants/api_constants.dart` to Android and iOS only (Android emulator `10.0.2.2`, iOS simulator `localhost`).
+  - Android: app label set to `CogniVoice`, `MainActivity` locked to portrait.
+  - iOS: added `NSMicrophoneUsageDescription`, `NSAllowsLocalNetworking`, `ITSAppUsesNonExemptEncryption=false`, `CogniVoice` display name, and portrait-only orientations.
+  - iOS uses Flutter Swift Package Manager, so no `ios/Podfile` is needed; adding one would conflict with SPM integration.
+  - Updated `README.md` for Android/iOS run, build, LAN backend, and iOS configuration.
+  - Kept package/bundle ID `com.example.cognivoice` and blanket Android cleartext HTTP for local backend development.

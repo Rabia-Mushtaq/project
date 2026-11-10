@@ -53,8 +53,3 @@ Remove all non-mobile platform support (web, Windows, Linux, macOS) and optimize
 - `flutter devices` (Android/iOS only)
 - `flutter build apk --release`
 - iOS build deferred to macOS: `flutter build ios --no-codesign` or `flutter build ipa`.
-
-## Open Decisions
-1. Package/bundle ID: keep `com.example.cognivoice` or switch to a real ID?
-2. Orientation: portrait-only (recommended) or allow landscape?
-3. Cleartext HTTP: keep blanket `usesCleartextTraffic` or harden to dev-only config?
