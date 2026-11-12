@@ -12,6 +12,7 @@ class TaskModel {
   final DateTime? dueDate;
   final DateTime? startTime;
   final DateTime? endTime;
+  final DateTime? timerStartedAt;
   final int elapsedSeconds;
   final double velocityScore;
   final DateTime createdAt;
@@ -26,6 +27,7 @@ class TaskModel {
     this.dueDate,
     this.startTime,
     this.endTime,
+    this.timerStartedAt,
     this.elapsedSeconds = 0,
     this.velocityScore = 0.0,
     required this.createdAt,
@@ -48,6 +50,14 @@ class TaskModel {
   bool get isCompleted => status == TaskStatus.completed;
   bool get isPending => status != TaskStatus.completed;
 
+  bool get isTimerRunning => timerStartedAt != null;
+
+  int elapsedSecondsAt(DateTime now) {
+    if (timerStartedAt == null) return elapsedSeconds;
+    final running = now.toUtc().difference(timerStartedAt!.toUtc()).inSeconds;
+    return elapsedSeconds + (running > 0 ? running : 0);
+  }
+
   TaskModel copyWith({
     String? taskId,
     String? title,
@@ -58,6 +68,8 @@ class TaskModel {
     DateTime? dueDate,
     DateTime? startTime,
     DateTime? endTime,
+    DateTime? timerStartedAt,
+    bool clearTimerStartedAt = false,
     int? elapsedSeconds,
     double? velocityScore,
     DateTime? createdAt,
@@ -72,6 +84,7 @@ class TaskModel {
       dueDate: dueDate ?? this.dueDate,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
+      timerStartedAt: clearTimerStartedAt ? null : (timerStartedAt ?? this.timerStartedAt),
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       velocityScore: velocityScore ?? this.velocityScore,
       createdAt: createdAt ?? this.createdAt,
@@ -90,7 +103,11 @@ class TaskModel {
     'dueDate': dueDate?.toIso8601String(),
     'startTime': startTime?.toIso8601String(),
     'endTime': endTime?.toIso8601String(),
+    'timer_started_at': timerStartedAt?.toUtc().toIso8601String(),
+    'timerStartedAt': timerStartedAt?.toUtc().toIso8601String(),
+    'elapsed_seconds': elapsedSeconds,
     'elapsedSeconds': elapsedSeconds,
+    'velocity_score': velocityScore,
     'velocityScore': velocityScore,
     'createdAt': createdAt.toIso8601String(),
   };
@@ -131,6 +148,10 @@ class TaskModel {
 
     final rawTaskId = (json['task_id'] ?? json['taskId'] ?? '') as String;
 
+    final rawTimerStartedAt = json['timer_started_at'] ?? json['timerStartedAt'];
+    final rawElapsed = json['elapsed_seconds'] ?? json['elapsedSeconds'];
+    final rawVelocity = json['velocity_score'] ?? json['velocityScore'];
+
     return TaskModel(
       taskId: rawTaskId,
       title: (json['title'] ?? '') as String,
@@ -141,8 +162,9 @@ class TaskModel {
       dueDate: parsedDue,
       startTime: json['startTime'] != null ? DateTime.tryParse(json['startTime'] as String) : null,
       endTime: json['endTime'] != null ? DateTime.tryParse(json['endTime'] as String) : null,
-      elapsedSeconds: json['elapsed_seconds'] as int? ?? json['elapsedSeconds'] as int? ?? 0,
-      velocityScore: (json['velocityScore'] as num?)?.toDouble() ?? 0.0,
+      timerStartedAt: rawTimerStartedAt != null ? DateTime.tryParse(rawTimerStartedAt as String) : null,
+      elapsedSeconds: (rawElapsed as num?)?.toInt() ?? 0,
+      velocityScore: (rawVelocity as num?)?.toDouble() ?? 0.0,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String) ?? DateTime.now()
           : (json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now() : DateTime.now()),

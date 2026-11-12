@@ -20,9 +20,21 @@ def init_db():
                 created_at TEXT NOT NULL,
                 completed_at TEXT,
                 elapsed_seconds INTEGER DEFAULT 0,
-                difficulty_weight INTEGER DEFAULT 2
+                difficulty_weight INTEGER DEFAULT 2,
+                timer_started_at TEXT,
+                velocity_score REAL DEFAULT 0
             )
         """)
+
+        # Guarded migration for databases created before timer tracking existed.
+        existing_columns = {
+            row[1] for row in cursor.execute("PRAGMA table_info(tasks)").fetchall()
+        }
+        if "timer_started_at" not in existing_columns:
+            cursor.execute("ALTER TABLE tasks ADD COLUMN timer_started_at TEXT")
+        if "velocity_score" not in existing_columns:
+            cursor.execute("ALTER TABLE tasks ADD COLUMN velocity_score REAL DEFAULT 0")
+
         conn.commit()
     _db_initialized = True
 

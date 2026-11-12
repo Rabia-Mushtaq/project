@@ -11,6 +11,7 @@ class AppRoutes {
   static const String pss4Survey = '/pss4-survey';
   static const String assessmentResult = '/assessment-result';
   static const String tasks = '/tasks';
+  static const String taskDetail = '/task-detail';
   static const String focusTimer = '/focus-timer';
   static const String analytics = '/analytics';
   static const String history = '/history';

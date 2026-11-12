@@ -83,6 +83,8 @@ class ApiService {
       'due_date': task.dueDate?.toIso8601String(),
       'elapsed_seconds': task.elapsedSeconds,
       'difficulty_weight': task.difficultyWeight,
+      'timer_started_at': task.timerStartedAt?.toUtc().toIso8601String(),
+      'velocity_score': task.velocityScore,
     });
 
     final response = await _client.put(
@@ -114,6 +116,33 @@ class ApiService {
       return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
     } else {
       throw Exception('Failed to toggle task completion (${response.statusCode})');
+    }
+  }
+
+  Future<TaskModel> saveTimerState({
+    required String taskId,
+    required int elapsedSeconds,
+    DateTime? timerStartedAt,
+    double? velocityScore,
+    bool complete = false,
+  }) async {
+    final body = jsonEncode({
+      'elapsed_seconds': elapsedSeconds,
+      'timer_started_at': timerStartedAt?.toUtc().toIso8601String(),
+      'velocity_score': velocityScore,
+      'complete': complete,
+    });
+
+    final response = await _client.post(
+      ApiConstants.taskTimerUri(taskId),
+      headers: {'Content-Type': 'application/json'},
+      body: body,
+    ).timeout(const Duration(seconds: 5));
+
+    if (response.statusCode == 200) {
+      return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    } else {
+      throw Exception('Failed to save timer state (${response.statusCode}): ${response.body}');
     }
   }
 

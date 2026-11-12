@@ -1,6 +1,6 @@
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
-from backend.models.task_schemas import TaskCreate, TaskUpdate, TaskResponse
+from backend.models.task_schemas import TaskCreate, TaskUpdate, TimerUpdate, TaskResponse
 from backend.services import task_service
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
@@ -56,4 +56,12 @@ def toggle_complete(task_id: str):
     if not toggled:
         raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
     return toggled
+
+@router.post("/{task_id}/timer", response_model=TaskResponse)
+def update_timer(task_id: str, timer_in: TimerUpdate):
+    """Persists timer progress (start, pause, or stop) for a task."""
+    updated = task_service.update_timer_state(task_id, timer_in)
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
+    return updated
 

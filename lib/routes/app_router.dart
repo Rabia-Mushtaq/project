@@ -19,7 +19,7 @@ import '../features/stress_assessment/views/assessment_result_view.dart';
 import '../features/stress_assessment/views/pss4_survey_view.dart';
 import '../features/stress_assessment/views/stress_hub_view.dart';
 import '../features/stress_assessment/views/voice_recording_view.dart';
-import '../features/tasks/views/focus_timer_view.dart';
+import '../features/tasks/views/task_detail_view.dart';
 import '../features/tasks/views/tasks_view.dart';
 import 'app_routes.dart';
 
@@ -51,9 +51,12 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => AssessmentResultView(log: log));
       case AppRoutes.tasks:
         return MaterialPageRoute(builder: (_) => const TasksView());
+      case AppRoutes.taskDetail:
+        final task = settings.arguments as TaskModel?;
+        return MaterialPageRoute(builder: (_) => TaskDetailView(task: task));
       case AppRoutes.focusTimer:
         final task = settings.arguments as TaskModel?;
-        return MaterialPageRoute(builder: (_) => FocusTimerView(task: task));
+        return MaterialPageRoute(builder: (_) => TaskDetailView(task: task));
       case AppRoutes.analytics:
         return MaterialPageRoute(builder: (_) => const AnalyticsView());
       case AppRoutes.history:

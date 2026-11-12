@@ -18,6 +18,16 @@ class TaskUpdate(BaseModel):
     due_date: Optional[str] = None
     elapsed_seconds: Optional[int] = None
     difficulty_weight: Optional[int] = None
+    timer_started_at: Optional[str] = None
+    velocity_score: Optional[float] = None
+
+
+class TimerUpdate(BaseModel):
+    elapsed_seconds: int = Field(default=0, ge=0, description="Accumulated time in seconds")
+    timer_started_at: Optional[str] = Field(default=None, description="UTC ISO timestamp while running, null when paused")
+    velocity_score: Optional[float] = Field(default=None, description="Computed task velocity")
+    complete: bool = Field(default=False, description="Whether stopping the timer completes the task")
+
 
 class TaskResponse(BaseModel):
     task_id: str
@@ -30,4 +40,6 @@ class TaskResponse(BaseModel):
     completed_at: Optional[str] = None
     elapsed_seconds: int = 0
     difficulty_weight: int = 2
+    timer_started_at: Optional[str] = None
+    velocity_score: float = 0.0
 

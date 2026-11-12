@@ -15,23 +15,13 @@ class TaskRepository {
     TaskStatus? status,
   }) async {
     try {
-      final backendStatus = status == TaskStatus.completed
-          ? 'completed'
-          : (status == TaskStatus.todo ? 'pending' : null);
-      final backendPriority = priority ?? (difficulty != null
-          ? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium'))
-          : null);
-
-      final backendTasks = await _apiService.getTasks(
-        status: backendStatus,
-        priority: backendPriority,
-      );
-
-      // If backend returns tasks, sync our local in-memory cache
-      if (backendTasks.isNotEmpty) {
-        _tasks.clear();
-        _tasks.addAll(backendTasks);
-      }
+      // When the backend responds it is the source of truth, even if the task
+      // list is empty. This prevents mock tasks from masking real timers and
+      // persisted data.
+      final backendTasks = await _apiService.getTasks();
+      _tasks
+        ..clear()
+        ..addAll(backendTasks);
     } catch (_) {
       // Backend not running or offline; proceed gracefully with local in-memory cache
     }
@@ -148,26 +138,36 @@ class TaskRepository {
     }
   }
 
-  Future<TaskModel> completeTaskWithTimer({
-    required String taskId,
-    required int elapsedSeconds,
-  }) async {
-    final index = _tasks.indexWhere((t) => t.taskId == taskId);
-    if (index != -1) {
-      final cur = _tasks[index];
-      final minutes = elapsedSeconds > 0 ? elapsedSeconds / 60.0 : 1.0;
-      final calculatedVelocity = (cur.difficultyWeight * 10.0) / (minutes > 0 ? minutes : 1.0);
-      final clampedVelocity = calculatedVelocity.clamp(1.0, 10.0);
-
-      final updated = cur.copyWith(
-        status: TaskStatus.completed,
-        elapsedSeconds: elapsedSeconds,
-        endTime: DateTime.now(),
-        velocityScore: clampedVelocity,
+  Future<TaskModel> saveTimerState(TaskModel task, {required bool complete}) async {
+    try {
+      final serverUpdated = await _apiService.saveTimerState(
+        taskId: task.taskId,
+        elapsedSeconds: task.elapsedSeconds,
+        timerStartedAt: task.timerStartedAt,
+        velocityScore: task.velocityScore,
+        complete: complete,
       );
-
-      return await updateTask(updated);
+      final index = _tasks.indexWhere((t) => t.taskId == task.taskId);
+      if (index != -1) {
+        _tasks[index] = serverUpdated;
+      } else {
+        _tasks.insert(0, serverUpdated);
+      }
+      return serverUpdated;
+    } catch (_) {
+      final index = _tasks.indexWhere((t) => t.taskId == task.taskId);
+      if (index != -1) {
+        _tasks[index] = task;
+      } else {
+        _tasks.insert(0, task);
+      }
+      return task;
     }
-    throw Exception('Task not found');
+  }
+
+  double velocityFor(TaskModel task, int elapsedSeconds) {
+    final minutes = elapsedSeconds > 0 ? elapsedSeconds / 60.0 : 1.0;
+    final calculated = (task.difficultyWeight * 10.0) / (minutes > 0 ? minutes : 1.0);
+    return calculated.clamp(1.0, 10.0);
   }
 }

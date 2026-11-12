@@ -2,7 +2,23 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 from backend.database import get_db_connection
-from backend.models.task_schemas import TaskCreate, TaskUpdate, TaskResponse
+from backend.models.task_schemas import TaskCreate, TaskUpdate, TimerUpdate, TaskResponse
+
+def _row_to_response(row) -> TaskResponse:
+    return TaskResponse(
+        task_id=row["task_id"],
+        title=row["title"],
+        description=row["description"],
+        priority=row["priority"],
+        status=row["status"],
+        due_date=row["due_date"],
+        created_at=row["created_at"],
+        completed_at=row["completed_at"],
+        elapsed_seconds=row["elapsed_seconds"] or 0,
+        difficulty_weight=row["difficulty_weight"] or 2,
+        timer_started_at=row["timer_started_at"],
+        velocity_score=row["velocity_score"] or 0.0,
+    )
 
 def create_task(task_in: TaskCreate) -> TaskResponse:
     task_id = f"task_{uuid.uuid4().hex[:10]}"
@@ -40,21 +56,7 @@ def get_tasks(status: Optional[str] = None, priority: Optional[str] = None) -> L
         cursor = conn.cursor()
         cursor.execute(query, params)
         rows = cursor.fetchall()
-        return [
-            TaskResponse(
-                task_id=row["task_id"],
-                title=row["title"],
-                description=row["description"],
-                priority=row["priority"],
-                status=row["status"],
-                due_date=row["due_date"],
-                created_at=row["created_at"],
-                completed_at=row["completed_at"],
-                elapsed_seconds=row["elapsed_seconds"] or 0,
-                difficulty_weight=row["difficulty_weight"] or 2,
-            )
-            for row in rows
-        ]
+        return [_row_to_response(row) for row in rows]
 
 def get_task_by_id(task_id: str) -> Optional[TaskResponse]:
     with get_db_connection() as conn:
@@ -63,18 +65,7 @@ def get_task_by_id(task_id: str) -> Optional[TaskResponse]:
         row = cursor.fetchone()
         if not row:
             return None
-        return TaskResponse(
-            task_id=row["task_id"],
-            title=row["title"],
-            description=row["description"],
-            priority=row["priority"],
-            status=row["status"],
-            due_date=row["due_date"],
-            created_at=row["created_at"],
-            completed_at=row["completed_at"],
-            elapsed_seconds=row["elapsed_seconds"] or 0,
-            difficulty_weight=row["difficulty_weight"] or 2,
-        )
+        return _row_to_response(row)
 
 def update_task(task_id: str, task_in: TaskUpdate) -> Optional[TaskResponse]:
     existing = get_task_by_id(task_id)
@@ -100,10 +91,11 @@ def update_task(task_id: str, task_in: TaskUpdate) -> Optional[TaskResponse]:
         if s in ["pending", "completed"]:
             updates.append("status = ?")
             params.append(s)
-            if s == "completed":
+            # Only touch completed_at when the completion state actually changes.
+            if s == "completed" and existing.status != "completed":
                 updates.append("completed_at = ?")
                 params.append(datetime.now(timezone.utc).isoformat())
-            else:
+            elif s == "pending" and existing.status == "completed":
                 updates.append("completed_at = NULL")
     if task_in.due_date is not None:
         updates.append("due_date = ?")
@@ -114,6 +106,12 @@ def update_task(task_id: str, task_in: TaskUpdate) -> Optional[TaskResponse]:
     if task_in.difficulty_weight is not None:
         updates.append("difficulty_weight = ?")
         params.append(task_in.difficulty_weight)
+    if task_in.timer_started_at is not None:
+        updates.append("timer_started_at = ?")
+        params.append(task_in.timer_started_at)
+    if task_in.velocity_score is not None:
+        updates.append("velocity_score = ?")
+        params.append(task_in.velocity_score)
 
     if not updates:
         return existing
@@ -149,6 +147,37 @@ def toggle_complete_task(task_id: str) -> Optional[TaskResponse]:
             "UPDATE tasks SET status = ?, completed_at = ? WHERE task_id = ?",
             (new_status, completed_at, task_id)
         )
+        conn.commit()
+
+    return get_task_by_id(task_id)
+
+
+def update_timer_state(task_id: str, timer_in: TimerUpdate) -> Optional[TaskResponse]:
+    """Persists timer progress and optionally completes the task."""
+    existing = get_task_by_id(task_id)
+    if not existing:
+        return None
+
+    updates = [
+        "elapsed_seconds = ?",
+        "timer_started_at = ?",
+        "velocity_score = ?",
+    ]
+    params = [timer_in.elapsed_seconds, timer_in.timer_started_at, timer_in.velocity_score]
+
+    if timer_in.complete:
+        updates.append("status = ?")
+        params.append("completed")
+        if existing.status != "completed":
+            updates.append("completed_at = ?")
+            params.append(datetime.now(timezone.utc).isoformat())
+
+    params.append(task_id)
+    sql = f"UPDATE tasks SET {', '.join(updates)} WHERE task_id = ?"
+
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(sql, params)
         conn.commit()
 
     return get_task_by_id(task_id)

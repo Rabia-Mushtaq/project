@@ -65,3 +65,12 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - iOS uses Flutter Swift Package Manager, so no `ios/Podfile` is needed; adding one would conflict with SPM integration.
   - Updated `README.md` for Android/iOS run, build, LAN backend, and iOS configuration.
   - Kept package/bundle ID `com.example.cognivoice` and blanket Android cleartext HTTP for local backend development.
+- **Phase 7 Task Timer (Completed)**:
+  - Added `timer_started_at` and `velocity_score` columns to the `tasks` table with a guarded `PRAGMA table_info` migration in `backend/database.py`.
+  - Added `POST /tasks/{task_id}/timer` (`TimerUpdate`) to persist start, pause, and stop state and optionally complete the task.
+  - Fixed `update_task` so editing a completed task no longer resets `completed_at`.
+  - New `TaskDetailView` (`task_detail_view.dart`) opened by tapping any task card; shows live elapsed time and Start/Pause/Stop controls with a Complete/Keep Pending prompt.
+  - Timer state in `TaskController` is timestamp-based, supports restart/background resume, accumulates across runs, and disposes its periodic timer.
+  - `TaskRepository.getTasks` now treats a reachable backend as the source of truth even when the list is empty, so real tasks are timed instead of mock tasks.
+  - Duration formatting now supports `h:mm:ss` for sessions over an hour.
+  - Verification: `flutter analyze` 0 issues, `flutter test` passed, backend timer smoke test passed.

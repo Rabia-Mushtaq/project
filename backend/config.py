@@ -12,9 +12,6 @@ DB_PATH = os.getenv("COGNIVOICE_DB_PATH", str(BASE_DIR / "cognivoice.db"))
 # Checks wavlm_base/best_head.pt, wavlm-base/best_head.pk, or environment override
 CANDIDATE_MODEL_PATHS = [
     PROJECT_ROOT / "wavlm_base" / "best_head.pt",
-    PROJECT_ROOT / "wavlm_base" / "best_head.pk",
-    PROJECT_ROOT / "wavlm-base" / "best_head.pt",
-    PROJECT_ROOT / "wavlm-base" / "best_head.pk",
 ]
 
 DEFAULT_MODEL_PATH = None

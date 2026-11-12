@@ -24,6 +24,7 @@ The project consists of two clean, decoupled components:
    - Real-time audio recording with microphone permission handling, duration timer, and waveform.
    - Audio upload to backend for WavLM AI stress prediction.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
+   - Open any task to start, pause, and stop a timer that records time taken to complete it.
    - Productivity Dashboard displaying task completion rates and formula-ready metrics.
 
 2. **Python FastAPI Backend (`backend/`)**:
@@ -146,6 +147,10 @@ flutter test
 - Use the status tabs (`All`, `Pending`, `Completed`) and priority chips to filter tasks.
 - Check the box to toggle between pending and completed (`PATCH /tasks/{id}/complete`).
 - Tap the three dots menu on any task to **Edit** or **Delete**.
+- Tap a task card to open the task timer screen.
+- Press **Start Timer** to begin recording time, **Pause Timer** to stop accumulating, or **Stop and Record Time** to save the session (`POST /tasks/{id}/timer`).
+- When stopping, choose whether to mark the task completed or keep it pending.
+- Timers persist `timer_started_at`, `elapsed_seconds`, and `velocity_score` in SQLite, so an in-progress timer resumes after restarting the app.
 
 ### 4. Productivity Dashboard
 - View the **Productivity & Task Metrics** card on the main dashboard.

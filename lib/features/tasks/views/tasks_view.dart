@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -213,9 +214,15 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
       itemBuilder: (context, index) {
         final task = taskList[index];
         final priorityColor = _getPriorityColor(task.priority);
+        final elapsed = task.elapsedSecondsAt(DateTime.now());
 
         return AppCard(
           padding: const EdgeInsets.all(12),
+          onTap: () => Navigator.pushNamed(
+            context,
+            AppRoutes.taskDetail,
+            arguments: task,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -258,6 +265,27 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
                               Text(
                                 'Due: ${DateFormat('MMM dd, yyyy - hh:mm a').format(task.dueDate!)}',
                                 style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ],
+                        if (elapsed > 0 || task.isTimerRunning) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(
+                                task.isTimerRunning ? Icons.timer_rounded : Icons.timelapse_rounded,
+                                size: 12,
+                                color: task.isTimerRunning ? AppColors.primaryLight : theme.hintColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Time: ${Formatters.formatDurationSeconds(elapsed)}${task.isTimerRunning ? ' (running)' : ''}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11,
+                                  color: task.isTimerRunning ? AppColors.primaryLight : null,
+                                  fontWeight: task.isTimerRunning ? FontWeight.w600 : null,
+                                ),
                               ),
                             ],
                           ),
@@ -361,7 +389,7 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
                       taskCtrl.setActiveTaskForTimer(task);
                       Navigator.pushNamed(
                         context,
-                        AppRoutes.focusTimer,
+                        AppRoutes.taskDetail,
                         arguments: task,
                       );
                     },

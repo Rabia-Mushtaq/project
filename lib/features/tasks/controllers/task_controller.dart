@@ -37,7 +37,10 @@ class TaskController extends ChangeNotifier {
 
   bool _isTimerRunning = false;
   bool get isTimerRunning => _isTimerRunning;
+
   Timer? _timer;
+  DateTime? _segmentStart;
+  int _baseElapsed = 0;
 
   Future<void> loadTasks() async {
     _isLoading = true;
@@ -48,6 +51,17 @@ class TaskController extends ChangeNotifier {
       priority: _priorityFilter == 'All' ? null : _priorityFilter,
       status: _statusFilter,
     );
+
+    // Keep the active timer in sync with the refreshed task list.
+    final activeId = _activeTask?.taskId;
+    if (activeId != null) {
+      for (final task in _tasks) {
+        if (task.taskId == activeId) {
+          _activeTask = task;
+          break;
+        }
+      }
+    }
 
     _isLoading = false;
     notifyListeners();
@@ -104,44 +118,141 @@ class TaskController extends ChangeNotifier {
   }
 
   void setActiveTaskForTimer(TaskModel task) {
-    _activeTask = task;
-    _timerSeconds = task.elapsedSeconds;
-    _isTimerRunning = false;
+    if (_activeTask?.taskId == task.taskId && _isTimerRunning) {
+      _activeTask = task;
+      notifyListeners();
+      return;
+    }
+
+    // Save and pause any other running task before switching focus.
+    final previous = _activeTask;
+    if (previous != null && previous.taskId != task.taskId && _isTimerRunning) {
+      final total = _elapsedWithSegment();
+      final paused = previous.copyWith(
+        elapsedSeconds: total,
+        clearTimerStartedAt: true,
+        velocityScore: _repo.velocityFor(previous, total),
+      );
+      _replaceLocal(paused);
+      unawaited(_repo.saveTimerState(paused, complete: false));
+    }
+
     _timer?.cancel();
+    _activeTask = task;
+    _baseElapsed = task.elapsedSeconds;
+    _timerSeconds = task.elapsedSecondsAt(DateTime.now());
+
+    if (task.timerStartedAt != null) {
+      _segmentStart = task.timerStartedAt;
+      _isTimerRunning = true;
+      _startTicking();
+    } else {
+      _segmentStart = null;
+      _isTimerRunning = false;
+    }
+
     notifyListeners();
   }
 
-  void startTimer() {
-    if (_isTimerRunning) return;
-    _isTimerRunning = true;
-    notifyListeners();
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      _timerSeconds++;
+  void _startTicking() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_segmentStart != null) {
+        _timerSeconds = _elapsedWithSegment();
+      }
       notifyListeners();
     });
   }
 
-  void pauseTimer() {
-    _isTimerRunning = false;
-    _timer?.cancel();
-    notifyListeners();
+  int _elapsedWithSegment() {
+    if (_segmentStart == null) return _baseElapsed;
+    final running = DateTime.now().toUtc().difference(_segmentStart!.toUtc()).inSeconds;
+    return _baseElapsed + (running > 0 ? running : 0);
   }
 
-  Future<TaskModel?> stopAndSubmitTimer() async {
-    _isTimerRunning = false;
-    _timer?.cancel();
-
-    if (_activeTask != null) {
-      final updated = await _repo.completeTaskWithTimer(
-        taskId: _activeTask!.taskId,
-        elapsedSeconds: _timerSeconds,
-      );
-      _activeTask = null;
-      _timerSeconds = 0;
-      await loadTasks();
-      return updated;
+  void _replaceLocal(TaskModel task) {
+    final index = _tasks.indexWhere((t) => t.taskId == task.taskId);
+    if (index != -1) {
+      _tasks[index] = task;
+    } else {
+      _tasks.insert(0, task);
     }
-    return null;
+  }
+
+  Future<void> startTimer() async {
+    if (_isTimerRunning || _activeTask == null) return;
+
+    final now = DateTime.now().toUtc();
+    _segmentStart = now;
+    _isTimerRunning = true;
+    _timerSeconds = _baseElapsed;
+    _startTicking();
+
+    final updated = _activeTask!.copyWith(
+      timerStartedAt: now,
+      elapsedSeconds: _baseElapsed,
+    );
+    _activeTask = updated;
+    _replaceLocal(updated);
+    notifyListeners();
+
+    await _repo.saveTimerState(updated, complete: false);
+  }
+
+  Future<void> pauseTimer() async {
+    if (!_isTimerRunning || _activeTask == null) return;
+
+    _timer?.cancel();
+    final total = _elapsedWithSegment();
+    _segmentStart = null;
+    _isTimerRunning = false;
+    _baseElapsed = total;
+    _timerSeconds = total;
+
+    final updated = _activeTask!.copyWith(
+      elapsedSeconds: total,
+      clearTimerStartedAt: true,
+      velocityScore: _repo.velocityFor(_activeTask!, total),
+    );
+    _activeTask = updated;
+    _replaceLocal(updated);
+    notifyListeners();
+
+    await _repo.saveTimerState(updated, complete: false);
+  }
+
+  Future<TaskModel?> stopTimer({required bool markComplete}) async {
+    if (_activeTask == null) return null;
+
+    _timer?.cancel();
+    final total = _elapsedWithSegment();
+    _segmentStart = null;
+    _isTimerRunning = false;
+    _baseElapsed = total;
+    _timerSeconds = total;
+
+    final current = _activeTask!;
+    final updated = current.copyWith(
+      elapsedSeconds: total,
+      clearTimerStartedAt: true,
+      velocityScore: _repo.velocityFor(current, total),
+      status: markComplete ? TaskStatus.completed : current.status,
+      endTime: markComplete ? DateTime.now() : current.endTime,
+    );
+
+    final saved = await _repo.saveTimerState(updated, complete: markComplete);
+    _activeTask = saved;
+    _baseElapsed = saved.elapsedSeconds;
+    _timerSeconds = saved.elapsedSeconds;
+    notifyListeners();
+
+    await loadTasks();
+    return saved;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 }

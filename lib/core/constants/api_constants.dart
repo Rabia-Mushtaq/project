@@ -18,6 +18,7 @@ class ApiConstants {
   static Uri get tasksUri => Uri.parse('$baseUrl/tasks');
   static Uri taskUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId');
   static Uri taskCompleteUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId/complete');
+  static Uri taskTimerUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId/timer');
   static Uri get dashboardUri => Uri.parse('$baseUrl/dashboard');
 }
 
