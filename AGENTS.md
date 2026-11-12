@@ -46,8 +46,9 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
     - Frontend `tasks_view.dart` and `create_task_sheet.dart` with tabs (All, Pending, Completed), priority chips, due date picker, and edit/delete actions.
   - **Feature 6: Productivity Dashboard**:
     - Added exact comment `# Productivity formula logic code goes here` and separate function in `backend/services/dashboard_service.py`.
-    - Endpoint `GET /dashboard` computes total, completed, pending, completion percentage, and marks productivity label as `Formula Pending (Awaiting User Formula)`.
-    - Frontend dashboard displays live SQLite task metrics, progress bar, and backend connection indicator.
+    - Endpoint `GET /dashboard` computes overall totals plus a daily productivity score and label (`Low`, `Optimal`, `Burnout`) from time efficiency and task efficiency.
+    - Daily scope: tasks with `created_at`, `due_date`, or `completed_at` on today's local date.
+    - Frontend dashboard displays the score, label, efficiency percentages, task metrics, progress bar, and backend connection indicator.
 - **Verification Status**:
   - `flutter analyze`: 0 issues found.
   - `flutter test`: All tests passed.
@@ -74,3 +75,15 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - `TaskRepository.getTasks` now treats a reachable backend as the source of truth even when the list is empty, so real tasks are timed instead of mock tasks.
   - Duration formatting now supports `h:mm:ss` for sessions over an hour.
   - Verification: `flutter analyze` 0 issues, `flutter test` passed, backend timer smoke test passed.
+- **Phase 8 Daily Productivity Score (Completed)**:
+  - Implemented the user-provided formula in `backend/services/dashboard_service.py`:
+    - `time_efficiency = time on today's completed tasks / total time on today's tasks`
+    - `task_efficiency = today's completed tasks / today's total tasks`
+    - `score = 100 * (0.5 * time_efficiency + 0.5 * task_efficiency)`
+  - Labels: `Burnout` when 6h or more tracked and under half of today's tasks are completed; `Optimal` at score 60 or above; otherwise `Low`.
+  - Added daily metrics and efficiency fields to `DashboardResponse`: `time_efficiency`, `task_efficiency`, `daily_total_tasks`, `daily_completed_tasks`, `daily_total_elapsed_seconds`, `daily_completed_elapsed_seconds`.
+  - Added `completedAt` parsing to `TaskModel`.
+  - `DashboardController` parses the new fields and mirrors the formula as an offline fallback.
+  - Dashboard card now shows the daily score out of 100, label badge, today's completion count, and time/task efficiency bars.
+  - Updated `README.md` with the formula, thresholds, and tuning constants.
+  - Verification: `flutter analyze` 0 issues; backend formula unit checks and a seeded SQLite dashboard test passed.

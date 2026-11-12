@@ -25,7 +25,7 @@ The project consists of two clean, decoupled components:
    - Audio upload to backend for WavLM AI stress prediction.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Open any task to start, pause, and stop a timer that records time taken to complete it.
-   - Productivity Dashboard displaying task completion rates and formula-ready metrics.
+   - Productivity Dashboard displaying task completion rates plus a daily productivity score and label (Low, Optimal, Burnout).
 
 2. **Python FastAPI Backend (`backend/`)**:
    - Modular architecture (`backend/routers/`, `backend/services/`, `backend/models/`).
@@ -33,7 +33,7 @@ The project consists of two clean, decoupled components:
    - Preloaded WavLM classification head (`wavlm_base/best_head.pt` / `wavlm-base/best_head.pk`).
    - CPU-compatible PyTorch inference with NumPy high-performance execution.
    - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.
-   - Separated productivity formula hook for future formula integration.
+   - Daily productivity formula combining time efficiency and task efficiency.
 
 ---
 
@@ -155,28 +155,29 @@ flutter test
 ### 4. Productivity Dashboard
 - View the **Productivity & Task Metrics** card on the main dashboard.
 - Displays Total Tasks, Completed, Pending, and Completion Percentage progress bar.
-- Displays the status: `Formula Pending (Awaiting User Formula)`.
+- Displays the daily productivity score out of 100 and label (`Low`, `Optimal`, `Burnout`).
+- Shows time efficiency and task efficiency percentages for the current day.
 - Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
 
 ---
 
-## Where to Add the Productivity Formula
+## Daily Productivity Formula
 
-In `backend/services/dashboard_service.py`, locate the exact comment:
+In `backend/services/dashboard_service.py`, the implemented formula uses only the current day's task data. A task belongs to today when its `created_at`, `due_date`, or `completed_at` is today's local date.
 
-```python
-# Productivity formula logic code goes here
-def compute_productivity_formula(
-    total_tasks: int,
-    completed_tasks: int,
-    pending_tasks: int,
-    completion_rate: float,
-    avg_difficulty: float = 2.0,
-    total_elapsed_seconds: int = 0,
-) -> Tuple[str, Optional[float]]:
+```text
+time_efficiency = time spent on today's completed tasks / total time spent on today's tasks
+task_efficiency = today's completed tasks / today's total tasks
+productivity_score = 100 * (0.5 * time_efficiency + 0.5 * task_efficiency)
 ```
 
-Insert your custom mathematical productivity formula inside this function and return the calculated label (e.g. `"Optimal Flow"`, `"Under-Arousal"`, `"Over-Arousal"`) and numerical score.
+Labels:
+
+- `Burnout`: at least 6 hours tracked today and less than half of today's tasks are completed.
+- `Optimal`: productivity score is 60 or higher.
+- `Low`: every other case, including days with no tasks.
+
+The weights, score threshold, and burnout duration are named constants at the top of `dashboard_service.py` for easy tuning. The Flutter `DashboardController` uses the same formula as an offline fallback when the backend is unreachable.
 
 ---
 

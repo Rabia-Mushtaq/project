@@ -157,40 +157,102 @@ class DashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.md),
 
-                    // Productivity Formula Status Banner
+                    // Daily Productivity Score (time efficiency + task efficiency)
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.secondary.withValues(alpha: 0.08),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary.withValues(alpha: 0.12),
+                            AppColors.secondary.withValues(alpha: 0.07),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.25)),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.secondary),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Productivity Label:',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.textTheme.bodySmall?.color,
-                                  ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Daily Productivity Score',
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          dashboard.productivityScore.toStringAsFixed(1),
+                                          style: theme.textTheme.headlineMedium?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.primary,
+                                            height: 1,
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 4, bottom: 3),
+                                          child: Text('/ 100', style: theme.textTheme.bodySmall),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  dashboard.productivityLabel,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.secondary,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  StatusBadge(
+                                    label: dashboard.productivityLabel,
+                                    color: dashboard.productivityLabel.toLowerCase().contains('optimal')
+                                        ? AppColors.flowState
+                                        : dashboard.productivityLabel.toLowerCase().contains('burnout')
+                                            ? AppColors.highStress
+                                            : AppColors.moderateStress,
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${dashboard.dailyCompletedTasks}/${dashboard.dailyTotalTasks} today',
+                                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildEfficiencyItem(
+                                  context,
+                                  label: 'Time Efficiency',
+                                  value: dashboard.timeEfficiency,
+                                  icon: Icons.timer_outlined,
+                                  color: AppColors.primary,
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: AppDimensions.md),
+                              Expanded(
+                                child: _buildEfficiencyItem(
+                                  context,
+                                  label: 'Task Efficiency',
+                                  value: dashboard.taskEfficiency,
+                                  icon: Icons.task_alt_rounded,
+                                  color: AppColors.flowState,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -519,6 +581,51 @@ class DashboardView extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildEfficiencyItem(
+    BuildContext context, {
+    required String label,
+    required double value,
+    required IconData icon,
+    required Color color,
+  }) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Text(
+              '${value.toStringAsFixed(1)}%',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: (value / 100.0).clamp(0.0, 1.0),
+            minHeight: 5,
+            backgroundColor: color.withValues(alpha: 0.15),
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ],
     );
   }
 }

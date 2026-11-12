@@ -42,8 +42,23 @@ class DashboardController extends ChangeNotifier {
   double _completionPercentage = 0.0;
   double get completionPercentage => _completionPercentage;
 
-  String _productivityLabel = 'Formula Pending (Awaiting User Formula)';
+  String _productivityLabel = 'Low';
   String get productivityLabel => _productivityLabel;
+
+  double _productivityScore = 0.0;
+  double get productivityScore => _productivityScore;
+
+  double _timeEfficiency = 0.0;
+  double get timeEfficiency => _timeEfficiency;
+
+  double _taskEfficiency = 0.0;
+  double get taskEfficiency => _taskEfficiency;
+
+  int _dailyTotalTasks = 0;
+  int get dailyTotalTasks => _dailyTotalTasks;
+
+  int _dailyCompletedTasks = 0;
+  int get dailyCompletedTasks => _dailyCompletedTasks;
 
   Map<String, int> _statusDistribution = {};
   Map<String, int> get statusDistribution => _statusDistribution;
@@ -130,7 +145,12 @@ class DashboardController extends ChangeNotifier {
       _completedTasks = backendStats['completed_tasks'] as int? ?? 0;
       _pendingTasks = backendStats['pending_tasks'] as int? ?? 0;
       _completionPercentage = (backendStats['completion_percentage'] as num?)?.toDouble() ?? 0.0;
-      _productivityLabel = (backendStats['productivity_label'] as String?) ?? 'Formula Pending (Awaiting User Formula)';
+      _productivityLabel = (backendStats['productivity_label'] as String?) ?? 'Low';
+      _productivityScore = (backendStats['productivity_score'] as num?)?.toDouble() ?? 0.0;
+      _timeEfficiency = (backendStats['time_efficiency'] as num?)?.toDouble() ?? 0.0;
+      _taskEfficiency = (backendStats['task_efficiency'] as num?)?.toDouble() ?? 0.0;
+      _dailyTotalTasks = (backendStats['daily_total_tasks'] as num?)?.toInt() ?? 0;
+      _dailyCompletedTasks = (backendStats['daily_completed_tasks'] as num?)?.toInt() ?? 0;
       _statusDistribution = Map<String, int>.from(backendStats['status_distribution'] as Map? ?? {});
       _priorityDistribution = Map<String, int>.from(backendStats['priority_distribution'] as Map? ?? {});
     } catch (_) {
@@ -141,12 +161,15 @@ class DashboardController extends ChangeNotifier {
       _completedTasks = _todayTasks.where((t) => t.isCompleted).length;
       _pendingTasks = _todayTasks.where((t) => t.isPending).length;
       _completionPercentage = _totalTasks > 0 ? (_completedTasks / _totalTasks * 100.0) : 0.0;
-      _productivityLabel = 'Formula Pending (Awaiting User Formula)';
     }
 
     _recentStress = await stressRepo.getStressLogs();
     _recentProductivity = await prodRepo.getProductivityLogs();
     _todayTasks = await taskRepo.getTasks();
+
+    if (!_backendConnected) {
+      _applyLocalProductivity(_todayTasks);
+    }
 
     final recs = await prodRepo.getRecommendations(stressLevel: currentStressLabel);
     if (recs.isNotEmpty) {
@@ -155,5 +178,59 @@ class DashboardController extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+  }
+
+  void _applyLocalProductivity(List<TaskModel> tasks) {
+    final now = DateTime.now();
+
+    bool isToday(DateTime? value) {
+      if (value == null) return false;
+      final local = value.toLocal();
+      return local.year == now.year && local.month == now.month && local.day == now.day;
+    }
+
+    final dailyTasks = tasks
+        .where((t) =>
+            isToday(t.createdAt) ||
+            isToday(t.dueDate) ||
+            isToday(t.completedAt) ||
+            isToday(t.endTime))
+        .toList();
+    final completedTasks = dailyTasks
+        .where((t) =>
+            t.isCompleted &&
+            (isToday(t.completedAt) ||
+                (t.completedAt == null && (isToday(t.endTime) || isToday(t.createdAt)))))
+        .toList();
+
+    final totalElapsed =
+        dailyTasks.fold<int>(0, (sum, task) => sum + task.elapsedSeconds);
+    final completedElapsed =
+        completedTasks.fold<int>(0, (sum, task) => sum + task.elapsedSeconds);
+    final taskEfficiency =
+        dailyTasks.isEmpty ? 0.0 : completedTasks.length / dailyTasks.length;
+    final timeEfficiency =
+        totalElapsed > 0 ? completedElapsed / totalElapsed : 0.0;
+    final score = dailyTasks.isEmpty
+        ? 0.0
+        : double.parse(
+            (100.0 * (0.5 * timeEfficiency + 0.5 * taskEfficiency))
+                .toStringAsFixed(1));
+
+    String label;
+    if (totalElapsed >= 6 * 60 * 60 && taskEfficiency < 0.5) {
+      label = 'Burnout';
+    } else if (score >= 60.0) {
+      label = 'Optimal';
+    } else {
+      label = 'Low';
+    }
+
+    _dailyTotalTasks = dailyTasks.length;
+    _dailyCompletedTasks = completedTasks.length;
+    _timeEfficiency = double.parse((timeEfficiency * 100.0).toStringAsFixed(1));
+    _taskEfficiency = double.parse((taskEfficiency * 100.0).toStringAsFixed(1));
+    _productivityScore = score;
+    _productivityLabel = label;
   }
 }

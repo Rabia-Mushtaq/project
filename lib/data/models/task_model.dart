@@ -12,6 +12,7 @@ class TaskModel {
   final DateTime? dueDate;
   final DateTime? startTime;
   final DateTime? endTime;
+  final DateTime? completedAt;
   final DateTime? timerStartedAt;
   final int elapsedSeconds;
   final double velocityScore;
@@ -27,6 +28,7 @@ class TaskModel {
     this.dueDate,
     this.startTime,
     this.endTime,
+    this.completedAt,
     this.timerStartedAt,
     this.elapsedSeconds = 0,
     this.velocityScore = 0.0,
@@ -68,6 +70,7 @@ class TaskModel {
     DateTime? dueDate,
     DateTime? startTime,
     DateTime? endTime,
+    DateTime? completedAt,
     DateTime? timerStartedAt,
     bool clearTimerStartedAt = false,
     int? elapsedSeconds,
@@ -84,6 +87,7 @@ class TaskModel {
       dueDate: dueDate ?? this.dueDate,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
+      completedAt: completedAt ?? this.completedAt,
       timerStartedAt: clearTimerStartedAt ? null : (timerStartedAt ?? this.timerStartedAt),
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       velocityScore: velocityScore ?? this.velocityScore,
@@ -103,6 +107,7 @@ class TaskModel {
     'dueDate': dueDate?.toIso8601String(),
     'startTime': startTime?.toIso8601String(),
     'endTime': endTime?.toIso8601String(),
+    'completed_at': completedAt?.toUtc().toIso8601String(),
     'timer_started_at': timerStartedAt?.toUtc().toIso8601String(),
     'timerStartedAt': timerStartedAt?.toUtc().toIso8601String(),
     'elapsed_seconds': elapsedSeconds,
@@ -162,6 +167,7 @@ class TaskModel {
       dueDate: parsedDue,
       startTime: json['startTime'] != null ? DateTime.tryParse(json['startTime'] as String) : null,
       endTime: json['endTime'] != null ? DateTime.tryParse(json['endTime'] as String) : null,
+      completedAt: json['completed_at'] != null ? DateTime.tryParse(json['completed_at'] as String) : null,
       timerStartedAt: rawTimerStartedAt != null ? DateTime.tryParse(rawTimerStartedAt as String) : null,
       elapsedSeconds: (rawElapsed as num?)?.toInt() ?? 0,
       velocityScore: (rawVelocity as num?)?.toDouble() ?? 0.0,
