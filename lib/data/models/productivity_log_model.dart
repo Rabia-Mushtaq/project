@@ -62,16 +62,17 @@ class ProductivityLogModel {
     'createdAt': createdAt.toIso8601String(),
   };
 
-  factory ProductivityLogModel.fromJson(Map<String, dynamic> json) => ProductivityLogModel(
-    prodStateId: json['prodStateId'] as String,
-    predictedState: json['predictedState'] as String,
-    velocityScore: (json['velocityScore'] as num).toDouble(),
-    correlationScore: (json['correlationScore'] as num).toDouble(),
-    yerkesArousal: (json['yerkesArousal'] as num).toDouble(),
-    yerkesPerformance: (json['yerkesPerformance'] as num).toDouble(),
-    taskId: json['taskId'] as String?,
-    taskTitle: json['taskTitle'] as String?,
-    stressId: json['stressId'] as String?,
-    createdAt: DateTime.parse(json['createdAt'] as String),
-  );
+  factory ProductivityLogModel.fromJson(Map<String, dynamic> json) =>
+      ProductivityLogModel(
+        prodStateId: json['prodStateId'] as String,
+        predictedState: json['predictedState'] as String,
+        velocityScore: (json['velocityScore'] as num).toDouble(),
+        correlationScore: (json['correlationScore'] as num).toDouble(),
+        yerkesArousal: (json['yerkesArousal'] as num).toDouble(),
+        yerkesPerformance: (json['yerkesPerformance'] as num).toDouble(),
+        taskId: json['taskId'] as String?,
+        taskTitle: json['taskTitle'] as String?,
+        stressId: json['stressId'] as String?,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
 }
