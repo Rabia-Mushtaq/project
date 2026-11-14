@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/task_model.dart';
 import '../../../data/repositories/task_repository.dart';
 
-class TaskController extends ChangeNotifier {
+class TaskController extends ChangeNotifier with SafeNotifier {
   final TaskRepository _repo;
 
   TaskController(this._repo) {
@@ -44,7 +45,7 @@ class TaskController extends ChangeNotifier {
 
   Future<void> loadTasks() async {
     _isLoading = true;
-    notifyListeners();
+    safeNotifyListeners();
 
     _tasks = await _repo.getTasks(
       query: _searchQuery,
@@ -64,7 +65,7 @@ class TaskController extends ChangeNotifier {
     }
 
     _isLoading = false;
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   void setSearchQuery(String q) {
@@ -120,7 +121,7 @@ class TaskController extends ChangeNotifier {
   void setActiveTaskForTimer(TaskModel task) {
     if (_activeTask?.taskId == task.taskId && _isTimerRunning) {
       _activeTask = task;
-      notifyListeners();
+      safeNotifyListeners();
       return;
     }
 
@@ -151,7 +152,7 @@ class TaskController extends ChangeNotifier {
       _isTimerRunning = false;
     }
 
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   void _startTicking() {
@@ -160,7 +161,7 @@ class TaskController extends ChangeNotifier {
       if (_segmentStart != null) {
         _timerSeconds = _elapsedWithSegment();
       }
-      notifyListeners();
+      safeNotifyListeners();
     });
   }
 
@@ -194,7 +195,7 @@ class TaskController extends ChangeNotifier {
     );
     _activeTask = updated;
     _replaceLocal(updated);
-    notifyListeners();
+    safeNotifyListeners();
 
     await _repo.saveTimerState(updated, complete: false);
   }
@@ -216,7 +217,7 @@ class TaskController extends ChangeNotifier {
     );
     _activeTask = updated;
     _replaceLocal(updated);
-    notifyListeners();
+    safeNotifyListeners();
 
     await _repo.saveTimerState(updated, complete: false);
   }
@@ -244,7 +245,7 @@ class TaskController extends ChangeNotifier {
     _activeTask = saved;
     _baseElapsed = saved.elapsedSeconds;
     _timerSeconds = saved.elapsedSeconds;
-    notifyListeners();
+    safeNotifyListeners();
 
     await loadTasks();
     return saved;

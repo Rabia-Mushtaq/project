@@ -32,8 +32,10 @@ class _FeedbackViewState extends State<FeedbackView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ProfileController>().loadFeedbacks();
+    Future.microtask(() {
+      if (mounted) {
+        context.read<ProfileController>().loadFeedbacks();
+      }
     });
   }
 

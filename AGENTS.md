@@ -87,3 +87,11 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Dashboard card now shows the daily score out of 100, label badge, today's completion count, and time/task efficiency bars.
   - Updated `README.md` with the formula, thresholds, and tuning constants.
   - Verification: `flutter analyze` 0 issues; backend formula unit checks and a seeded SQLite dashboard test passed.
+- **Phase 9 Mouse Tracker & State Scheduler Fix (Completed)**:
+  - Diagnosed `Assertion failed: !_debugDuringDeviceUpdate is not true` in `mouse_tracker.dart`.
+  - Root cause: Synchronous state notifications (`notifyListeners()` / `setState()`) triggered during `SchedulerPhase.persistentCallbacks` or `SchedulerPhase.postFrameCallbacks` (such as `RendererBinding.mouseTrackerUpdate`) mutated widget/mouse annotation states, re-entering `_deviceUpdatePhase` while `_debugDuringDeviceUpdate` was active.
+  - Created `SafeNotifier` mixin (`lib/core/utils/safe_notifier.dart`) which checks `WidgetsBinding.instance.schedulerPhase` and defers notifications to `Future.microtask` when called during frame build or post-frame callbacks.
+  - Applied `SafeNotifier` mixin across all 6 controllers (`TaskController`, `DashboardController`, `StressAssessmentController`, `AnalyticsController`, `AuthController`, `ProfileController`).
+  - Updated post-frame initializations in `TaskDetailView` and `FeedbackView` to use `Future.microtask`.
+  - Added `mounted` guards to periodic timers in `ForgotPasswordView` and `BreathingExerciseView`.
+  - Verification: `flutter analyze` 0 issues, `flutter test` passed.

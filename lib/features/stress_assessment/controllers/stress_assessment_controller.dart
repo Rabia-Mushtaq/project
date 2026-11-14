@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/acoustic_feature_model.dart';
 import '../../../data/models/stress_log_model.dart';
 import '../../../data/models/survey_model.dart';
@@ -14,7 +15,7 @@ import '../../../data/services/api_service.dart';
 enum AssessmentMode { voiceOnly, surveyOnly, combined }
 enum RecordingState { idle, recording, recorded, analyzing, completed, error }
 
-class StressAssessmentController extends ChangeNotifier {
+class StressAssessmentController extends ChangeNotifier with SafeNotifier {
   final StressRepository _repo;
   final ApiService _apiService;
   final AudioRecorder _audioRecorder = AudioRecorder();
@@ -27,7 +28,7 @@ class StressAssessmentController extends ChangeNotifier {
 
   void setMode(AssessmentMode m) {
     _mode = m;
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   RecordingState _recordingState = RecordingState.idle;
@@ -62,7 +63,7 @@ class StressAssessmentController extends ChangeNotifier {
   void setPss4Answer(int index, int value) {
     if (index >= 0 && index < _pss4Answers.length) {
       _pss4Answers[index] = value;
-      notifyListeners();
+      safeNotifyListeners();
     }
   }
 
@@ -82,7 +83,7 @@ class StressAssessmentController extends ChangeNotifier {
       if (!hasPermission) {
         _recordingState = RecordingState.error;
         _errorMessage = 'Microphone permission was denied. Please enable mic access in app settings.';
-        notifyListeners();
+        safeNotifyListeners();
         return;
       }
 
@@ -101,12 +102,12 @@ class StressAssessmentController extends ChangeNotifier {
       _recordedFilePath = filePath;
       _recordingState = RecordingState.recording;
       _recordingSeconds = 0;
-      notifyListeners();
+      safeNotifyListeners();
 
       _timer?.cancel();
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
         _recordingSeconds++;
-        notifyListeners();
+        safeNotifyListeners();
         if (_recordingSeconds >= 10) {
           stopRecording();
         }
@@ -115,12 +116,12 @@ class StressAssessmentController extends ChangeNotifier {
       // If native recorder is unsupported on host or fails, handle gracefully
       _recordingState = RecordingState.recording;
       _recordingSeconds = 0;
-      notifyListeners();
+      safeNotifyListeners();
 
       _timer?.cancel();
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
         _recordingSeconds++;
-        notifyListeners();
+        safeNotifyListeners();
         if (_recordingSeconds >= 8) {
           stopRecording();
         }
@@ -141,7 +142,7 @@ class StressAssessmentController extends ChangeNotifier {
     } catch (_) {}
 
     _recordingState = RecordingState.recorded;
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   Future<void> submitAudioToBackend() async {
@@ -149,7 +150,7 @@ class StressAssessmentController extends ChangeNotifier {
 
     _recordingState = RecordingState.analyzing;
     _errorMessage = null;
-    notifyListeners();
+    safeNotifyListeners();
 
     try {
       Uint8List? audioBytes;
@@ -199,11 +200,11 @@ class StressAssessmentController extends ChangeNotifier {
       );
 
       _recordingState = RecordingState.completed;
-      notifyListeners();
+      safeNotifyListeners();
     } catch (e) {
       _recordingState = RecordingState.error;
       _errorMessage = 'Prediction failed: $e. Make sure Python FastAPI backend is running on localhost:8000.';
-      notifyListeners();
+      safeNotifyListeners();
     }
   }
 
@@ -239,7 +240,7 @@ class StressAssessmentController extends ChangeNotifier {
     );
 
     _latestResult = newLog;
-    notifyListeners();
+    safeNotifyListeners();
     return newLog;
   }
 
@@ -254,7 +255,7 @@ class StressAssessmentController extends ChangeNotifier {
     _extractedFeatures = null;
     _pss4Answers = [1, 2, 2, 1];
     _latestResult = null;
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   Uint8List _generateSyntheticWav({int durationSeconds = 3, int sampleRate = 16000}) {

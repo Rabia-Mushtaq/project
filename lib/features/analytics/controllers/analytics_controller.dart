@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/productivity_log_model.dart';
 import '../../../data/models/stress_log_model.dart';
 import '../../../data/repositories/productivity_repository.dart';
 import '../../../data/repositories/stress_repository.dart';
 
-class AnalyticsController extends ChangeNotifier {
+class AnalyticsController extends ChangeNotifier with SafeNotifier {
   final StressRepository stressRepo;
   final ProductivityRepository prodRepo;
 
@@ -47,12 +48,12 @@ class AnalyticsController extends ChangeNotifier {
 
   Future<void> loadData() async {
     _isLoading = true;
-    notifyListeners();
+    safeNotifyListeners();
 
     _stressLogs = await stressRepo.getStressLogs();
     _productivityLogs = await prodRepo.getProductivityLogs();
 
     _isLoading = false;
-    notifyListeners();
+    safeNotifyListeners();
   }
 }

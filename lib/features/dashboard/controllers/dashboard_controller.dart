@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/productivity_log_model.dart';
 import '../../../data/models/recommendation_model.dart';
 import '../../../data/models/stress_log_model.dart';
@@ -8,7 +9,7 @@ import '../../../data/repositories/stress_repository.dart';
 import '../../../data/repositories/task_repository.dart';
 import '../../../data/services/api_service.dart';
 
-class DashboardController extends ChangeNotifier {
+class DashboardController extends ChangeNotifier with SafeNotifier {
   final StressRepository stressRepo;
   final ProductivityRepository prodRepo;
   final TaskRepository taskRepo;
@@ -135,7 +136,7 @@ class DashboardController extends ChangeNotifier {
 
   Future<void> refresh() async {
     _isLoading = true;
-    notifyListeners();
+    safeNotifyListeners();
 
     // 1. Check backend API for live SQLite dashboard stats
     try {
@@ -177,7 +178,7 @@ class DashboardController extends ChangeNotifier {
     }
 
     _isLoading = false;
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   void _applyLocalProductivity(List<TaskModel> tasks) {

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/feedback_model.dart';
 import '../../../data/repositories/feedback_repository.dart';
 
-class ProfileController extends ChangeNotifier {
+class ProfileController extends ChangeNotifier with SafeNotifier {
   final FeedbackRepository _feedbackRepo;
 
   ProfileController(this._feedbackRepo);
@@ -14,7 +15,7 @@ class ProfileController extends ChangeNotifier {
 
   void toggleTheme(bool dark) {
     _themeMode = dark ? ThemeMode.dark : ThemeMode.light;
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   bool _isSubmittingFeedback = false;
@@ -25,7 +26,7 @@ class ProfileController extends ChangeNotifier {
 
   Future<void> loadFeedbacks() async {
     _feedbacks = await _feedbackRepo.getFeedbacks();
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   Future<bool> submitFeedback({
@@ -35,7 +36,7 @@ class ProfileController extends ChangeNotifier {
     required String category,
   }) async {
     _isSubmittingFeedback = true;
-    notifyListeners();
+    safeNotifyListeners();
 
     try {
       await _feedbackRepo.submitFeedback(
@@ -49,7 +50,7 @@ class ProfileController extends ChangeNotifier {
       return true;
     } catch (_) {
       _isSubmittingFeedback = false;
-      notifyListeners();
+      safeNotifyListeners();
       return false;
     }
   }

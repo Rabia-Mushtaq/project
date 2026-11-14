@@ -35,6 +35,10 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     });
     _countdown?.cancel();
     _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       if (_timerSeconds > 0) {
         setState(() => _timerSeconds--);
       } else {

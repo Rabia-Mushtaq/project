@@ -27,7 +27,7 @@ class _TaskDetailViewState extends State<TaskDetailView> {
     super.initState();
     final task = widget.task;
     if (task != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.microtask(() {
         if (!mounted) return;
         context.read<TaskController>().setActiveTaskForTimer(task);
       });

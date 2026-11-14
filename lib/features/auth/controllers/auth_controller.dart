@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
 
-class AuthController extends ChangeNotifier {
+class AuthController extends ChangeNotifier with SafeNotifier {
   final AuthRepository _repo;
 
   AuthController(this._repo);
@@ -19,17 +20,17 @@ class AuthController extends ChangeNotifier {
   Future<bool> login(String email, String password) async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    safeNotifyListeners();
 
     try {
       await _repo.login(email, password);
       _isLoading = false;
-      notifyListeners();
+      safeNotifyListeners();
       return true;
     } catch (e) {
       _isLoading = false;
       _errorMessage = e.toString();
-      notifyListeners();
+      safeNotifyListeners();
       return false;
     }
   }
@@ -42,7 +43,7 @@ class AuthController extends ChangeNotifier {
   }) async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    safeNotifyListeners();
 
     try {
       await _repo.register(
@@ -52,23 +53,23 @@ class AuthController extends ChangeNotifier {
         studentId: studentId,
       );
       _isLoading = false;
-      notifyListeners();
+      safeNotifyListeners();
       return true;
     } catch (e) {
       _isLoading = false;
       _errorMessage = e.toString();
-      notifyListeners();
+      safeNotifyListeners();
       return false;
     }
   }
 
   Future<void> logout() async {
     await _repo.logout();
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   Future<void> updateProfile(UserModel updated) async {
     await _repo.updateProfile(updated);
-    notifyListeners();
+    safeNotifyListeners();
   }
 }
