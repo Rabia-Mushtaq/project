@@ -231,36 +231,42 @@ class VoiceRecordingView extends StatelessWidget {
               const SizedBox(height: AppDimensions.md),
 
               // Explicit Action Buttons: Start Recording, Stop Recording, Submit Audio
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isRecording ? Colors.grey : AppColors.primary,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.mic, size: 16),
                     label: const Text('Start Recording', style: TextStyle(fontSize: 12)),
                     onPressed: (isRecording || isAnalyzing) ? null : () => ctrl.startRecording(),
                   ),
-                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isRecording ? AppColors.highStress : Colors.grey,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.stop, size: 16),
                     label: const Text('Stop Recording', style: TextStyle(fontSize: 12)),
                     onPressed: isRecording ? () => ctrl.stopRecording() : null,
                   ),
-                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: (isRecorded || isDone) ? AppColors.flowState : Colors.grey,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: isAnalyzing
                         ? const SizedBox(

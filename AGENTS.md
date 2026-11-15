@@ -95,3 +95,8 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Updated post-frame initializations in `TaskDetailView` and `FeedbackView` to use `Future.microtask`.
   - Added `mounted` guards to periodic timers in `ForgotPasswordView` and `BreathingExerciseView`.
   - Verification: `flutter analyze` 0 issues, `flutter test` passed.
+- **Phase 10 WavLM Stress Lab Layout Fix (Completed)**:
+  - Fixed "RenderBox was not laid out" crash when opening `VoiceRecordingView`.
+  - Root cause: global `ElevatedButtonTheme` uses `minimumSize: Size(double.infinity, ...)`, and the three action buttons sat in a `Row`; `Row` lays out non-flex children with unbounded max width, so the buttons demanded infinite width and layout aborted.
+  - Replaced the button `Row` with a `Wrap` and set finite `minimumSize: Size(0, 40)`, shrink-wrap tap targets, and compact padding on each button.
+  - Verification: `flutter analyze` 0 issues, `flutter test` passed.
