@@ -6,7 +6,8 @@ class ApiConstants {
   // Physical Android/iOS devices must override baseUrl with the PC LAN IP.
   static String get defaultBaseUrl {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000';
+      // return 'http://10.0.2.2:8000';
+      return 'http://10.47.0.164:8000';
     }
     return 'http://localhost:8000';
   }
@@ -17,8 +18,9 @@ class ApiConstants {
   static Uri get predictStressUri => Uri.parse('$baseUrl/predict-stress');
   static Uri get tasksUri => Uri.parse('$baseUrl/tasks');
   static Uri taskUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId');
-  static Uri taskCompleteUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId/complete');
-  static Uri taskTimerUri(String taskId) => Uri.parse('$baseUrl/tasks/$taskId/timer');
+  static Uri taskCompleteUri(String taskId) =>
+      Uri.parse('$baseUrl/tasks/$taskId/complete');
+  static Uri taskTimerUri(String taskId) =>
+      Uri.parse('$baseUrl/tasks/$taskId/timer');
   static Uri get dashboardUri => Uri.parse('$baseUrl/dashboard');
 }
-
