@@ -102,10 +102,18 @@ class _RecommendationsViewState extends State<RecommendationsView> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  StatusBadge(label: '${rec.durationMinutes} Min Session'),
-                                  Text(
-                                    'For ${rec.triggerStressLevel} Stress',
-                                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                  Flexible(
+                                    child: StatusBadge(label: '${rec.durationMinutes} Min Session'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      'For ${rec.triggerStressLevel} Stress',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.end,
+                                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                    ),
                                   ),
                                 ],
                               ),

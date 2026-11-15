@@ -27,11 +27,17 @@ class MiniYerkesWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Yerkes-Dodson Curve Position',
-                style: theme.textTheme.titleSmall,
+              Expanded(
+                child: Text(
+                  'Yerkes-Dodson Curve Position',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
+              const SizedBox(width: 8),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Deep Analytics',
@@ -63,20 +69,25 @@ class MiniYerkesWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Under-arousal', style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
-              Text(
-                'Flow Peak (Optimal)',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.flowState,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text('Under-arousal', style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
+                Text(
+                  'Flow Peak (Optimal)',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.flowState,
+                  ),
                 ),
-              ),
-              Text('Burnout / Distress', style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
-            ],
+                Text('Burnout / Distress', style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
+              ],
+            ),
           ),
         ],
       ),

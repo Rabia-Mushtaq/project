@@ -28,22 +28,25 @@ class Pss4SurveyView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppStrings.pss4Title,
-                        style: theme.textTheme.displayMedium?.copyWith(fontSize: 22),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Past 24 Hours Reflection',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.pss4Title,
+                          style: theme.textTheme.displayMedium?.copyWith(fontSize: 22),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Past 24 Hours Reflection',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: AppDimensions.sm),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(

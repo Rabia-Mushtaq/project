@@ -1,0 +1,181 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:cognivoice/data/repositories/auth_repository.dart';
+import 'package:cognivoice/data/repositories/feedback_repository.dart';
+import 'package:cognivoice/data/repositories/productivity_repository.dart';
+import 'package:cognivoice/data/repositories/stress_repository.dart';
+import 'package:cognivoice/data/repositories/task_repository.dart';
+import 'package:cognivoice/data/services/api_service.dart';
+import 'package:cognivoice/features/analytics/controllers/analytics_controller.dart';
+import 'package:cognivoice/features/analytics/views/analytics_view.dart';
+import 'package:cognivoice/features/analytics/views/history_view.dart';
+import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
+import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
+import 'package:cognivoice/features/dashboard/views/dashboard_view.dart';
+import 'package:cognivoice/features/interventions/views/breathing_exercise_view.dart';
+import 'package:cognivoice/features/interventions/views/recommendations_view.dart';
+import 'package:cognivoice/features/profile/controllers/profile_controller.dart';
+import 'package:cognivoice/features/profile/views/feedback_view.dart';
+import 'package:cognivoice/features/profile/views/profile_view.dart';
+import 'package:cognivoice/features/profile/views/settings_view.dart';
+import 'package:cognivoice/features/stress_assessment/controllers/stress_assessment_controller.dart';
+import 'package:cognivoice/features/stress_assessment/views/assessment_result_view.dart';
+import 'package:cognivoice/features/stress_assessment/views/pss4_survey_view.dart';
+import 'package:cognivoice/features/stress_assessment/views/stress_hub_view.dart';
+import 'package:cognivoice/features/stress_assessment/views/voice_recording_view.dart';
+import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
+import 'package:cognivoice/features/tasks/views/task_detail_view.dart';
+import 'package:cognivoice/features/tasks/views/tasks_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+void main() {
+  setUpAll(() {
+    HttpOverrides.global = _AuditHttpOverrides();
+  });
+
+  tearDownAll(() {
+    HttpOverrides.global = null;
+  });
+
+  final screens = <String, Widget>{
+    'DashboardView': const DashboardView(),
+    'StressHubView': const StressHubView(),
+    'VoiceRecordingView': const VoiceRecordingView(),
+    'Pss4SurveyView': const Pss4SurveyView(),
+    'AssessmentResultView': const AssessmentResultView(),
+    'TasksView': const TasksView(),
+    'TaskDetailView': const TaskDetailView(),
+    'AnalyticsView': const AnalyticsView(),
+    'HistoryView': const HistoryView(),
+    'RecommendationsView': const RecommendationsView(),
+    'BreathingExerciseView': const BreathingExerciseView(),
+    'ProfileView': const ProfileView(),
+    'FeedbackView': const FeedbackView(),
+    'SettingsView': const SettingsView(),
+  };
+
+  for (final entry in screens.entries) {
+    testWidgets('${entry.key} has no overflow at 320x700', (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final errors = <String>[];
+      final originalOnError = FlutterError.onError;
+      FlutterError.onError = (details) => errors.add(details.toString());
+      try {
+        await tester.pumpWidget(_buildApp(entry.value));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump(const Duration(milliseconds: 100));
+      } finally {
+        FlutterError.onError = originalOnError;
+      }
+
+      Object? exception;
+      while ((exception = tester.takeException()) != null) {
+        errors.add(exception.toString());
+      }
+      final overflows = errors.where((e) => e.contains('overflowed')).toList();
+      expect(overflows, isEmpty, reason: '${entry.key} overflows: $overflows');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
+}
+
+Widget _buildApp(Widget screen) {
+  final apiService = ApiService();
+  final authRepo = AuthRepository();
+  final taskRepo = TaskRepository(apiService: apiService);
+  final stressRepo = StressRepository();
+  final prodRepo = ProductivityRepository();
+  final feedbackRepo = FeedbackRepository();
+
+  return MultiProvider(
+    providers: [
+      Provider<ApiService>.value(value: apiService),
+      Provider<AuthRepository>.value(value: authRepo),
+      Provider<TaskRepository>.value(value: taskRepo),
+      Provider<StressRepository>.value(value: stressRepo),
+      Provider<ProductivityRepository>.value(value: prodRepo),
+      Provider<FeedbackRepository>.value(value: feedbackRepo),
+      ChangeNotifierProvider(create: (_) => AuthController(authRepo)),
+      ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
+      ChangeNotifierProvider(
+        create: (_) => StressAssessmentController(stressRepo, apiService: apiService),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => DashboardController(
+          stressRepo: stressRepo,
+          prodRepo: prodRepo,
+          taskRepo: taskRepo,
+          apiService: apiService,
+        ),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo),
+      ),
+      ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
+    ],
+    child: MaterialApp(home: screen),
+  );
+}
+
+class _AuditHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _MockHttpClient();
+}
+
+class _MockHttpClient extends Fake implements HttpClient {
+  @override
+  bool autoUncompress = true;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => _MockHttpClientRequest();
+}
+
+class _MockHttpClientRequest extends Fake implements HttpClientRequest {
+  @override
+  final HttpHeaders headers = _MockHttpHeaders();
+
+  @override
+  Future<HttpClientResponse> close() async => _MockHttpClientResponse();
+}
+
+class _MockHttpHeaders extends Fake implements HttpHeaders {
+  @override
+  void add(String name, Object value, {bool preserveHeaderCase = false}) {}
+}
+
+class _MockHttpClientResponse extends Fake implements HttpClientResponse {
+  @override
+  int get statusCode => 200;
+
+  @override
+  int get contentLength => 0;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
+    return const Stream<List<int>>.empty().listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
+  }
+}

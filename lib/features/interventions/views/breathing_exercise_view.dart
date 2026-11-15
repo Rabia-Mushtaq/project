@@ -209,11 +209,16 @@ class _BreathingExerciseViewState extends State<BreathingExerciseView>
                       border: Border.all(color: AppColors.darkBorder),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _PhaseItem(label: 'Inhale', duration: '4 sec', isActive: _currentPhase == 'Inhale'),
-                        _PhaseItem(label: 'Hold', duration: '7 sec', isActive: _currentPhase == 'Hold'),
-                        _PhaseItem(label: 'Exhale', duration: '8 sec', isActive: _currentPhase == 'Exhale'),
+                        Expanded(
+                          child: _PhaseItem(label: 'Inhale', duration: '4 sec', isActive: _currentPhase == 'Inhale'),
+                        ),
+                        Expanded(
+                          child: _PhaseItem(label: 'Hold', duration: '7 sec', isActive: _currentPhase == 'Hold'),
+                        ),
+                        Expanded(
+                          child: _PhaseItem(label: 'Exhale', duration: '8 sec', isActive: _currentPhase == 'Exhale'),
+                        ),
                       ],
                     ),
                   ),
@@ -252,6 +257,9 @@ class _PhaseItem extends StatelessWidget {
       children: [
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
             fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
@@ -260,6 +268,9 @@ class _PhaseItem extends StatelessWidget {
         ),
         Text(
           duration,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 11,
             color: isActive ? AppColors.primaryLight : AppColors.darkTextSecondary,

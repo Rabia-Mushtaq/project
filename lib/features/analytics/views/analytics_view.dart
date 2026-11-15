@@ -57,11 +57,16 @@ class AnalyticsView extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Yerkes-Dodson Inverted-U Curve',
-                          style: theme.textTheme.titleSmall,
+                        Expanded(
+                          child: Text(
+                            'Yerkes-Dodson Inverted-U Curve',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
                         ),
-                        StatusBadge(label: dashboard.cognitiveState),
+                        const SizedBox(width: AppDimensions.sm),
+                        Flexible(child: StatusBadge(label: dashboard.cognitiveState)),
                       ],
                     ),
                     const SizedBox(height: AppDimensions.md),
@@ -79,11 +84,17 @@ class AnalyticsView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.sm),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _ZoneLabel(title: 'Under-Arousal', range: '0.0 - 0.35'),
-                        _ZoneLabel(title: 'Flow State Apex', range: '0.35 - 0.65', isApex: true),
-                        _ZoneLabel(title: 'Distress / Burnout', range: '0.65 - 1.0'),
+                        const Expanded(
+                          child: _ZoneLabel(title: 'Under-Arousal', range: '0.0 - 0.35'),
+                        ),
+                        const Expanded(
+                          child: _ZoneLabel(title: 'Flow State Apex', range: '0.35 - 0.65', isApex: true),
+                        ),
+                        const Expanded(
+                          child: _ZoneLabel(title: 'Distress / Burnout', range: '0.65 - 1.0'),
+                        ),
                       ],
                     ),
                   ],
@@ -160,7 +171,15 @@ class AnalyticsView extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(entry.key, style: theme.textTheme.titleSmall?.copyWith(fontSize: 13)),
+                            Expanded(
+                              child: Text(
+                                entry.key,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
                             Text('$percent%', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                           ],
                         ),
@@ -219,13 +238,22 @@ class _ZoneLabel extends StatelessWidget {
       children: [
         Text(
           title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: isApex ? TextAlign.center : TextAlign.start,
           style: theme.textTheme.bodySmall?.copyWith(
             fontSize: 10,
             fontWeight: isApex ? FontWeight.w700 : FontWeight.w500,
             color: isApex ? AppColors.flowState : null,
           ),
         ),
-        Text(range, style: theme.textTheme.bodySmall?.copyWith(fontSize: 9)),
+        Text(
+          range,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: isApex ? TextAlign.center : TextAlign.start,
+          style: theme.textTheme.bodySmall?.copyWith(fontSize: 9),
+        ),
       ],
     );
   }

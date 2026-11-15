@@ -95,12 +95,14 @@ class _FeedbackViewState extends State<FeedbackView> {
                   children: [
                     Text('Prediction Accuracy Rating', style: theme.textTheme.titleSmall),
                     const SizedBox(height: AppDimensions.sm),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
                       children: List.generate(5, (index) {
                         final star = index + 1;
                         return IconButton(
-                          iconSize: 36,
+                          iconSize: 34,
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                           icon: Icon(
                             star <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
                             color: AppColors.warning,
@@ -154,6 +156,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                     const SizedBox(height: AppDimensions.sm),
                     DropdownButtonFormField<String>(
                       initialValue: _category,
+                      isExpanded: true,
                       items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                       onChanged: (val) {
                         if (val != null) setState(() => _category = val);

@@ -19,7 +19,15 @@ class AcousticMetricsGrid extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Extracted Vocal Biomarkers', style: theme.textTheme.titleSmall),
+            Expanded(
+              child: Text(
+                'Extracted Vocal Biomarkers',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            const SizedBox(width: AppDimensions.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
@@ -144,7 +152,15 @@ class _MetricTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                ),
+              ),
+              const SizedBox(width: 4),
               Container(
                 width: 6,
                 height: 6,

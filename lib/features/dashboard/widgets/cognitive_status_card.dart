@@ -61,35 +61,42 @@ class CognitiveStatusCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: stateColor,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: stateColor.withValues(alpha: 0.6),
-                          blurRadius: 10,
-                          spreadRadius: 2,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: stateColor,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: stateColor.withValues(alpha: 0.6),
+                            blurRadius: 10,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.sm),
+                    Flexible(
+                      child: Text(
+                        'LIVE COGNITIVE STATUS',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: stateColor,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppDimensions.sm),
-                  Text(
-                    'LIVE COGNITIVE STATUS',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: stateColor,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              StatusBadge(label: cognitiveState),
+              const SizedBox(width: AppDimensions.sm),
+              Flexible(child: StatusBadge(label: cognitiveState)),
             ],
           ),
           const SizedBox(height: AppDimensions.md),
@@ -111,16 +118,22 @@ class CognitiveStatusCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _BiomarkerItem(
-                label: 'Vocal Biomarkers',
-                value: '$stressLabel Strain',
-                icon: Icons.mic_none_rounded,
+              Expanded(
+                child: _BiomarkerItem(
+                  label: 'Vocal Biomarkers',
+                  value: '$stressLabel Strain',
+                  icon: Icons.mic_none_rounded,
+                ),
               ),
-              _BiomarkerItem(
-                label: 'Task Velocity',
-                value: '${velocityScore.toStringAsFixed(1)} items/hr',
-                icon: Icons.speed_rounded,
+              const SizedBox(width: AppDimensions.sm),
+              Expanded(
+                child: _BiomarkerItem(
+                  label: 'Task Velocity',
+                  value: '${velocityScore.toStringAsFixed(1)} items/hr',
+                  icon: Icons.speed_rounded,
+                ),
               ),
+              const SizedBox(width: AppDimensions.xs),
               InkWell(
                 onTap: onCheckNow,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
@@ -171,15 +184,24 @@ class _BiomarkerItem extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: AppColors.primaryLight),
         const SizedBox(width: 6),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
-            Text(
-              value,
-              style: theme.textTheme.titleSmall?.copyWith(fontSize: 12),
-            ),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+              ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ],
     );

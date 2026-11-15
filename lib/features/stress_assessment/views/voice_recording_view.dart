@@ -50,10 +50,15 @@ class VoiceRecordingView extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Standardized Reading Prompt',
-                          style: theme.textTheme.titleSmall,
+                        Expanded(
+                          child: Text(
+                            'Standardized Reading Prompt',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
                         ),
+                        const SizedBox(width: AppDimensions.sm),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
@@ -128,19 +133,23 @@ class VoiceRecordingView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      isRecording
-                          ? 'Recording: 00:0${ctrl.recordingSeconds} / 00:10'
-                          : (isRecorded
-                              ? 'Audio Recorded (${ctrl.recordingSeconds}s) - Ready to Submit'
-                              : (isAnalyzing
-                                  ? 'WavLM Model Running Inference...'
-                                  : (isDone
-                                      ? 'AI Prediction Completed'
-                                      : 'Microphone Ready'))),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isRecording ? AppColors.highStress : null,
+                    Flexible(
+                      child: Text(
+                        isRecording
+                            ? 'Recording: 00:0${ctrl.recordingSeconds} / 00:10'
+                            : (isRecorded
+                                ? 'Audio Recorded (${ctrl.recordingSeconds}s) - Ready to Submit'
+                                : (isAnalyzing
+                                    ? 'WavLM Model Running Inference...'
+                                    : (isDone
+                                        ? 'AI Prediction Completed'
+                                        : 'Microphone Ready'))),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: isRecording ? AppColors.highStress : null,
+                        ),
                       ),
                     ),
                   ],
@@ -290,61 +299,81 @@ class VoiceRecordingView extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 20),
-                              const SizedBox(width: 8),
-                              Text(
-                                'WavLM AI Stress Prediction',
-                                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                              ),
-                            ],
+                          Expanded(
+                            child: Row(
+                              children: [
+                                const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 20),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'WavLM AI Stress Prediction',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: AppDimensions.sm),
                           StatusBadge(label: ctrl.predictedStressLabel!),
                         ],
                       ),
                       const Divider(height: 20),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          Column(
-                            children: [
-                              Text(
-                                'Predicted Stress',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                ctrl.predictedStressLabel!,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
-                                      ? AppColors.highStress
-                                      : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
-                                          ? AppColors.flowState
-                                          : AppColors.moderateStress),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Predicted Stress',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 4),
+                                Text(
+                                  ctrl.predictedStressLabel!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                                        ? AppColors.highStress
+                                        : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
+                                            ? AppColors.flowState
+                                            : AppColors.moderateStress),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           Container(width: 1, height: 40, color: theme.dividerColor),
-                          Column(
-                            children: [
-                              Text(
-                                'Model Confidence',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${ctrl.predictedConfidenceScore?.toStringAsFixed(1)}%',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Model Confidence',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${ctrl.predictedConfidenceScore?.toStringAsFixed(1)}%',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

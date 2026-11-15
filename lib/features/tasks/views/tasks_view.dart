@@ -262,9 +262,13 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
                             children: [
                               Icon(Icons.access_time_rounded, size: 12, color: theme.hintColor),
                               const SizedBox(width: 4),
-                              Text(
-                                'Due: ${DateFormat('MMM dd, yyyy - hh:mm a').format(task.dueDate!)}',
-                                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                              Flexible(
+                                child: Text(
+                                  'Due: ${DateFormat('MMM dd, yyyy - hh:mm a').format(task.dueDate!)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                ),
                               ),
                             ],
                           ),
@@ -279,12 +283,16 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
                                 color: task.isTimerRunning ? AppColors.primaryLight : theme.hintColor,
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                'Time: ${Formatters.formatDurationSeconds(elapsed)}${task.isTimerRunning ? ' (running)' : ''}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 11,
-                                  color: task.isTimerRunning ? AppColors.primaryLight : null,
-                                  fontWeight: task.isTimerRunning ? FontWeight.w600 : null,
+                              Flexible(
+                                child: Text(
+                                  'Time: ${Formatters.formatDurationSeconds(elapsed)}${task.isTimerRunning ? ' (running)' : ''}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    fontSize: 11,
+                                    color: task.isTimerRunning ? AppColors.primaryLight : null,
+                                    fontWeight: task.isTimerRunning ? FontWeight.w600 : null,
+                                  ),
                                 ),
                               ),
                             ],
@@ -348,32 +356,37 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      // Priority Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: priorityColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: priorityColor.withValues(alpha: 0.4)),
-                        ),
-                        child: Text(
-                          '${task.priority} Priority',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: priorityColor,
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        // Priority Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: priorityColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: priorityColor.withValues(alpha: 0.4)),
+                          ),
+                          child: Text(
+                            '${task.priority} Priority',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: priorityColor,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      // Status Badge
-                      StatusBadge(
-                        label: task.isCompleted ? 'Completed' : 'Pending',
-                      ),
-                    ],
+                        // Status Badge
+                        StatusBadge(
+                          label: task.isCompleted ? 'Completed' : 'Pending',
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   // Focus Timer button
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(

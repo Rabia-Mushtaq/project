@@ -70,10 +70,16 @@ class _HistoryViewState extends State<HistoryView>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                StatusBadge(label: item.stressLabel),
-                                Text(
-                                  Formatters.formatDateTime(item.dateTime),
-                                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                Flexible(child: StatusBadge(label: item.stressLabel)),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    Formatters.formatDateTime(item.dateTime),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                  ),
                                 ),
                               ],
                             ),
@@ -85,15 +91,20 @@ class _HistoryViewState extends State<HistoryView>
                             const SizedBox(height: AppDimensions.sm),
                             const Divider(),
                             const SizedBox(height: AppDimensions.xs),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Jitter: ${item.jitterVal}%', style: const TextStyle(fontSize: 11)),
-                                Text('Shimmer: ${item.shimmerVal}%', style: const TextStyle(fontSize: 11)),
-                                Text('F0: ${item.pitchF0.toInt()} Hz', style: const TextStyle(fontSize: 11)),
-                                if (item.pss4Score != null)
-                                  Text('PSS-4: ${item.pss4Score}/16', style: const TextStyle(fontSize: 11)),
-                              ],
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                spacing: 12,
+                                runSpacing: 4,
+                                children: [
+                                  Text('Jitter: ${item.jitterVal}%', style: const TextStyle(fontSize: 11)),
+                                  Text('Shimmer: ${item.shimmerVal}%', style: const TextStyle(fontSize: 11)),
+                                  Text('F0: ${item.pitchF0.toInt()} Hz', style: const TextStyle(fontSize: 11)),
+                                  if (item.pss4Score != null)
+                                    Text('PSS-4: ${item.pss4Score}/16', style: const TextStyle(fontSize: 11)),
+                                ],
+                              ),
                             ),
                             if (item.taskTitle != null) ...[
                               const SizedBox(height: 6),
@@ -137,10 +148,16 @@ class _HistoryViewState extends State<HistoryView>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                StatusBadge(label: item.predictedState),
-                                Text(
-                                  Formatters.formatDateTime(item.createdAt),
-                                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                Flexible(child: StatusBadge(label: item.predictedState)),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    Formatters.formatDateTime(item.createdAt),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                                  ),
                                 ),
                               ],
                             ),
@@ -151,21 +168,26 @@ class _HistoryViewState extends State<HistoryView>
                                 style: theme.textTheme.titleSmall,
                               ),
                             const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Task Velocity: ${item.velocityScore.toStringAsFixed(1)} items/hr',
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                                Text(
-                                  'Yerkes Y: ${(item.yerkesPerformance * 100).toInt()}%',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppColors.flowState,
-                                    fontWeight: FontWeight.w600,
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                spacing: 12,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    'Task Velocity: ${item.velocityScore.toStringAsFixed(1)} items/hr',
+                                    style: theme.textTheme.bodySmall,
                                   ),
-                                ),
-                              ],
+                                  Text(
+                                    'Yerkes Y: ${(item.yerkesPerformance * 100).toInt()}%',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: AppColors.flowState,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

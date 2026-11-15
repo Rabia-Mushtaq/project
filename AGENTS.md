@@ -100,3 +100,9 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Root cause: global `ElevatedButtonTheme` uses `minimumSize: Size(double.infinity, ...)`, and the three action buttons sat in a `Row`; `Row` lays out non-flex children with unbounded max width, so the buttons demanded infinite width and layout aborted.
   - Replaced the button `Row` with a `Wrap` and set finite `minimumSize: Size(0, 40)`, shrink-wrap tap targets, and compact padding on each button.
   - Verification: `flutter analyze` 0 issues, `flutter test` passed.
+- **Phase 11 Responsive UI Hardening (Completed)**:
+  - Added `test/responsive_audit_test.dart`, which renders 14 screens at `320x700` with mock repositories and asserts no `RenderFlex` overflow.
+  - Fixed overflow sources with local `Expanded`/`Flexible`, ellipsis, `Wrap`, and `FittedBox` where needed; the global button theme was left unchanged.
+  - Key screens: dashboard productivity header/score, analytics Yerkes header and zone labels, history log rows and metric pairs, tasks due/badge rows, profile feedback stars/dropdown, PSS-4 header, recommendations, breathing phases, voice recording, and acoustic metrics.
+  - `StatusBadge` labels now truncate with ellipsis and are `Flexible` in space-constrained rows.
+  - Verification: `flutter analyze` 0 issues, `flutter test` all 15 tests passed, including all 14 responsive screen checks.

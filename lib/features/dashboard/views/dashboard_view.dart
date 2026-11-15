@@ -36,59 +36,28 @@ class DashboardView extends StatelessWidget {
               child: user?.avatarUrl == null ? const Icon(Icons.person) : null,
             ),
             const SizedBox(width: AppDimensions.md),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${AppStrings.greetingMorning} ${user?.userName.split(' ').first ?? 'Researcher'}',
-                  style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
-                ),
-                Text(
-                  user?.role ?? 'BSCS Student Researcher',
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${AppStrings.greetingMorning} ${user?.userName.split(' ').first ?? 'Researcher'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
+                  ),
+                  Text(
+                    user?.role ?? 'BSCS Student Researcher',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
         actions: [
-          // Backend Connection Indicator
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: dashboard.backendConnected
-                  ? AppColors.flowState.withValues(alpha: 0.15)
-                  : Colors.grey.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
-                width: 1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  dashboard.backendConnected ? 'Backend Live' : 'Local Mock',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Refresh Dashboard',
@@ -107,6 +76,47 @@ class DashboardView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Backend Connection Indicator
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: dashboard.backendConnected
+                        ? AppColors.flowState.withValues(alpha: 0.15)
+                        : Colors.grey.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        dashboard.backendConnected ? 'Backend Live' : 'Local Mock',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppDimensions.sm),
+
               // Hero Cognitive Status Card
               CognitiveStatusCard(
                 cognitiveState: dashboard.cognitiveState,
@@ -130,22 +140,28 @@ class DashboardView extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.analytics_rounded, color: AppColors.primary, size: 20),
                               ),
-                              child: const Icon(Icons.analytics_rounded, color: AppColors.primary, size: 20),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              'Productivity & Task Metrics',
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(
+                                  'Productivity & Task Metrics',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
@@ -190,22 +206,27 @@ class DashboardView extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          dashboard.productivityScore.toStringAsFixed(1),
-                                          style: theme.textTheme.headlineMedium?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.primary,
-                                            height: 1,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            dashboard.productivityScore.toStringAsFixed(1),
+                                            style: theme.textTheme.headlineMedium?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.primary,
+                                              height: 1,
+                                            ),
                                           ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 4, bottom: 3),
-                                          child: Text('/ 100', style: theme.textTheme.bodySmall),
-                                        ),
-                                      ],
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 4, bottom: 3),
+                                            child: Text('/ 100', style: theme.textTheme.bodySmall),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -302,10 +323,15 @@ class DashboardView extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Task Completion Rate',
-                              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                            Flexible(
+                              child: Text(
+                                'Task Completion Rate',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '${dashboard.completionPercentage.toStringAsFixed(1)}%',
                               style: const TextStyle(
@@ -467,9 +493,13 @@ class DashboardView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Recent Biometric Checks',
-                    style: theme.textTheme.titleMedium,
+                  Expanded(
+                    child: Text(
+                      'Recent Biometric Checks',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                   TextButton(
                     onPressed: () {
