@@ -83,7 +83,7 @@ class TaskController extends ChangeNotifier with SafeNotifier {
     loadTasks();
   }
 
-  Future<void> addTask({
+  Future<TaskModel> addTask({
     required String title,
     required String description,
     required String priority,
@@ -93,7 +93,7 @@ class TaskController extends ChangeNotifier with SafeNotifier {
     if (priority.toLowerCase() == 'low') diff = TaskDifficulty.low;
     if (priority.toLowerCase() == 'high') diff = TaskDifficulty.high;
 
-    await _repo.addTask(
+    final created = await _repo.addTask(
       title: title,
       description: description,
       difficulty: diff,
@@ -101,6 +101,7 @@ class TaskController extends ChangeNotifier with SafeNotifier {
       dueDate: dueDate,
     );
     await loadTasks();
+    return created;
   }
 
   Future<void> updateTask(TaskModel updated) async {

@@ -9,8 +9,14 @@ import '../../../core/widgets/metric_card.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../routes/app_routes.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../tasks/controllers/task_controller.dart';
+import '../controllers/daily_plan_controller.dart';
 import '../controllers/dashboard_controller.dart';
+import '../views/daily_plan_sheet.dart';
 import '../widgets/cognitive_status_card.dart';
+import '../widgets/daily_plan_card.dart';
+import '../widgets/daily_setup_cards.dart';
+import '../widgets/dashboard_status_card.dart';
 import '../widgets/mini_yerkes_widget.dart';
 
 class DashboardView extends StatelessWidget {
@@ -24,6 +30,7 @@ class DashboardView extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final auth = context.watch<AuthController>();
     final dashboard = context.watch<DashboardController>();
+    final dailyPlan = context.watch<DailyPlanController>();
     final user = auth.currentUser;
 
     return Scaffold(
@@ -116,6 +123,36 @@ class DashboardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.sm),
+
+              DashboardStatusCard(
+                stressLabel: dailyPlan.displayStressLabel,
+                aiConfidence: dailyPlan.displayStressConfidence,
+                productivityLabel: dashboard.dailyTotalTasks > 0
+                    ? dashboard.productivityLabel
+                    : '---',
+                productivityScore: dashboard.dailyTotalTasks > 0
+                    ? '${dashboard.productivityScore.toStringAsFixed(1)}/100'
+                    : '---',
+                onViewAnalytics: () {
+                  if (onNavigateTab != null) {
+                    onNavigateTab!(3);
+                  } else {
+                    Navigator.pushNamed(context, AppRoutes.analytics);
+                  }
+                },
+              ),
+              const SizedBox(height: AppDimensions.base),
+              if (dailyPlan.setupComplete)
+                DailyPlanCard(
+                  dailyPlan: dailyPlan,
+                  onEditPlan: () => _openDailyPlanSheet(context, dailyPlan),
+                )
+              else
+                DailySetupCards(
+                  dailyPlan: dailyPlan,
+                  onOpenPlanSheet: () => _openDailyPlanSheet(context, dailyPlan),
+                ),
+              const SizedBox(height: AppDimensions.lg),
 
               // Hero Cognitive Status Card
               CognitiveStatusCard(
@@ -656,6 +693,21 @@ class DashboardView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _openDailyPlanSheet(
+    BuildContext context,
+    DailyPlanController dailyPlan,
+  ) async {
+    final taskController = context.read<TaskController>();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => DailyPlanSheet(
+        dailyPlan: dailyPlan,
+        taskController: taskController,
+      ),
     );
   }
 }

@@ -106,3 +106,14 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Key screens: dashboard productivity header/score, analytics Yerkes header and zone labels, history log rows and metric pairs, tasks due/badge rows, profile feedback stars/dropdown, PSS-4 header, recommendations, breathing phases, voice recording, and acoustic metrics.
   - `StatusBadge` labels now truncate with ellipsis and are `Flexible` in space-constrained rows.
   - Verification: `flutter analyze` 0 issues, `flutter test` all 15 tests passed, including all 14 responsive screen checks.
+- **Phase 12 Daily Dashboard Status, Onboarding Cards, and Trend Graphs (Completed)**:
+  - Added local daily state persistence with `DailyPlanModel`, `DailyPlanRepository`, and `DailyPlanController` using the existing `path_provider` dependency. No new package was added.
+  - `DailyPlanState` stores today's stress check, PSS-4 completion, plan creation, selected task IDs, and a rolling 30-day metric history in `cognivoice_daily_plan.json`.
+  - `DashboardStatusCard` now shows Stress Label, AI Confidence, Productivity, and Today Score with `---` when data is unavailable, plus a link that opens the Analytics tab.
+  - Added three horizontally scrollable setup cards: Check stress, Fill questionnaire, and Create today plan. Once all three are complete, they are replaced by `DailyPlanCard`.
+  - `DailyPlanSheet` allows selecting pending tasks, creating a new task due today, and saving the selected IDs as the daily plan.
+  - `TaskController.addTask` now returns the created `TaskModel` so newly created tasks can be selected immediately in the daily plan.
+  - `StressAssessmentController.finalizeAssessment` records AI stress label and confidence; `Pss4SurveyView` records questionnaire completion; `DashboardController.refresh` records the daily productivity snapshot.
+  - `AnalyticsView` now includes `StressTrendCard` and `ProductivityTrendCard` backed by the local metric history, while keeping the existing Yerkes-Dodson curve.
+  - Added `test/daily_plan_controller_test.dart` and updated smoke/responsive tests with the new providers.
+  - Verification: `flutter analyze` 0 issues, `flutter test` all 16 tests passed.

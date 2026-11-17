@@ -11,6 +11,7 @@ import '../../../data/models/stress_log_model.dart';
 import '../../../data/models/survey_model.dart';
 import '../../../data/repositories/stress_repository.dart';
 import '../../../data/services/api_service.dart';
+import '../../dashboard/controllers/daily_plan_controller.dart';
 
 enum AssessmentMode { voiceOnly, surveyOnly, combined }
 enum RecordingState { idle, recording, recorded, analyzing, completed, error }
@@ -18,10 +19,14 @@ enum RecordingState { idle, recording, recorded, analyzing, completed, error }
 class StressAssessmentController extends ChangeNotifier with SafeNotifier {
   final StressRepository _repo;
   final ApiService _apiService;
+  final DailyPlanController? dailyPlanController;
   final AudioRecorder _audioRecorder = AudioRecorder();
 
-  StressAssessmentController(this._repo, {ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+  StressAssessmentController(
+    this._repo, {
+    ApiService? apiService,
+    this.dailyPlanController,
+  }) : _apiService = apiService ?? ApiService();
 
   AssessmentMode _mode = AssessmentMode.combined;
   AssessmentMode get mode => _mode;
@@ -241,6 +246,17 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
 
     _latestResult = newLog;
     safeNotifyListeners();
+
+    final dailyPlan = dailyPlanController;
+    final predictedLabel = _predictedStressLabel;
+    if (dailyPlan != null &&
+        _mode != AssessmentMode.surveyOnly &&
+        predictedLabel != null) {
+      await dailyPlan.markStressChecked(
+        label: predictedLabel,
+        confidence: _predictedConfidenceScore ?? 85.0,
+      );
+    }
     return newLog;
   }
 

@@ -1,0 +1,120 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:cognivoice/data/models/daily_plan_model.dart';
+import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
+import 'package:cognivoice/data/repositories/task_repository.dart';
+import 'package:cognivoice/data/services/api_service.dart';
+import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
+import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  setUpAll(() {
+    HttpOverrides.global = _TestHttpOverrides();
+  });
+
+  tearDownAll(() {
+    HttpOverrides.global = null;
+  });
+
+  testWidgets('DailyPlanController tracks setup steps and trend metrics', (tester) async {
+    final apiService = ApiService();
+    final taskController = TaskController(TaskRepository(apiService: apiService));
+    final repo = _InMemoryDailyPlanRepository();
+    final controller = DailyPlanController(repo, taskController);
+
+    await controller.load();
+    expect(controller.displayStressLabel, '---');
+    expect(controller.displayStressConfidence, '---');
+    expect(controller.completedStepCount, 0);
+    expect(controller.setupComplete, isFalse);
+
+    await controller.markStressChecked(label: 'Low Stress', confidence: 92.5);
+    expect(controller.displayStressLabel, 'Low Stress');
+    expect(controller.displayStressConfidence, '92.5%');
+
+    await controller.markQuestionnaireDone(score: 6);
+    await controller.savePlan(['task_1']);
+
+    expect(controller.completedStepCount, 3);
+    expect(controller.setupComplete, isTrue);
+    expect(controller.taskIds, ['task_1']);
+
+    await controller.recordProductivity(score: 75.0, label: 'Optimal');
+    final metrics = controller.metrics;
+    expect(metrics.length, 1);
+    expect(metrics.first.stressValue, 20);
+    expect(metrics.first.productivityScore, 75.0);
+    expect(metrics.first.productivityLabel, 'Optimal');
+
+    controller.dispose();
+    taskController.dispose();
+  });
+}
+
+class _InMemoryDailyPlanRepository extends DailyPlanRepository {
+  DailyPlanState _state = DailyPlanState.today();
+
+  @override
+  Future<DailyPlanState> load() async => _state;
+
+  @override
+  Future<DailyPlanState> save(DailyPlanState state) async {
+    _state = state;
+    return state;
+  }
+}
+
+class _TestHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _MockHttpClient();
+}
+
+class _MockHttpClient extends Fake implements HttpClient {
+  @override
+  bool autoUncompress = true;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => _MockHttpClientRequest();
+}
+
+class _MockHttpClientRequest extends Fake implements HttpClientRequest {
+  @override
+  final HttpHeaders headers = _MockHttpHeaders();
+
+  @override
+  Future<HttpClientResponse> close() async => _MockHttpClientResponse();
+}
+
+class _MockHttpHeaders extends Fake implements HttpHeaders {
+  @override
+  void add(String name, Object value, {bool preserveHeaderCase = false}) {}
+}
+
+class _MockHttpClientResponse extends Fake implements HttpClientResponse {
+  @override
+  int get statusCode => 200;
+
+  @override
+  int get contentLength => 0;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
+    return const Stream<List<int>>.empty().listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
+  }
+}

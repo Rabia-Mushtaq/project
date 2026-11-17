@@ -5,8 +5,11 @@ import '../../../core/constants/app_dimensions.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../routes/app_routes.dart';
+import '../../dashboard/controllers/daily_plan_controller.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/analytics_controller.dart';
+import '../widgets/productivity_trend_card.dart';
+import '../widgets/stress_trend_card.dart';
 import '../widgets/yerkes_dodson_painter.dart';
 
 class AnalyticsView extends StatelessWidget {
@@ -18,6 +21,7 @@ class AnalyticsView extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final analytics = context.watch<AnalyticsController>();
     final dashboard = context.watch<DashboardController>();
+    final dailyPlan = context.watch<DailyPlanController>();
 
     final curArousal = dashboard.yerkesArousal;
     final curPerf = dashboard.yerkesPerformance;
@@ -47,6 +51,16 @@ class AnalyticsView extends StatelessWidget {
                 'Correlating biological arousal with task completion velocity.',
                 style: theme.textTheme.bodyMedium,
               ),
+              const SizedBox(height: AppDimensions.lg),
+
+              Text(
+                'Stress and Productivity Trends',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppDimensions.sm),
+              StressTrendCard(metrics: dailyPlan.metrics),
+              const SizedBox(height: AppDimensions.md),
+              ProductivityTrendCard(metrics: dailyPlan.metrics),
               const SizedBox(height: AppDimensions.lg),
 
               // Yerkes-Dodson Custom Painter Card

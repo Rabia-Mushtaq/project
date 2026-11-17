@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cognivoice/data/repositories/auth_repository.dart';
+import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
 import 'package:cognivoice/data/repositories/productivity_repository.dart';
 import 'package:cognivoice/data/repositories/stress_repository.dart';
@@ -11,6 +12,7 @@ import 'package:cognivoice/features/analytics/controllers/analytics_controller.d
 import 'package:cognivoice/features/analytics/views/analytics_view.dart';
 import 'package:cognivoice/features/analytics/views/history_view.dart';
 import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
+import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:cognivoice/features/dashboard/views/dashboard_view.dart';
 import 'package:cognivoice/features/interventions/views/breathing_exercise_view.dart';
@@ -96,6 +98,7 @@ Widget _buildApp(Widget screen) {
   final stressRepo = StressRepository();
   final prodRepo = ProductivityRepository();
   final feedbackRepo = FeedbackRepository();
+  final dailyPlanRepo = DailyPlanRepository();
 
   return MultiProvider(
     providers: [
@@ -105,17 +108,29 @@ Widget _buildApp(Widget screen) {
       Provider<StressRepository>.value(value: stressRepo),
       Provider<ProductivityRepository>.value(value: prodRepo),
       Provider<FeedbackRepository>.value(value: feedbackRepo),
+      Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
       ChangeNotifierProvider(create: (_) => AuthController(authRepo)),
       ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
       ChangeNotifierProvider(
-        create: (_) => StressAssessmentController(stressRepo, apiService: apiService),
+        create: (context) => DailyPlanController(
+          dailyPlanRepo,
+          context.read<TaskController>(),
+        ),
       ),
       ChangeNotifierProvider(
-        create: (_) => DashboardController(
+        create: (context) => StressAssessmentController(
+          stressRepo,
+          apiService: apiService,
+          dailyPlanController: context.read<DailyPlanController>(),
+        ),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => DashboardController(
           stressRepo: stressRepo,
           prodRepo: prodRepo,
           taskRepo: taskRepo,
           apiService: apiService,
+          dailyPlanController: context.read<DailyPlanController>(),
         ),
       ),
       ChangeNotifierProvider(

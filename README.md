@@ -26,6 +26,9 @@ The project consists of two clean, decoupled components:
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Open any task to start, pause, and stop a timer that records time taken to complete it.
    - Productivity Dashboard displaying task completion rates plus a daily productivity score and label (Low, Optimal, Burnout).
+   - Daily status card showing Stress Label, AI Confidence, Productivity, and Today Score, with `---` when data is unavailable.
+   - Three-step daily setup flow with local daily plan persistence and a horizontally scrollable card row.
+   - Stress and productivity trend graphs on the Analytics tab backed by a rolling 30-day local metric history.
 
 2. **Python FastAPI Backend (`backend/`)**:
    - Modular architecture (`backend/routers/`, `backend/services/`, `backend/models/`).
@@ -158,6 +161,16 @@ flutter test
 - Displays the daily productivity score out of 100 and label (`Low`, `Optimal`, `Burnout`).
 - Shows time efficiency and task efficiency percentages for the current day.
 - Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
+
+### 5. Daily Status, Plan, and Trends
+- The **Today at a Glance** card shows Stress Label, AI Confidence, Productivity, and Today Score.
+- Values show `---` until the matching assessment, questionnaire, or task data is available.
+- Tap **View stress and productivity graphs** to open the Analytics tab.
+- Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
+- The plan sheet lets you pick existing pending tasks and add a new task due today.
+- After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
+- Daily state and the rolling 30-day metric history are stored locally in `cognivoice_daily_plan.json` through `path_provider`.
+- The Analytics tab renders **Stress Trend** and **Productivity Trend** graphs above the Yerkes-Dodson curve.
 
 ---
 

@@ -8,6 +8,7 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/stress_assessment_controller.dart';
+import '../../dashboard/controllers/daily_plan_controller.dart';
 
 class Pss4SurveyView extends StatelessWidget {
   const Pss4SurveyView({super.key});
@@ -130,7 +131,9 @@ class Pss4SurveyView extends StatelessWidget {
                 label: 'Calculate Multi-Modal Stress Score',
                 icon: Icons.analytics_outlined,
                 onPressed: () async {
+                  final dailyPlan = context.read<DailyPlanController>();
                   final result = await ctrl.finalizeAssessment();
+                  await dailyPlan.markQuestionnaireDone(score: result.pss4Score);
                   if (context.mounted) {
                     Navigator.pushReplacementNamed(
                       context,

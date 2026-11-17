@@ -8,18 +8,21 @@ import '../../../data/repositories/productivity_repository.dart';
 import '../../../data/repositories/stress_repository.dart';
 import '../../../data/repositories/task_repository.dart';
 import '../../../data/services/api_service.dart';
+import 'daily_plan_controller.dart';
 
 class DashboardController extends ChangeNotifier with SafeNotifier {
   final StressRepository stressRepo;
   final ProductivityRepository prodRepo;
   final TaskRepository taskRepo;
   final ApiService _apiService;
+  final DailyPlanController? dailyPlanController;
 
   DashboardController({
     required this.stressRepo,
     required this.prodRepo,
     required this.taskRepo,
     ApiService? apiService,
+    this.dailyPlanController,
   }) : _apiService = apiService ?? ApiService() {
     refresh();
   }
@@ -175,6 +178,14 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
     final recs = await prodRepo.getRecommendations(stressLevel: currentStressLabel);
     if (recs.isNotEmpty) {
       _activeAlert = recs.first;
+    }
+
+    final dailyPlan = dailyPlanController;
+    if (dailyPlan != null && _dailyTotalTasks > 0) {
+      await dailyPlan.recordProductivity(
+        score: _productivityScore,
+        label: _productivityLabel,
+      );
     }
 
     _isLoading = false;
