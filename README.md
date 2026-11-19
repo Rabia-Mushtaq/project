@@ -41,7 +41,8 @@ The project consists of two clean, decoupled components:
    - Preloaded WavLM classification head (`wavlm_base/best_head.pt` / `wavlm-base/best_head.pk`).
    - CPU-compatible PyTorch inference with NumPy high-performance execution.
    - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.
-   - Daily productivity formula combining time efficiency and task efficiency.
+   - Daily productivity formula combining difficulty-adjusted completion and time efficiency.
+   - Daily task entries with explicit or task-derived expected time, actual time, completion, and difficulty.
 
 ---
 
@@ -163,8 +164,8 @@ flutter test
 ### 4. Productivity Dashboard
 - View the **Productivity & Task Metrics** card on the main dashboard.
 - Displays Total Tasks, Completed, Pending, and Completion Percentage progress bar.
-- Displays the daily productivity score out of 100 and label (`Low`, `Optimal`, `Burnout`).
-- Shows time efficiency and task efficiency percentages for the current day.
+- Displays the daily productivity score out of 100 and label (`Low` or `Optimal`), or `---` when no daily entries exist.
+- Shows difficulty-adjusted completion (C_d) and time efficiency (V_d) percentages for the current day.
 - Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
 
 ### 5. Daily Status, Plan, and Trends
@@ -181,21 +182,23 @@ flutter test
 
 ## Daily Productivity Formula
 
-In `backend/services/dashboard_service.py`, the implemented formula uses only the current day's task data. A task belongs to today when its `created_at`, `due_date`, or `completed_at` is today's local date.
+The implemented formula follows `productivity_formula.md` exactly. It uses only the current day's entries from the `daily_task_entries` table. Entries can be created explicitly through `POST /daily-entries`, or derived from today's tasks through `POST /daily-entries/sync` and `GET /dashboard` using each task's estimated minutes, elapsed time, completion state, and difficulty.
 
 ```text
-time_efficiency = time spent on today's completed tasks / total time spent on today's tasks
-task_efficiency = today's completed tasks / today's total tasks
-productivity_score = 100 * (0.5 * time_efficiency + 0.5 * task_efficiency)
+d_i = 1 (Low), 3 (Medium), 5 (High)
+p_i = completion_percentage / 100
+C_d = sum(E_i * d_i * p_i) / sum(E_i * d_i)
+V_d = min(1, sum(E_i * p_i) / sum(A_i)), or 0 when actual time is zero
+PS_d = 100 * (0.60 * C_d + 0.40 * V_d)
 ```
 
 Labels:
 
-- `Burnout`: at least 6 hours tracked today and less than half of today's tasks are completed.
-- `Optimal`: productivity score is 60 or higher.
-- `Low`: every other case, including days with no tasks.
+- `Optimal`: productivity score from 50 to 100.
+- `Low`: productivity score from 0 to 49.99.
+- `null`: returned for both score and label when there are no valid daily entries.
 
-The weights, score threshold, and burnout duration are named constants at the top of `dashboard_service.py` for easy tuning. The Flutter `DashboardController` uses the same formula as an offline fallback when the backend is unreachable.
+`Burnout` is never a productivity label. Stress classification remains a separate voice-based module. The 60:40 weights and the 50-point threshold are named constants at the top of `backend/services/dashboard_service.py`. `lib/core/utils/productivity_formula.dart` mirrors the same calculation for the Flutter offline fallback, and `DashboardController` shows `---` whenever no score is available.
 
 ---
 

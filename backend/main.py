@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import CORS_ORIGINS
 from backend.database import init_db
 from backend.services.stress_model import get_classifier
-from backend.routers import tasks, stress, dashboard
+from backend.routers import tasks, stress, dashboard, daily_entries
 
 logging.basicConfig(
     level=logging.INFO,
@@ -53,6 +53,7 @@ app.add_middleware(
 app.include_router(tasks.router)
 app.include_router(stress.router)
 app.include_router(dashboard.router)
+app.include_router(daily_entries.router)
 
 @app.get("/", tags=["Health"])
 def health_check():

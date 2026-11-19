@@ -135,10 +135,10 @@ class DashboardView extends StatelessWidget {
               DashboardStatusCard(
                 stressLabel: dailyPlan.displayStressLabel,
                 aiConfidence: dailyPlan.displayStressConfidence,
-                productivityLabel: dashboard.dailyTotalTasks > 0
+                productivityLabel: dashboard.hasProductivityData
                     ? dashboard.productivityLabel
                     : '---',
-                productivityScore: dashboard.dailyTotalTasks > 0
+                productivityScore: dashboard.hasProductivityData
                     ? '${dashboard.productivityScore.toStringAsFixed(1)}/100'
                     : '---',
                 onViewAnalytics: () {
@@ -218,7 +218,7 @@ class DashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.md),
 
-                    // Daily Productivity Score (time efficiency + task efficiency)
+                    // Daily Productivity Score (difficulty-adjusted completion + time efficiency)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
@@ -254,24 +254,35 @@ class DashboardView extends StatelessWidget {
                                     FittedBox(
                                       fit: BoxFit.scaleDown,
                                       alignment: Alignment.centerLeft,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            dashboard.productivityScore.toStringAsFixed(1),
-                                            style: theme.textTheme.headlineMedium?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                              color: AppColors.primary,
-                                              height: 1,
+                                      child: dashboard.hasProductivityData
+                                          ? Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment: CrossAxisAlignment.end,
+                                              children: [
+                                                Text(
+                                                  dashboard.productivityScore.toStringAsFixed(1),
+                                                  style: theme.textTheme.headlineMedium?.copyWith(
+                                                    fontWeight: FontWeight.w800,
+                                                    color: AppColors.primary,
+                                                    height: 1,
+                                                  ),
+                                                ),
+                                                Padding(
+                                                  padding: const EdgeInsets.only(left: 4, bottom: 3),
+                                                  child: Text('/ 100', style: theme.textTheme.bodySmall),
+                                                ),
+                                              ],
+                                            )
+                                          : Text(
+                                              '---',
+                                              style: theme.textTheme.headlineMedium?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                                color: isDark
+                                                    ? AppColors.darkTextMuted
+                                                    : AppColors.lightTextMuted,
+                                                height: 1,
+                                              ),
                                             ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(left: 4, bottom: 3),
-                                            child: Text('/ 100', style: theme.textTheme.bodySmall),
-                                          ),
-                                        ],
-                                      ),
                                     ),
                                   ],
                                 ),
@@ -280,12 +291,12 @@ class DashboardView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   StatusBadge(
-                                    label: dashboard.productivityLabel,
+                                    label: dashboard.hasProductivityData
+                                        ? dashboard.productivityLabel
+                                        : '---',
                                     color: dashboard.productivityLabel.toLowerCase().contains('optimal')
                                         ? AppColors.flowState
-                                        : dashboard.productivityLabel.toLowerCase().contains('burnout')
-                                            ? AppColors.highStress
-                                            : AppColors.moderateStress,
+                                        : AppColors.moderateStress,
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -302,20 +313,20 @@ class DashboardView extends StatelessWidget {
                               Expanded(
                                 child: _buildEfficiencyItem(
                                   context,
-                                  label: 'Time Efficiency',
-                                  value: dashboard.timeEfficiency,
-                                  icon: Icons.timer_outlined,
-                                  color: AppColors.primary,
+                                  label: 'Completion (C_d)',
+                                  value: dashboard.completionComponent,
+                                  icon: Icons.task_alt_rounded,
+                                  color: AppColors.flowState,
                                 ),
                               ),
                               const SizedBox(width: AppDimensions.md),
                               Expanded(
                                 child: _buildEfficiencyItem(
                                   context,
-                                  label: 'Task Efficiency',
-                                  value: dashboard.taskEfficiency,
-                                  icon: Icons.task_alt_rounded,
-                                  color: AppColors.flowState,
+                                  label: 'Time Efficiency (V_d)',
+                                  value: dashboard.timeEfficiency,
+                                  icon: Icons.timer_outlined,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],

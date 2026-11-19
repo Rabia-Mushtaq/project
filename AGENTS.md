@@ -126,4 +126,16 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - **Automatic Task Time Allocation**: Added `TaskTimeConfig` (`task_time_config.dart`) setting Easy (30m), Medium (60m), Hard (120m) defaults. Integrated automatic allocation in `CreateTaskSheet`, allowing manual +/- 15m editing and custom inputs. Added `estimated_minutes` column with SQLite migration in `backend/database.py`, Pydantic models, task service, and Flutter `TaskModel`, displaying time badges on task cards and task detail timers.
   - **Comprehensive Navigation Drawer**: Built `AppDrawer` (`app_drawer.dart`) featuring 8 core sections: Dashboard, Voice Analysis, Questionnaire (PSS-4), Task Manager, Analytics & Yerkes Curve, Breathing & Coping, Profile, and Settings & Privacy. Added hamburger menu leading icon buttons to all main shell views (`DashboardView`, `StressHubView`, `TasksView`, `AnalyticsView`, `ProfileView`).
   - **Verification**: `flutter analyze` 0 issues, 23/23 tests passed (`flutter test`), Python backend SQLite task service verified.
+- **Phase 14 Daily Productivity Formula Specification Implemented (Completed)**:
+  - Replaced the old 0.5/0.5 time/task efficiency formula with the exact `productivity_formula.md` model in `backend/services/dashboard_service.py`, keeping the required `# Productivity formula logic code goes here` marker.
+  - Difficulty now normalizes Low=1, Medium=3, High=5, including legacy 1/2/3 `difficulty_weight` values.
+  - Added `C_d = sum(E_i * d_i * p_i) / sum(E_i * d_i)`, `V_d = min(1, sum(E_i * p_i) / sum(A_i))` with zero-time fallback, and `PS_d = 100 * (0.60 * C_d + 0.40 * V_d)`, clamped and rounded to one decimal.
+  - Labels are now only `Low` (0-49.99) and `Optimal` (50-100). The `Burnout` label and the 6-hour rule were removed so productivity stays independent from stress detection.
+  - No valid daily entries now return `null` score and label instead of `0.0`/`Low`.
+  - Added a `daily_task_entries` SQLite table plus `DailyTaskEntryCreate`/`DailyTaskEntryResponse` schemas, `daily_entry_service.py` (normalization, create, list, delete, and task sync), and `POST/GET/DELETE /daily-entries` plus `POST /daily-entries/sync` routes.
+  - Manual entries take precedence over task-derived entries, and entries whose parent task is already represented are excluded to prevent double counting.
+  - `DashboardResponse` now exposes `completion_component`, `time_efficiency`, `daily_total_entries`, and nullable score/label. The old `task_efficiency` field was replaced by `completion_component`.
+  - Added `lib/core/utils/productivity_formula.dart` mirroring the exact formula for the Flutter offline fallback. `DashboardController` now exposes `hasProductivityData` and `completionComponent`, and `DashboardView` shows `---` with no entries, relabeled efficiency bars to C_d and V_d, and removed the Burnout badge color.
+  - Updated `README.md` with the new formula, endpoints, labels, and null behavior.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 30/30 passed, `python -m unittest discover -s backend/tests` 6/6 passed, backend end-to-end dashboard smoke checks passed.
 

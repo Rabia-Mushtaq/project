@@ -8,8 +8,8 @@ router = APIRouter(tags=["Productivity Dashboard"])
 def get_dashboard():
     """
     Returns productivity dashboard statistics retrieved persistently from SQLite.
-    Includes overall task counts plus the daily productivity score and label derived
-    from time efficiency and task efficiency.
+    The daily score uses difficulty-adjusted completion C_d and time efficiency V_d
+    from productivity_formula.md. No score is returned when there are no daily entries.
     """
     try:
         stats = get_dashboard_statistics()
