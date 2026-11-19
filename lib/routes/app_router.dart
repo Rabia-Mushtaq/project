@@ -18,7 +18,6 @@ import '../features/profile/views/profile_view.dart';
 import '../features/profile/views/settings_view.dart';
 import '../features/stress_assessment/views/assessment_result_view.dart';
 import '../features/stress_assessment/views/pss4_survey_view.dart';
-import '../features/stress_assessment/views/stress_hub_view.dart';
 import '../features/stress_assessment/views/voice_recording_view.dart';
 import '../features/tasks/views/task_detail_view.dart';
 import '../features/tasks/views/tasks_view.dart';
@@ -43,8 +42,6 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const MainShellView());
       case AppRoutes.dashboard:
         return MaterialPageRoute(builder: (_) => const DashboardView());
-      case AppRoutes.stressAssessmentHub:
-        return MaterialPageRoute(builder: (_) => const StressHubView());
       case AppRoutes.voiceRecording:
         return MaterialPageRoute(builder: (_) => const VoiceRecordingView());
       case AppRoutes.pss4Survey:

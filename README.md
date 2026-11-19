@@ -25,7 +25,7 @@ The project consists of two clean, decoupled components:
    - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode.
    - Pre-recording Voice Stress Analysis Disclaimer & Protocol Gate ensuring quiet environment, alert state (10+ min post-wake), and non-clinical guidance.
    - Real-time audio recording with microphone permission handling, duration timer, waveform, and action controls.
-   - Audio upload to backend for WavLM AI stress prediction with confidence and cognitive feedback.
+   - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
    - Task Focus Timer to start, pause, and stop tracking task duration.
@@ -146,7 +146,9 @@ flutter test
 - After ~2.4 seconds, it automatically transitions to the main app dashboard.
 
 ### 3. Audio Recording & AI Stress Prediction
-- Open the drawer and select **Voice Analysis** (Voice Lab).
+- Open the drawer and select **Voice Analysis**, or use **Check stress** on the dashboard. Both open the **Stress Predictor** screen directly.
+- The assessment protocol dialog appears first. Accept it to continue, or choose **Postpone** to review the guidelines later.
+- Read the simple prompt shown on screen: "I feel calm and ready to work today."
 - Tap **Start Recording** (or the microphone button) and speak for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
 - The audio is sent to `POST /predict-stress` on the Python backend.
@@ -154,7 +156,7 @@ flutter test
 - The result card displays the real predicted stress label (e.g. Medium Stress) and confidence score percentage (e.g. 84.6%).
 
 ### 4. Task Management System
-- Open the drawer and select **Task Manager**, or use the **Manage Your Tasks** card on the dashboard.
+- Open the drawer and select **Task Manager**, or use the **Task Manager** card on the dashboard.
 - No mock tasks are bundled. The list starts empty until tasks are created locally or synced from the backend.
 - Tap **New Task** or `+`.
 - Enter title, description, select priority (Low, Medium, High), and pick optional due date/time.
@@ -175,7 +177,7 @@ flutter test
 - Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
 - The plan sheet lets you pick existing pending tasks and add a new task due today.
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
-- Directly below Today's Plan, a **Manage Your Tasks** shortcut opens the Task Manager tab.
+- Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
 - The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
 - The graphs use the rolling 30-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
 - Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.

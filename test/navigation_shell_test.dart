@@ -18,6 +18,7 @@ import 'package:cognivoice/features/navigation/views/main_shell_view.dart';
 import 'package:cognivoice/features/profile/controllers/profile_controller.dart';
 import 'package:cognivoice/features/stress_assessment/controllers/stress_assessment_controller.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
+import 'package:cognivoice/routes/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -47,14 +48,32 @@ void main() {
 
     expect(find.text('Backend Live'), findsNothing);
     expect(find.text('Local Mock'), findsNothing);
-    expect(find.text('Manage Your Tasks'), findsOneWidget);
+    expect(find.text('Task Manager'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Manage Your Tasks'));
+    await tester.ensureVisible(find.text('Task Manager'));
     await _pumpSettled(tester);
-    await tester.tap(find.text('Manage Your Tasks'));
+    await tester.tap(find.text('Task Manager'));
     await _pumpSettled(tester);
 
     expect(find.text('CogniVoice Tasks'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('Dashboard Check stress opens Voice Recording with disclaimer', (tester) async {
+    await tester.pumpWidget(_buildShell());
+    await _pumpSettled(tester);
+
+    expect(find.text('Check stress'), findsOneWidget);
+    await tester.ensureVisible(find.text('Check stress'));
+    await _pumpSettled(tester);
+    await tester.tap(find.text('Check stress'));
+    await _pumpSettled(tester);
+
+    expect(find.text('Stress Predictor'), findsWidgets);
+    expect(find.text('Assessment Protocol'), findsOneWidget);
+    expect(find.text('I Understand & Continue'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -78,13 +97,18 @@ void main() {
     await _pumpSettled(tester);
     await tester.tap(find.text('Voice Analysis'));
     await _pumpSettled(tester);
-    expect(find.text('Voice Stress & Psychometric Lab'), findsOneWidget);
+    expect(find.text('Stress Predictor'), findsWidgets);
+    expect(find.text('Assessment Protocol'), findsOneWidget);
 
-    tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+    await tester.tap(find.text('Postpone'));
+    await _pumpSettled(tester);
+    expect(find.text('Assessment Protocol'), findsNothing);
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await _pumpSettled(tester);
 
     expect(find.text('Weekly History'), findsOneWidget);
-    expect(find.text('Voice Stress & Psychometric Lab'), findsNothing);
+    expect(find.text('Stress Predictor'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -145,7 +169,10 @@ Widget _buildShell() {
       ),
       ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
     ],
-    child: const MaterialApp(home: MainShellView()),
+    child: const MaterialApp(
+      home: MainShellView(),
+      onGenerateRoute: AppRouter.onGenerateRoute,
+    ),
   );
 }
 

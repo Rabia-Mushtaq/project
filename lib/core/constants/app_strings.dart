@@ -36,7 +36,7 @@ class AppStrings {
   static const String tasksDone = 'Tasks Completed';
 
   // Voice Assessment Prompts
-  static const String neutralPrompt = 'The early morning sunlight filtered gently across the quiet university library desk.';
+  static const String neutralPrompt = 'I feel calm and ready to work today.';
   static const String micTapToRecord = 'Tap microphone to speak prompt';
   static const String recordingInProgress = 'Analyzing vocal biomarkers in real-time...';
   static const String privacyNotice = 'Privacy Guarantee: Biometric features are extracted on-device. Audio clip is purged immediately.';

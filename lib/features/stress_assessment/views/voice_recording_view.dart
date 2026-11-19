@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
@@ -42,7 +43,10 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
           ),
           titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 8,
+          ),
           actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           title: Row(
             children: [
@@ -135,7 +139,10 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Postpone', style: TextStyle(fontSize: 13)),
+                    child: const Text(
+                      'Postpone',
+                      style: TextStyle(fontSize: 13),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -152,7 +159,10 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                     onPressed: () => Navigator.pop(ctx, true),
                     child: const Text(
                       'I Understand & Continue',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -173,7 +183,12 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
     return accepted;
   }
 
-  Widget _disclaimerItem(BuildContext ctx, String number, String heading, String description) {
+  Widget _disclaimerItem(
+    BuildContext ctx,
+    String number,
+    String heading,
+    String description,
+  ) {
     final theme = Theme.of(ctx);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -201,7 +216,10 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: 12, height: 1.3),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  height: 1.3,
+                ),
                 children: [
                   TextSpan(
                     text: '$heading: ',
@@ -250,7 +268,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('WavLM AI Stress Lab'),
+        title: const Text('Stress Predictor'),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline_rounded),
@@ -278,14 +296,20 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                   decoration: BoxDecoration(
                     color: AppColors.moderateStress.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                    border: Border.all(color: AppColors.moderateStress.withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: AppColors.moderateStress.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.schedule_rounded, color: AppColors.moderateStress, size: 20),
+                          const Icon(
+                            Icons.schedule_rounded,
+                            color: AppColors.moderateStress,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -310,22 +334,33 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                           OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 32),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Go Back', style: TextStyle(fontSize: 12)),
+                            child: const Text(
+                              'Go Back',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 32),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            onPressed: () => _showDisclaimerDialog(isInitialPrompt: false),
-                            child: const Text('Review & Continue', style: TextStyle(fontSize: 12)),
+                            onPressed: () =>
+                                _showDisclaimerDialog(isInitialPrompt: false),
+                            child: const Text(
+                              'Review & Continue',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ),
                         ],
                       ),
@@ -338,16 +373,25 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                   onTap: () => _showDisclaimerDialog(isInitialPrompt: false),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.flowState.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.flowState.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: AppColors.flowState.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle_outline_rounded, size: 14, color: AppColors.flowState),
+                        const Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 14,
+                          color: AppColors.flowState,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Protocol Verified (Quiet & Alert)',
@@ -361,7 +405,9 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                         Icon(
                           Icons.info_outline,
                           size: 12,
-                          color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+                          color: theme.textTheme.bodySmall?.color?.withValues(
+                            alpha: 0.6,
+                          ),
                         ),
                       ],
                     ),
@@ -388,13 +434,16 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                         ),
                         const SizedBox(width: AppDimensions.sm),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
-                            'WavLM 16kHz',
+                            'Stress Predictor',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -414,7 +463,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                     ),
                     const SizedBox(height: AppDimensions.sm),
                     Text(
-                      'Speak naturally for 3-8 seconds. The audio is streamed to the backend WavLM model.',
+                      'Speak naturally for 3-8 seconds. The audio is sent to the Stress Predictor.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -423,26 +472,28 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
               const SizedBox(height: AppDimensions.lg),
 
               // Waveform Display
-              AudioWaveformWidget(
-                isRecording: isRecording,
-                height: 70,
-              ),
+              AudioWaveformWidget(isRecording: isRecording, height: 70),
               const SizedBox(height: AppDimensions.base),
 
               // Recording Status & Duration Display
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isRecording
                       ? AppColors.highStress.withValues(alpha: 0.12)
                       : (isDone
-                          ? AppColors.flowState.withValues(alpha: 0.12)
-                          : theme.cardTheme.color),
+                            ? AppColors.flowState.withValues(alpha: 0.12)
+                            : theme.cardTheme.color),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isRecording
                         ? AppColors.highStress.withValues(alpha: 0.4)
-                        : (isDone ? AppColors.flowState.withValues(alpha: 0.4) : AppColors.darkBorder),
+                        : (isDone
+                              ? AppColors.flowState.withValues(alpha: 0.4)
+                              : AppColors.darkBorder),
                   ),
                 ),
                 child: Row(
@@ -456,8 +507,10 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                         color: isRecording
                             ? AppColors.highStress
                             : (isAnalyzing
-                                ? AppColors.warning
-                                : (isDone ? AppColors.flowState : AppColors.primary)),
+                                  ? AppColors.warning
+                                  : (isDone
+                                        ? AppColors.flowState
+                                        : AppColors.primary)),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -466,12 +519,12 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                         isRecording
                             ? 'Recording: 00:0${ctrl.recordingSeconds} / 00:10'
                             : (isRecorded
-                                ? 'Audio Recorded (${ctrl.recordingSeconds}s) - Ready to Submit'
-                                : (isAnalyzing
-                                    ? 'WavLM Model Running Inference...'
-                                    : (isDone
-                                        ? 'AI Prediction Completed'
-                                        : 'Microphone Ready'))),
+                                  ? 'Audio Recorded (${ctrl.recordingSeconds}s) - Ready to Submit'
+                                  : (isAnalyzing
+                                        ? 'Stress Predictor Running...'
+                                        : (isDone
+                                              ? 'AI Prediction Completed'
+                                              : 'Microphone Ready'))),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -493,20 +546,33 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                   decoration: BoxDecoration(
                     color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                    border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: AppColors.error.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 22),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.error,
+                        size: 22,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           ctrl.errorMessage!,
-                          style: const TextStyle(color: AppColors.error, fontSize: 12),
+                          style: const TextStyle(
+                            color: AppColors.error,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.refresh_rounded, color: AppColors.error, size: 20),
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          color: AppColors.error,
+                          size: 20,
+                        ),
                         onPressed: () => ctrl.reset(),
                       ),
                     ],
@@ -535,13 +601,16 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       colors: isRecording
                           ? [AppColors.highStress, const Color(0xFFDC2626)]
                           : (isDone
-                              ? [AppColors.flowState, const Color(0xFF059669)]
-                              : [AppColors.primary, AppColors.secondary]),
+                                ? [AppColors.flowState, const Color(0xFF059669)]
+                                : [AppColors.primary, AppColors.secondary]),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: (isRecording ? AppColors.highStress : AppColors.primary)
-                            .withValues(alpha: 0.4),
+                        color:
+                            (isRecording
+                                    ? AppColors.highStress
+                                    : AppColors.primary)
+                                .withValues(alpha: 0.4),
                         blurRadius: isRecording ? 32 : 18,
                         spreadRadius: isRecording ? 6 : 2,
                       ),
@@ -559,7 +628,9 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       : Icon(
                           isRecording
                               ? Icons.stop_rounded
-                              : (isDone ? Icons.check_rounded : Icons.mic_rounded),
+                              : (isDone
+                                    ? Icons.check_rounded
+                                    : Icons.mic_rounded),
                           size: 48,
                           color: Colors.white,
                         ),
@@ -575,45 +646,85 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                 children: [
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isRecording ? Colors.grey : AppColors.primary,
+                      backgroundColor: isRecording
+                          ? Colors.grey
+                          : AppColors.primary,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.mic, size: 16),
-                    label: const Text('Start Recording', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                    onPressed: (isRecording || isAnalyzing) ? null : () => _handleStartRecording(ctrl),
+                    label: const Text(
+                      'Start Recording',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: (isRecording || isAnalyzing)
+                        ? null
+                        : () => _handleStartRecording(ctrl),
                   ),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isRecording ? AppColors.highStress : Colors.grey,
+                      backgroundColor: isRecording
+                          ? AppColors.highStress
+                          : Colors.grey,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.stop, size: 16),
-                    label: const Text('Stop Recording', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    label: const Text(
+                      'Stop Recording',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     onPressed: isRecording ? () => ctrl.stopRecording() : null,
                   ),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: (isRecorded || isDone) ? AppColors.flowState : Colors.grey,
+                      backgroundColor: (isRecorded || isDone)
+                          ? AppColors.flowState
+                          : Colors.grey,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: isAnalyzing
                         ? const SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Icon(Icons.upload_rounded, size: 16),
-                    label: const Text('Submit Audio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                    onPressed: (isRecorded && !isAnalyzing) ? () => ctrl.submitAudioToBackend() : null,
+                    label: const Text(
+                      'Submit Audio',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: (isRecorded && !isAnalyzing)
+                        ? () => ctrl.submitAudioToBackend()
+                        : null,
                   ),
                 ],
               ),
@@ -631,14 +742,19 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                           Expanded(
                             child: Row(
                               children: [
-                                const Icon(Icons.auto_awesome_rounded, color: AppColors.primaryLight, size: 20),
+                                const Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: AppColors.primaryLight,
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    'WavLM AI Stress Prediction',
+                                    'Stress Predictor Result',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -669,17 +785,26 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                                    color:
+                                        ctrl.predictedStressLabel!
+                                            .toLowerCase()
+                                            .contains('high')
                                         ? AppColors.highStress
-                                        : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
-                                            ? AppColors.flowState
-                                            : AppColors.moderateStress),
+                                        : (ctrl.predictedStressLabel!
+                                                  .toLowerCase()
+                                                  .contains('low')
+                                              ? AppColors.flowState
+                                              : AppColors.moderateStress),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          Container(width: 1, height: 40, color: theme.dividerColor),
+                          Container(
+                            width: 1,
+                            height: 40,
+                            color: theme.dividerColor,
+                          ),
                           Expanded(
                             child: Column(
                               children: [
@@ -714,13 +839,24 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusMd,
+                          ),
                           border: Border.all(
-                            color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                            color:
+                                ctrl.predictedStressLabel!
+                                    .toLowerCase()
+                                    .contains('high')
                                 ? AppColors.highStress.withValues(alpha: 0.3)
-                                : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
-                                    ? AppColors.flowState.withValues(alpha: 0.3)
-                                    : AppColors.moderateStress.withValues(alpha: 0.3)),
+                                : (ctrl.predictedStressLabel!
+                                          .toLowerCase()
+                                          .contains('low')
+                                      ? AppColors.flowState.withValues(
+                                          alpha: 0.3,
+                                        )
+                                      : AppColors.moderateStress.withValues(
+                                          alpha: 0.3,
+                                        )),
                           ),
                         ),
                         child: Row(
@@ -729,11 +865,16 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                             Icon(
                               Icons.psychology_outlined,
                               size: 20,
-                              color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                              color:
+                                  ctrl.predictedStressLabel!
+                                      .toLowerCase()
+                                      .contains('high')
                                   ? AppColors.highStress
-                                  : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
-                                      ? AppColors.flowState
-                                      : AppColors.moderateStress),
+                                  : (ctrl.predictedStressLabel!
+                                            .toLowerCase()
+                                            .contains('low')
+                                        ? AppColors.flowState
+                                        : AppColors.moderateStress),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -749,8 +890,12 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    _getStressFeedback(ctrl.predictedStressLabel),
-                                    style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                                    _getStressFeedback(
+                                      ctrl.predictedStressLabel,
+                                    ),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ],
                               ),

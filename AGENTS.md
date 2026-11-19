@@ -160,4 +160,14 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Extended `test/navigation_shell_test.dart` to cover hidden backend status, task shortcut navigation, empty mock tasks, and light default theme.
   - Updated `README.md` for the shortcut card, empty task list, and light default theme.
   - Verification: `flutter analyze` 0 issues, `flutter test` 35/35 passed.
+- **Phase 18 Voice Flow Simplification (Completed)**:
+  - Renamed the dashboard shortcut card to `Task Manager` and moved it above the `Weekly History` heading; it now switches to shell tab index 1.
+  - Removed `stress_hub_view.dart`, its `/stress-hub` route, and the `stressAssessmentHub` route constant.
+  - Shell tabs are now Dashboard (0), Tasks (1), Analytics (2), and Profile (3); the drawer Voice Analysis item resets assessment state and pushes `AppRoutes.voiceRecording` directly.
+  - Dashboard **Check stress** setup card now resets assessment state and opens `AppRoutes.voiceRecording` directly.
+  - Verified the existing pre-recording disclaimer still appears and gates recording from both entry points; tests cover Postpone, acceptance controls, and back navigation.
+  - Replaced user-facing `WavLM` wording with `Stress Predictor` on the voice screen, drawer footer, result transcript, and task hint. The backend implementation remains WavLM-based.
+  - Simplified the spoken prompt to `I feel calm and ready to work today.`
+  - Updated `README.md` and `test/responsive_audit_test.dart` for the removed Stress Hub screen.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 35/35 passed.
 

@@ -220,7 +220,7 @@ class _CreateTaskSheetState extends State<CreateTaskSheet> {
                 CustomTextField(
                   controller: _titleController,
                   label: 'Task Title',
-                  hint: 'e.g. Implement WavLM AI Inference Pipeline',
+                  hint: 'e.g. Prepare weekly project report',
                   prefixIcon: Icons.title_rounded,
                   validator: (v) => Validators.requiredField(v, 'Title'),
                 ),

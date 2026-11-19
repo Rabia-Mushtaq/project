@@ -100,7 +100,7 @@ class DashboardView extends StatelessWidget {
                     : '---',
                 onViewAnalytics: () {
                   if (onNavigateTab != null) {
-                    onNavigateTab!(3);
+                    onNavigateTab!(2);
                   } else {
                     Navigator.pushNamed(context, AppRoutes.analytics);
                   }
@@ -119,6 +119,28 @@ class DashboardView extends StatelessWidget {
                       _openDailyPlanSheet(context, dailyPlan),
                 ),
               const SizedBox(height: AppDimensions.lg),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                    child: const Icon(
+                      Icons.checklist_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text('Task Manager'),
+                  subtitle: const Text('Plan and track your tasks for today'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () {
+                    if (onNavigateTab != null) {
+                      onNavigateTab!(1);
+                    } else {
+                      Navigator.pushNamed(context, AppRoutes.tasks);
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: AppDimensions.lg),
               Text(
                 'Weekly History',
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -135,28 +157,6 @@ class DashboardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.sm),
-              Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                    child: const Icon(
-                      Icons.checklist_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text('Manage Your Tasks'),
-                  subtitle: const Text('Open Task Manager to plan and track your work'),
-                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                  onTap: () {
-                    if (onNavigateTab != null) {
-                      onNavigateTab!(2);
-                    } else {
-                      Navigator.pushNamed(context, AppRoutes.tasks);
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(height: AppDimensions.md),
               StressTrendCard(metrics: weeklyMetrics),
               const SizedBox(height: AppDimensions.md),
               ProductivityTrendCard(metrics: weeklyMetrics),

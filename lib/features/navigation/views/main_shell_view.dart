@@ -3,7 +3,6 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../analytics/views/analytics_view.dart';
 import '../../dashboard/views/dashboard_view.dart';
 import '../../profile/views/profile_view.dart';
-import '../../stress_assessment/views/stress_hub_view.dart';
 import '../../tasks/views/tasks_view.dart';
 
 class MainShellView extends StatefulWidget {
@@ -32,7 +31,6 @@ class _MainShellViewState extends State<MainShellView> {
         onNavigateTab: _onTabSelected,
         onOpenDrawer: _openDrawer,
       ),
-      StressHubView(onOpenDrawer: _openDrawer),
       TasksView(onOpenDrawer: _openDrawer),
       AnalyticsView(onOpenDrawer: _openDrawer),
       ProfileView(onOpenDrawer: _openDrawer),

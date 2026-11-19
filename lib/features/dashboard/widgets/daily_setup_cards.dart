@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../routes/app_routes.dart';
+import '../../stress_assessment/controllers/stress_assessment_controller.dart';
 import '../controllers/daily_plan_controller.dart';
 
 class DailySetupCards extends StatelessWidget {
@@ -28,7 +30,10 @@ class DailySetupCards extends StatelessWidget {
         subtitle: 'Voice assessment with AI confidence',
         color: AppColors.secondary,
         done: dailyPlan.stressChecked,
-        onTap: () => Navigator.pushNamed(context, AppRoutes.stressAssessmentHub),
+        onTap: () {
+          context.read<StressAssessmentController>().reset();
+          Navigator.pushNamed(context, AppRoutes.voiceRecording);
+        },
       ),
       _SetupItem(
         icon: Icons.assignment_outlined,
