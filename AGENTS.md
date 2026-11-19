@@ -138,4 +138,11 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Added `lib/core/utils/productivity_formula.dart` mirroring the exact formula for the Flutter offline fallback. `DashboardController` now exposes `hasProductivityData` and `completionComponent`, and `DashboardView` shows `---` with no entries, relabeled efficiency bars to C_d and V_d, and removed the Burnout badge color.
   - Updated `README.md` with the new formula, endpoints, labels, and null behavior.
   - Verification: `flutter analyze` 0 issues, `flutter test` 30/30 passed, `python -m unittest discover -s backend/tests` 6/6 passed, backend end-to-end dashboard smoke checks passed.
+- **Phase 15 Dashboard Weekly History Graphs (Completed)**:
+  - Removed every correlation-oriented card below Today's Plan on the dashboard: Cognitive Status, Productivity & Task Metrics, metric tiles, Active Alert, Mini Yerkes-Dodson preview, and Recent Biometric Checks carousel.
+  - Dashboard now ends with a **Weekly History** section that filters `DailyPlanController.metrics` to the last 7 calendar days and renders `StressTrendCard` and `ProductivityTrendCard` from the analytics module as separate graphs.
+  - Stress and productivity are presented as independent timelines. No stress-productivity correlation is implied on the dashboard.
+  - Updated the productivity trend subtitle to describe completed work and time used instead of the removed task-efficiency wording.
+  - Updated `README.md` dashboard and daily-plan sections to describe the new layout.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 30/30 passed including the 320x700 DashboardView overflow audit.
 

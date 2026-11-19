@@ -162,21 +162,17 @@ flutter test
 - Timers persist `timer_started_at`, `elapsed_seconds`, and `velocity_score` in SQLite, so an in-progress timer resumes after restarting the app.
 
 ### 4. Productivity Dashboard
-- View the **Productivity & Task Metrics** card on the main dashboard.
-- Displays Total Tasks, Completed, Pending, and Completion Percentage progress bar.
-- Displays the daily productivity score out of 100 and label (`Low` or `Optimal`), or `---` when no daily entries exist.
-- Shows difficulty-adjusted completion (C_d) and time efficiency (V_d) percentages for the current day.
+- The **Today at a Glance** card shows Stress Label, AI Confidence, Productivity, and Today Score.
+- Values show `---` until the matching assessment or task data is available.
 - Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
 
-### 5. Daily Status, Plan, and Trends
-- The **Today at a Glance** card shows Stress Label, AI Confidence, Productivity, and Today Score.
-- Values show `---` until the matching assessment, questionnaire, or task data is available.
-- Tap **View stress and productivity graphs** to open the Analytics tab.
+### 5. Daily Plan and Weekly History
 - Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
 - The plan sheet lets you pick existing pending tasks and add a new task due today.
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
-- Daily state and the rolling 30-day metric history are stored locally in `cognivoice_daily_plan.json` through `path_provider`.
-- The Analytics tab renders **Stress Trend** and **Productivity Trend** graphs above the Yerkes-Dodson curve.
+- Directly below Today's Plan, the **Weekly History** section shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
+- The graphs use the rolling 30-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
+- Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.
 
 ---
 
