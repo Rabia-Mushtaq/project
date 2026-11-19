@@ -8,6 +8,7 @@ import '../features/auth/views/login_view.dart';
 import '../features/auth/views/onboarding_view.dart';
 import '../features/auth/views/register_view.dart';
 import '../features/auth/views/splash_view.dart';
+import '../features/auth/views/welcome_view.dart';
 import '../features/dashboard/views/dashboard_view.dart';
 import '../features/interventions/views/breathing_exercise_view.dart';
 import '../features/interventions/views/recommendations_view.dart';
@@ -30,6 +31,8 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const SplashView());
       case AppRoutes.onboarding:
         return MaterialPageRoute(builder: (_) => const OnboardingView());
+      case AppRoutes.welcome:
+        return MaterialPageRoute(builder: (_) => const WelcomeView());
       case AppRoutes.login:
         return MaterialPageRoute(builder: (_) => const LoginView());
       case AppRoutes.register:

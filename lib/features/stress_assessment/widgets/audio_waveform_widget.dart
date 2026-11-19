@@ -27,7 +27,20 @@ class _AudioWaveformWidgetState extends State<AudioWaveformWidget>
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 140),
-    )..repeat();
+    );
+    if (widget.isRecording) {
+      _animController.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AudioWaveformWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isRecording && !oldWidget.isRecording) {
+      _animController.repeat();
+    } else if (!widget.isRecording && oldWidget.isRecording) {
+      _animController.stop();
+    }
   }
 
   @override

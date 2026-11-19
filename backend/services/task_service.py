@@ -5,6 +5,8 @@ from backend.database import get_db_connection
 from backend.models.task_schemas import TaskCreate, TaskUpdate, TimerUpdate, TaskResponse
 
 def _row_to_response(row) -> TaskResponse:
+    keys = row.keys()
+    est = row["estimated_minutes"] if "estimated_minutes" in keys and row["estimated_minutes"] is not None else 60
     return TaskResponse(
         task_id=row["task_id"],
         title=row["title"],
@@ -18,21 +20,23 @@ def _row_to_response(row) -> TaskResponse:
         difficulty_weight=row["difficulty_weight"] or 2,
         timer_started_at=row["timer_started_at"],
         velocity_score=row["velocity_score"] or 0.0,
+        estimated_minutes=est,
     )
 
 def create_task(task_in: TaskCreate) -> TaskResponse:
     task_id = f"task_{uuid.uuid4().hex[:10]}"
     created_at = datetime.now(timezone.utc).isoformat()
     priority = task_in.priority if task_in.priority in ["Low", "Medium", "High"] else "Medium"
+    estimated_minutes = task_in.estimated_minutes if task_in.estimated_minutes is not None else 60
     
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
-            INSERT INTO tasks (task_id, title, description, priority, status, due_date, created_at, elapsed_seconds, difficulty_weight)
-            VALUES (?, ?, ?, ?, 'pending', ?, ?, 0, ?)
+            INSERT INTO tasks (task_id, title, description, priority, status, due_date, created_at, elapsed_seconds, difficulty_weight, estimated_minutes)
+            VALUES (?, ?, ?, ?, 'pending', ?, ?, 0, ?, ?)
             """,
-            (task_id, task_in.title, task_in.description or "", priority, task_in.due_date, created_at, task_in.difficulty_weight or 2)
+            (task_id, task_in.title, task_in.description or "", priority, task_in.due_date, created_at, task_in.difficulty_weight or 2, estimated_minutes)
         )
         conn.commit()
 
@@ -112,6 +116,9 @@ def update_task(task_id: str, task_in: TaskUpdate) -> Optional[TaskResponse]:
     if task_in.velocity_score is not None:
         updates.append("velocity_score = ?")
         params.append(task_in.velocity_score)
+    if task_in.estimated_minutes is not None:
+        updates.append("estimated_minutes = ?")
+        params.append(task_in.estimated_minutes)
 
     if not updates:
         return existing

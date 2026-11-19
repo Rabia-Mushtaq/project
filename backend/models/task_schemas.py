@@ -6,6 +6,7 @@ class TaskBase(BaseModel):
     description: Optional[str] = Field(default="", description="Task description")
     priority: str = Field(default="Medium", description="Priority level: Low, Medium, High")
     due_date: Optional[str] = Field(default=None, description="ISO-8601 formatted due date and time")
+    estimated_minutes: Optional[int] = Field(default=60, description="Estimated completion time in minutes")
 
 class TaskCreate(TaskBase):
     difficulty_weight: Optional[int] = Field(default=2, description="Cognitive difficulty weight 1-3")
@@ -20,6 +21,7 @@ class TaskUpdate(BaseModel):
     difficulty_weight: Optional[int] = None
     timer_started_at: Optional[str] = None
     velocity_score: Optional[float] = None
+    estimated_minutes: Optional[int] = None
 
 
 class TimerUpdate(BaseModel):
@@ -42,4 +44,5 @@ class TaskResponse(BaseModel):
     difficulty_weight: int = 2
     timer_started_at: Optional[str] = None
     velocity_score: float = 0.0
+    estimated_minutes: int = 60
 

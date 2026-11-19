@@ -21,8 +21,9 @@ import '../widgets/mini_yerkes_widget.dart';
 
 class DashboardView extends StatelessWidget {
   final void Function(int tabIndex)? onNavigateTab;
+  final VoidCallback? onOpenDrawer;
 
-  const DashboardView({super.key, this.onNavigateTab});
+  const DashboardView({super.key, this.onNavigateTab, this.onOpenDrawer});
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +36,13 @@ class DashboardView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: 'Open Menu',
+                onPressed: onOpenDrawer,
+              )
+            : null,
         title: Row(
           children: [
             CircleAvatar(

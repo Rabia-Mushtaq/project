@@ -22,7 +22,8 @@ def init_db():
                 elapsed_seconds INTEGER DEFAULT 0,
                 difficulty_weight INTEGER DEFAULT 2,
                 timer_started_at TEXT,
-                velocity_score REAL DEFAULT 0
+                velocity_score REAL DEFAULT 0,
+                estimated_minutes INTEGER DEFAULT 60
             )
         """)
 
@@ -34,6 +35,8 @@ def init_db():
             cursor.execute("ALTER TABLE tasks ADD COLUMN timer_started_at TEXT")
         if "velocity_score" not in existing_columns:
             cursor.execute("ALTER TABLE tasks ADD COLUMN velocity_score REAL DEFAULT 0")
+        if "estimated_minutes" not in existing_columns:
+            cursor.execute("ALTER TABLE tasks ADD COLUMN estimated_minutes INTEGER DEFAULT 60")
 
         conn.commit()
     _db_initialized = True

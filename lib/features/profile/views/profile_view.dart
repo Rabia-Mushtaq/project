@@ -9,7 +9,9 @@ import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/profile_controller.dart';
 
 class ProfileView extends StatelessWidget {
-  const ProfileView({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const ProfileView({super.key, this.onOpenDrawer});
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +23,13 @@ class ProfileView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: 'Open navigation',
+                onPressed: onOpenDrawer,
+              )
+            : null,
         title: const Text('Researcher Profile'),
         actions: [
           IconButton(

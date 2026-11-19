@@ -8,7 +8,9 @@ import '../../../routes/app_routes.dart';
 import '../controllers/stress_assessment_controller.dart';
 
 class StressHubView extends StatelessWidget {
-  const StressHubView({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const StressHubView({super.key, this.onOpenDrawer});
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +19,13 @@ class StressHubView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: 'Open navigation',
+                onPressed: onOpenDrawer,
+              )
+            : null,
         title: const Text('Voice Stress & Psychometric Lab'),
       ),
       body: SafeArea(

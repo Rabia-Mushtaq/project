@@ -20,11 +20,16 @@ The project consists of two clean, decoupled components:
 
 1. **Flutter Mobile Frontend (`lib/`)**:
    - Modern Material 3 UI with dark/light theme support.
-   - Professional Splash Screen auto-navigating to the main dashboard.
-   - Real-time audio recording with microphone permission handling, duration timer, and waveform.
-   - Audio upload to backend for WavLM AI stress prediction.
+   - Clean, professional Splash Screen auto-navigating to Onboarding.
+   - Step-by-step Onboarding flow with Next, Back, and Skip navigation, introducing voice stress analysis, psychometric questionnaires, and task productivity.
+   - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode.
+   - Pre-recording Voice Stress Analysis Disclaimer & Protocol Gate ensuring quiet environment, alert state (10+ min post-wake), and non-clinical guidance.
+   - Real-time audio recording with microphone permission handling, duration timer, waveform, and action controls.
+   - Audio upload to backend for WavLM AI stress prediction with confidence and cognitive feedback.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
-   - Open any task to start, pause, and stop a timer that records time taken to complete it.
+   - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
+   - Task Focus Timer to start, pause, and stop tracking task duration.
+   - Comprehensive Navigation Drawer with 8 core application sections and quick-access hamburger buttons across all primary views.
    - Productivity Dashboard displaying task completion rates plus a daily productivity score and label (Low, Optimal, Burnout).
    - Daily status card showing Stress Label, AI Confidence, Productivity, and Today Score, with `---` when data is unavailable.
    - Three-step daily setup flow with local daily plan persistence and a horizontally scrollable card row.
@@ -32,7 +37,7 @@ The project consists of two clean, decoupled components:
 
 2. **Python FastAPI Backend (`backend/`)**:
    - Modular architecture (`backend/routers/`, `backend/services/`, `backend/models/`).
-   - SQLite persistent database (`backend/cognivoice.db`) storing all task CRUD records.
+   - SQLite persistent database (`backend/cognivoice.db`) storing all task CRUD records with `estimated_minutes` time allocation and timer tracking.
    - Preloaded WavLM classification head (`wavlm_base/best_head.pt` / `wavlm-base/best_head.pk`).
    - CPU-compatible PyTorch inference with NumPy high-performance execution.
    - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.

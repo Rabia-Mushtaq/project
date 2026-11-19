@@ -52,6 +52,7 @@ class ApiService {
     required String priority,
     DateTime? dueDate,
     int difficultyWeight = 2,
+    int estimatedMinutes = 60,
   }) async {
     final body = jsonEncode({
       'title': title,
@@ -59,6 +60,7 @@ class ApiService {
       'priority': priority,
       'due_date': dueDate?.toIso8601String(),
       'difficulty_weight': difficultyWeight,
+      'estimated_minutes': estimatedMinutes,
     });
 
     final response = await _client.post(
@@ -85,6 +87,7 @@ class ApiService {
       'difficulty_weight': task.difficultyWeight,
       'timer_started_at': task.timerStartedAt?.toUtc().toIso8601String(),
       'velocity_score': task.velocityScore,
+      'estimated_minutes': task.estimatedMinutes,
     });
 
     final response = await _client.put(

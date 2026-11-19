@@ -88,10 +88,11 @@ class TaskController extends ChangeNotifier with SafeNotifier {
     required String description,
     required String priority,
     DateTime? dueDate,
+    int? estimatedMinutes,
   }) async {
     TaskDifficulty diff = TaskDifficulty.medium;
-    if (priority.toLowerCase() == 'low') diff = TaskDifficulty.low;
-    if (priority.toLowerCase() == 'high') diff = TaskDifficulty.high;
+    if (priority.toLowerCase() == 'low' || priority.toLowerCase() == 'easy') diff = TaskDifficulty.low;
+    if (priority.toLowerCase() == 'high' || priority.toLowerCase() == 'hard') diff = TaskDifficulty.high;
 
     final created = await _repo.addTask(
       title: title,
@@ -99,6 +100,7 @@ class TaskController extends ChangeNotifier with SafeNotifier {
       difficulty: diff,
       priority: priority,
       dueDate: dueDate,
+      estimatedMinutes: estimatedMinutes,
     );
     await loadTasks();
     return created;

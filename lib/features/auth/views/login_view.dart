@@ -55,6 +55,7 @@ class _LoginViewState extends State<LoginView> {
     final auth = context.watch<AuthController>();
 
     return Scaffold(
+      appBar: AppBar(title: const Text('Sign In')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: AppDimensions.screenPadding,

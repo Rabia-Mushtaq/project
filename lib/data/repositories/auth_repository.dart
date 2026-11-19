@@ -37,6 +37,20 @@ class AuthRepository {
     return newUser;
   }
 
+  Future<UserModel> continueAsGuest() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    final guest = UserModel(
+      userId: 'guest_${DateTime.now().millisecondsSinceEpoch}',
+      userName: 'Guest User',
+      email: 'guest@cognivoice.local',
+      role: 'Guest Mode',
+      avatarUrl: '',
+      createdAt: DateTime.now(),
+    );
+    _currentUser = guest;
+    return guest;
+  }
+
   Future<void> logout() async {
     await Future.delayed(const Duration(milliseconds: 200));
     _currentUser = null;

@@ -1,3 +1,5 @@
+import '../../core/constants/task_time_config.dart';
+
 enum TaskDifficulty { low, medium, high }
 
 enum TaskStatus { todo, inProgress, completed }
@@ -16,9 +18,10 @@ class TaskModel {
   final DateTime? timerStartedAt;
   final int elapsedSeconds;
   final double velocityScore;
+  final int estimatedMinutes;
   final DateTime createdAt;
 
-  const TaskModel({
+  TaskModel({
     required this.taskId,
     required this.title,
     required this.description,
@@ -32,8 +35,13 @@ class TaskModel {
     this.timerStartedAt,
     this.elapsedSeconds = 0,
     this.velocityScore = 0.0,
+    int? estimatedMinutes,
     required this.createdAt,
-  }) : priority = priority ?? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium'));
+  })  : priority = priority ?? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium')),
+        estimatedMinutes = estimatedMinutes ??
+            TaskTimeConfig.defaultMinutesFor(
+              priority ?? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium')),
+            );
 
   String get difficultyLabel => priority;
 
@@ -75,6 +83,7 @@ class TaskModel {
     bool clearTimerStartedAt = false,
     int? elapsedSeconds,
     double? velocityScore,
+    int? estimatedMinutes,
     DateTime? createdAt,
   }) {
     return TaskModel(
@@ -91,6 +100,7 @@ class TaskModel {
       timerStartedAt: clearTimerStartedAt ? null : (timerStartedAt ?? this.timerStartedAt),
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       velocityScore: velocityScore ?? this.velocityScore,
+      estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -114,6 +124,8 @@ class TaskModel {
     'elapsedSeconds': elapsedSeconds,
     'velocity_score': velocityScore,
     'velocityScore': velocityScore,
+    'estimated_minutes': estimatedMinutes,
+    'estimatedMinutes': estimatedMinutes,
     'createdAt': createdAt.toIso8601String(),
   };
 
@@ -156,6 +168,8 @@ class TaskModel {
     final rawTimerStartedAt = json['timer_started_at'] ?? json['timerStartedAt'];
     final rawElapsed = json['elapsed_seconds'] ?? json['elapsedSeconds'];
     final rawVelocity = json['velocity_score'] ?? json['velocityScore'];
+    final rawEstimated = json['estimated_minutes'] ?? json['estimatedMinutes'];
+    final int estimatedMinutes = (rawEstimated as num?)?.toInt() ?? TaskTimeConfig.defaultMinutesFor(priorityStr);
 
     return TaskModel(
       taskId: rawTaskId,
@@ -171,6 +185,7 @@ class TaskModel {
       timerStartedAt: rawTimerStartedAt != null ? DateTime.tryParse(rawTimerStartedAt as String) : null,
       elapsedSeconds: (rawElapsed as num?)?.toInt() ?? 0,
       velocityScore: (rawVelocity as num?)?.toDouble() ?? 0.0,
+      estimatedMinutes: estimatedMinutes,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String) ?? DateTime.now()
           : (json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now() : DateTime.now()),

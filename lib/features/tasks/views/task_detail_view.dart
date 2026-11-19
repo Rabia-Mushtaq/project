@@ -241,6 +241,20 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                         ],
                       ),
                     ],
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded, size: 14, color: AppColors.secondary),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Estimated Time: ${task.estimatedMinutes} mins',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

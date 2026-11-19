@@ -13,7 +13,9 @@ import '../controllers/task_controller.dart';
 import 'create_task_sheet.dart';
 
 class TasksView extends StatefulWidget {
-  const TasksView({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const TasksView({super.key, this.onOpenDrawer});
 
   @override
   State<TasksView> createState() => _TasksViewState();
@@ -93,6 +95,13 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
 
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: 'Open navigation',
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
         title: const Text('CogniVoice Tasks'),
         actions: [
           IconButton(
@@ -377,6 +386,30 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
                               fontWeight: FontWeight.w600,
                               color: priorityColor,
                             ),
+                          ),
+                        ),
+                        // Estimated Time Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.secondary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: AppColors.secondary.withValues(alpha: 0.35)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.schedule_rounded, size: 11, color: AppColors.secondary),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${task.estimatedMinutes}m est',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         // Status Badge

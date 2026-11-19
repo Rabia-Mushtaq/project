@@ -13,7 +13,9 @@ import '../widgets/stress_trend_card.dart';
 import '../widgets/yerkes_dodson_painter.dart';
 
 class AnalyticsView extends StatelessWidget {
-  const AnalyticsView({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const AnalyticsView({super.key, this.onOpenDrawer});
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,13 @@ class AnalyticsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: 'Open navigation',
+                onPressed: onOpenDrawer,
+              )
+            : null,
         title: const Text('Yerkes-Dodson Analytics'),
         actions: [
           IconButton(

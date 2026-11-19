@@ -11,8 +11,231 @@ import '../controllers/stress_assessment_controller.dart';
 import '../widgets/acoustic_metrics_grid.dart';
 import '../widgets/audio_waveform_widget.dart';
 
-class VoiceRecordingView extends StatelessWidget {
+class VoiceRecordingView extends StatefulWidget {
   const VoiceRecordingView({super.key});
+
+  @override
+  State<VoiceRecordingView> createState() => _VoiceRecordingViewState();
+}
+
+class _VoiceRecordingViewState extends State<VoiceRecordingView> {
+  bool _disclaimerAccepted = false;
+  bool _postponedNotice = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showDisclaimerDialog(isInitialPrompt: true);
+    });
+  }
+
+  Future<bool> _showDisclaimerDialog({bool isInitialPrompt = false}) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: !isInitialPrompt,
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.health_and_safety_rounded,
+                  color: AppColors.primaryLight,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Assessment Protocol',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Before Starting Voice Stress Assessment:',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryLight,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _disclaimerItem(
+                    ctx,
+                    '1',
+                    'Quiet Environment',
+                    'Please move to a quiet room with minimal background noise.',
+                  ),
+                  _disclaimerItem(
+                    ctx,
+                    '2',
+                    'Fully Awake and Alert',
+                    'Ensure you are fully awake, alert, and active before speaking.',
+                  ),
+                  _disclaimerItem(
+                    ctx,
+                    '3',
+                    'Wake-Up Delay',
+                    'If you have just woken up, wait at least 10 minutes before recording.',
+                  ),
+                  _disclaimerItem(
+                    ctx,
+                    '4',
+                    'Voice Tone Reliability',
+                    'Voice tone when drowsy, tired, or newly awake can cause false stress predictions.',
+                  ),
+                  _disclaimerItem(
+                    ctx,
+                    '5',
+                    'Postpone if Exhausted',
+                    'Postpone the assessment if you are feeling very sleepy or exhausted.',
+                  ),
+                  _disclaimerItem(
+                    ctx,
+                    '6',
+                    'Non-Clinical Estimate',
+                    'This AI tool provides cognitive stress estimates and is not a substitute for clinical diagnosis.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('Postpone', style: TextStyle(fontSize: 13)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text(
+                      'I Understand & Continue',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+
+    final accepted = result ?? false;
+    if (mounted) {
+      setState(() {
+        _disclaimerAccepted = accepted;
+        _postponedNotice = !accepted;
+      });
+    }
+    return accepted;
+  }
+
+  Widget _disclaimerItem(BuildContext ctx, String number, String heading, String description) {
+    final theme = Theme.of(ctx);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              number,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryLight,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 12, height: 1.3),
+                children: [
+                  TextSpan(
+                    text: '$heading: ',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  TextSpan(text: description),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleStartRecording(StressAssessmentController ctrl) async {
+    if (!_disclaimerAccepted) {
+      final accepted = await _showDisclaimerDialog(isInitialPrompt: false);
+      if (!accepted) return;
+    }
+    ctrl.startRecording();
+  }
+
+  String _getStressFeedback(String? label) {
+    if (label == null) return '';
+    final lower = label.toLowerCase();
+    if (lower.contains('low')) {
+      return 'Cognitive state is calm and receptive. Ideal for creative problem solving, strategic planning, or deep focused work.';
+    } else if (lower.contains('high')) {
+      return 'Elevated cognitive load or acoustic tension detected. Consider taking a short pause or doing a 5-minute breathing session.';
+    } else {
+      return 'Moderate arousal detected (Yerkes-Dodson optimal zone). You are alert and ready for execution. Pace yourself to maintain flow.';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +253,11 @@ class VoiceRecordingView extends StatelessWidget {
         title: const Text('WavLM AI Stress Lab'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.info_outline_rounded),
+            tooltip: 'View Guidelines & Protocol',
+            onPressed: () => _showDisclaimerDialog(isInitialPrompt: false),
+          ),
+          IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Reset Recording',
             onPressed: () => ctrl.reset(),
@@ -42,6 +270,106 @@ class VoiceRecordingView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              // Guidelines Status / Postponed Notice
+              if (_postponedNotice && !_disclaimerAccepted) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.moderateStress.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                    border: Border.all(color: AppColors.moderateStress.withValues(alpha: 0.4)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.schedule_rounded, color: AppColors.moderateStress, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Assessment Postponed',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: AppColors.moderateStress,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'For accurate results, record only when fully awake (at least 10 minutes after waking) and in a quiet space.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 32),
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Go Back', style: TextStyle(fontSize: 12)),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 32),
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () => _showDisclaimerDialog(isInitialPrompt: false),
+                            child: const Text('Review & Continue', style: TextStyle(fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.md),
+              ] else if (_disclaimerAccepted) ...[
+                InkWell(
+                  onTap: () => _showDisclaimerDialog(isInitialPrompt: false),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.flowState.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.flowState.withValues(alpha: 0.3)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.check_circle_outline_rounded, size: 14, color: AppColors.flowState),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Protocol Verified (Quiet & Alert)',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.flowState,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.info_outline,
+                          size: 12,
+                          color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.md),
+              ],
+
               // Reading prompt card
               AppCard(
                 child: Column(
@@ -195,7 +523,7 @@ class VoiceRecordingView extends StatelessWidget {
                         if (isRecording) {
                           ctrl.stopRecording();
                         } else if (!isDone) {
-                          ctrl.startRecording();
+                          _handleStartRecording(ctrl);
                         }
                       },
                 child: AnimatedContainer(
@@ -250,23 +578,23 @@ class VoiceRecordingView extends StatelessWidget {
                       backgroundColor: isRecording ? Colors.grey : AppColors.primary,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.mic, size: 16),
-                    label: const Text('Start Recording', style: TextStyle(fontSize: 12)),
-                    onPressed: (isRecording || isAnalyzing) ? null : () => ctrl.startRecording(),
+                    label: const Text('Start Recording', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    onPressed: (isRecording || isAnalyzing) ? null : () => _handleStartRecording(ctrl),
                   ),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isRecording ? AppColors.highStress : Colors.grey,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.stop, size: 16),
-                    label: const Text('Stop Recording', style: TextStyle(fontSize: 12)),
+                    label: const Text('Stop Recording', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                     onPressed: isRecording ? () => ctrl.stopRecording() : null,
                   ),
                   ElevatedButton.icon(
@@ -274,7 +602,7 @@ class VoiceRecordingView extends StatelessWidget {
                       backgroundColor: (isRecorded || isDone) ? AppColors.flowState : Colors.grey,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: isAnalyzing
@@ -284,7 +612,7 @@ class VoiceRecordingView extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.upload_rounded, size: 16),
-                    label: const Text('Submit Audio', style: TextStyle(fontSize: 12)),
+                    label: const Text('Submit Audio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                     onPressed: (isRecorded && !isAnalyzing) ? () => ctrl.submitAudioToBackend() : null,
                   ),
                 ],
@@ -295,6 +623,7 @@ class VoiceRecordingView extends StatelessWidget {
               if (isDone && ctrl.predictedStressLabel != null) ...[
                 AppCard(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -302,7 +631,7 @@ class VoiceRecordingView extends StatelessWidget {
                           Expanded(
                             child: Row(
                               children: [
-                                const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 20),
+                                const Icon(Icons.auto_awesome_rounded, color: AppColors.primaryLight, size: 20),
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
@@ -326,7 +655,7 @@ class VoiceRecordingView extends StatelessWidget {
                             child: Column(
                               children: [
                                 Text(
-                                  'Predicted Stress',
+                                  'Predicted Stress Level',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall,
@@ -355,7 +684,7 @@ class VoiceRecordingView extends StatelessWidget {
                             child: Column(
                               children: [
                                 Text(
-                                  'Model Confidence',
+                                  'Confidence Score',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall,
@@ -369,13 +698,65 @@ class VoiceRecordingView extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
+                                    color: AppColors.primaryLight,
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: AppDimensions.md),
+
+                      // Actionable Feedback & Recommendation Box
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                          border: Border.all(
+                            color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                                ? AppColors.highStress.withValues(alpha: 0.3)
+                                : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
+                                    ? AppColors.flowState.withValues(alpha: 0.3)
+                                    : AppColors.moderateStress.withValues(alpha: 0.3)),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.psychology_outlined,
+                              size: 20,
+                              color: ctrl.predictedStressLabel!.toLowerCase().contains('high')
+                                  ? AppColors.highStress
+                                  : (ctrl.predictedStressLabel!.toLowerCase().contains('low')
+                                      ? AppColors.flowState
+                                      : AppColors.moderateStress),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Cognitive Assessment Feedback',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    _getStressFeedback(ctrl.predictedStressLabel),
+                                    style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

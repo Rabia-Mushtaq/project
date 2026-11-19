@@ -68,6 +68,14 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     safeNotifyListeners();
   }
 
+  Future<void> continueAsGuest() async {
+    _isLoading = true;
+    safeNotifyListeners();
+    await _repo.continueAsGuest();
+    _isLoading = false;
+    safeNotifyListeners();
+  }
+
   Future<void> updateProfile(UserModel updated) async {
     await _repo.updateProfile(updated);
     safeNotifyListeners();

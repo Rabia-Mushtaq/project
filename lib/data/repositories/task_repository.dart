@@ -1,3 +1,4 @@
+import '../../core/constants/task_time_config.dart';
 import '../mock/mock_tasks.dart';
 import '../models/task_model.dart';
 import '../services/api_service.dart';
@@ -55,8 +56,10 @@ class TaskRepository {
     required TaskDifficulty difficulty,
     String? priority,
     DateTime? dueDate,
+    int? estimatedMinutes,
   }) async {
     final finalPriority = priority ?? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium'));
+    final minutes = estimatedMinutes ?? TaskTimeConfig.defaultMinutesFor(finalPriority);
     
     try {
       final created = await _apiService.createTask(
@@ -65,6 +68,7 @@ class TaskRepository {
         priority: finalPriority,
         dueDate: dueDate,
         difficultyWeight: difficulty == TaskDifficulty.low ? 1 : (difficulty == TaskDifficulty.high ? 3 : 2),
+        estimatedMinutes: minutes,
       );
       _tasks.insert(0, created);
       return created;
@@ -78,6 +82,7 @@ class TaskRepository {
         priority: finalPriority,
         status: TaskStatus.todo,
         dueDate: dueDate,
+        estimatedMinutes: minutes,
         createdAt: DateTime.now(),
       );
       _tasks.insert(0, newTask);
