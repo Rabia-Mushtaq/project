@@ -19,7 +19,7 @@ CogniVoice is an AI-powered system that measures cognitive stress and tracks pro
 The project consists of two clean, decoupled components:
 
 1. **Flutter Mobile Frontend (`lib/`)**:
-   - Modern Material 3 UI with dark/light theme support.
+   - Modern Material 3 UI with light as the default theme and optional dark mode.
    - Clean, professional Splash Screen auto-navigating to Onboarding.
    - Step-by-step Onboarding flow with Next, Back, and Skip navigation, introducing voice stress analysis, psychometric questionnaires, and task productivity.
    - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode.
@@ -135,21 +135,27 @@ flutter test
 
 ## How to Test Features
 
-### 1. Splash Screen
+### 1. Navigation
+- Open the hamburger menu on any main screen to switch between Dashboard, Voice Analysis, Questionnaire, Tasks, Analytics, Breathing, Profile, and Settings.
+- There is no bottom navigation bar. The dashboard has no manual refresh button; data refreshes automatically when screens load or after actions complete.
+- The Android back button returns from any section to the Dashboard. Pressing it again on the Dashboard exits the app.
+
+### 2. Splash Screen
 - Launch the application.
 - The branded CogniVoice logo with pulsating glow, typography, and progress indicator appears immediately.
 - After ~2.4 seconds, it automatically transitions to the main app dashboard.
 
-### 2. Audio Recording & AI Stress Prediction
-- Navigate to the **Voice Lab** tab.
+### 3. Audio Recording & AI Stress Prediction
+- Open the drawer and select **Voice Analysis** (Voice Lab).
 - Tap **Start Recording** (or the microphone button) and speak for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
 - The audio is sent to `POST /predict-stress` on the Python backend.
 - The backend processes the audio, passes features to `best_head.pt`, and returns the predicted stress label and confidence score.
 - The result card displays the real predicted stress label (e.g. Medium Stress) and confidence score percentage (e.g. 84.6%).
 
-### 3. Task Management System
-- Navigate to the **Tasks** tab.
+### 4. Task Management System
+- Open the drawer and select **Task Manager**, or use the **Manage Your Tasks** card on the dashboard.
+- No mock tasks are bundled. The list starts empty until tasks are created locally or synced from the backend.
 - Tap **New Task** or `+`.
 - Enter title, description, select priority (Low, Medium, High), and pick optional due date/time.
 - Tap **Save Task** to persist in the backend SQLite database.
@@ -161,16 +167,16 @@ flutter test
 - When stopping, choose whether to mark the task completed or keep it pending.
 - Timers persist `timer_started_at`, `elapsed_seconds`, and `velocity_score` in SQLite, so an in-progress timer resumes after restarting the app.
 
-### 4. Productivity Dashboard
+### 5. Productivity Dashboard
 - The **Today at a Glance** card shows Stress Label, AI Confidence, Productivity, and Today Score.
 - Values show `---` until the matching assessment or task data is available.
-- Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
 
-### 5. Daily Plan and Weekly History
+### 6. Daily Plan and Weekly History
 - Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
 - The plan sheet lets you pick existing pending tasks and add a new task due today.
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
-- Directly below Today's Plan, the **Weekly History** section shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
+- Directly below Today's Plan, a **Manage Your Tasks** shortcut opens the Task Manager tab.
+- The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
 - The graphs use the rolling 30-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
 - Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.
 

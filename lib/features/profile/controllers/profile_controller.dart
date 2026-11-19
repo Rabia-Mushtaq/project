@@ -8,7 +8,7 @@ class ProfileController extends ChangeNotifier with SafeNotifier {
 
   ProfileController(this._feedbackRepo);
 
-  ThemeMode _themeMode = ThemeMode.dark;
+  ThemeMode _themeMode = ThemeMode.light;
   ThemeMode get themeMode => _themeMode;
 
   bool get isDarkMode => _themeMode == ThemeMode.dark;

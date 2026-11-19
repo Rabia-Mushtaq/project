@@ -57,6 +57,7 @@ app.include_router(daily_entries.router)
 
 @app.get("/", tags=["Health"])
 def health_check():
+    """Health check endpoint to verify the status of the backend."""
     classifier = get_classifier()
     return {
         "status": "healthy",

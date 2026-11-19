@@ -75,11 +75,6 @@ class DashboardView extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh Dashboard',
-            onPressed: () => dashboard.refresh(),
-          ),
-          IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
           ),
@@ -92,50 +87,8 @@ class DashboardView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: dashboard.backendConnected
-                        ? AppColors.flowState.withValues(alpha: 0.15)
-                        : Colors.grey.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: dashboard.backendConnected
-                          ? AppColors.flowState
-                          : Colors.grey,
-                      width: 1,
-                    ),
-                  ),
-                  // child: Row(
-                  //   mainAxisSize: MainAxisSize.min,
-                  //   children: [
-                  //     Container(
-                  //       width: 7,
-                  //       height: 7,
-                  //       decoration: BoxDecoration(
-                  //         shape: BoxShape.circle,
-                  //         color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
-                  //       ),
-                  //     ),
-                  //     const SizedBox(width: 5),
-                  //     Text(
-                  //       dashboard.backendConnected ? 'Backend Live' : 'Local Mock',
-                  //       style: TextStyle(
-                  //         fontSize: 10,
-                  //         fontWeight: FontWeight.w600,
-                  //         color: dashboard.backendConnected ? AppColors.flowState : Colors.grey,
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                ),
-              ),
               const SizedBox(height: AppDimensions.sm),
+              // todays stress and productivity card
               DashboardStatusCard(
                 stressLabel: dailyPlan.displayStressLabel,
                 aiConfidence: dailyPlan.displayStressConfidence,
@@ -182,6 +135,28 @@ class DashboardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.sm),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                    child: const Icon(
+                      Icons.checklist_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text('Manage Your Tasks'),
+                  subtitle: const Text('Open Task Manager to plan and track your work'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () {
+                    if (onNavigateTab != null) {
+                      onNavigateTab!(2);
+                    } else {
+                      Navigator.pushNamed(context, AppRoutes.tasks);
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: AppDimensions.md),
               StressTrendCard(metrics: weeklyMetrics),
               const SizedBox(height: AppDimensions.md),
               ProductivityTrendCard(metrics: weeklyMetrics),

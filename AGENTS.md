@@ -145,4 +145,19 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Updated the productivity trend subtitle to describe completed work and time used instead of the removed task-efficiency wording.
   - Updated `README.md` dashboard and daily-plan sections to describe the new layout.
   - Verification: `flutter analyze` 0 issues, `flutter test` 30/30 passed including the 320x700 DashboardView overflow audit.
+- **Phase 16 Dashboard Refresh and Navigation Cleanup (Completed)**:
+  - Removed the dashboard refresh `IconButton` (`Icons.refresh_rounded`, tooltip `Refresh Dashboard`) from `dashboard_view.dart`; pull-to-refresh and automatic refreshes remain.
+  - Removed the bottom navigation bar from `main_shell_view.dart`; section switching now uses the existing `AppDrawer`.
+  - Wrapped the shell in `PopScope<Object?>` so the Android back button from any non-dashboard section switches to the Dashboard tab, while back on the Dashboard exits normally.
+  - Added `test/navigation_shell_test.dart` with a transparent PNG HTTP mock to verify the missing refresh button, missing bottom navigation, and back-to-dashboard behavior.
+  - Updated `README.md` navigation/test-feature instructions to describe drawer-only navigation and back behavior.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 32/32 passed.
+- **Phase 17 Dashboard Cleanup, Task Shortcut, and Light Default Theme (Completed)**:
+  - Removed the leftover `Backend Live` / `Local Mock` indicator container from `dashboard_view.dart`.
+  - Cleared all seed entries from `lib/data/mock/mock_tasks.dart`, so `TaskRepository` starts with an empty local list and relies on backend data or newly created tasks.
+  - Added a tappable **Manage Your Tasks** card directly before `StressTrendCard`; it switches the shell to the Task Manager tab (index 2) or pushes `AppRoutes.tasks` when used outside the shell.
+  - Changed `ProfileController` default `themeMode` from `ThemeMode.dark` to `ThemeMode.light` while keeping the settings toggle and dark theme available.
+  - Extended `test/navigation_shell_test.dart` to cover hidden backend status, task shortcut navigation, empty mock tasks, and light default theme.
+  - Updated `README.md` for the shortcut card, empty task list, and light default theme.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 35/35 passed.
 
