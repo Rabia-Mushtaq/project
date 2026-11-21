@@ -59,10 +59,11 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
   AcousticFeatureModel? get extractedFeatures => _extractedFeatures;
 
   // PSS-4 survey state: 4 answers initialized to 1 or 2
+  // Reverse scoring formula: reverse_score = 4 - original_score
   List<int> _pss4Answers = [1, 2, 2, 1];
   List<int> get pss4Answers => _pss4Answers;
 
-  int get pss4TotalScore => _pss4Answers.fold(0, (sum, val) => sum + val);
+  int get pss4TotalScore => _pss4Answers.fold(0, (sum, val) => sum + (4 - val));
   String get pss4Interpretation => SurveyModel.calculateInterpretation(pss4TotalScore);
 
   void setPss4Answer(int index, int value) {
@@ -223,7 +224,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     if (_mode != AssessmentMode.voiceOnly) {
       survey = SurveyModel(
         surveyId: 'srv_${DateTime.now().millisecondsSinceEpoch}',
-        answers: List.from(_pss4Answers),
+        answers: _pss4Answers.map((val) => 4 - val).toList(),
         totalScore: pss4TotalScore,
         interpretedLevel: pss4Interpretation,
         createdAt: DateTime.now(),

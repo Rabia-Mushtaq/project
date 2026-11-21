@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../routes/app_routes.dart';
 import '../controllers/profile_controller.dart';
 
 class SettingsView extends StatelessWidget {
@@ -81,7 +82,7 @@ class SettingsView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.lg),
 
-              Text('Biometric Privacy & Ethics', style: theme.textTheme.titleMedium),
+              Text('Privacy & Data Protection', style: theme.textTheme.titleMedium),
               const SizedBox(height: AppDimensions.sm),
               AppCard(
                 child: Material(
@@ -90,16 +91,30 @@ class SettingsView extends StatelessWidget {
                     children: [
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.shield_outlined, color: AppColors.flowState),
-                        title: const Text('Zero Cloud Voice Streaming'),
-                        subtitle: const Text('Audio is processed strictly on device. No audio files are sent over the network.'),
+                        leading: const Icon(Icons.delete_sweep_outlined, color: AppColors.warning),
+                        title: const Text(
+                          'Immediate Raw Audio Purge',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: const Text('Raw PCM microphone buffers are wiped immediately once Jitter and MFCCs are computed.'),
                       ),
                       const Divider(),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.delete_sweep_outlined, color: AppColors.warning),
-                        title: const Text('Immediate Raw Audio Purge'),
-                        subtitle: const Text('Raw PCM microphone buffers are wiped immediately once Jitter and MFCCs are computed.'),
+                        leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.primaryLight),
+                        title: const Text('Privacy Policy'),
+                        subtitle: const Text('Read how your data and privacy are safeguarded'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.privacyPolicy),
+                      ),
+                      const Divider(),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.description_outlined, color: AppColors.primaryLight),
+                        title: const Text('Terms & Conditions'),
+                        subtitle: const Text('Usage terms, disclaimers, and user obligations'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.termsConditions),
                       ),
                     ],
                   ),
@@ -121,17 +136,6 @@ class SettingsView extends StatelessWidget {
                         subtitle: const Text('KFUEIT BSCS Final Year Project 2026'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showAboutDialog(context),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.menu_book_outlined, color: AppColors.secondary),
-                        title: const Text('Methodology References'),
-                        subtitle: const Text('Ahmed (2024), Yerkes & Dodson (1908), Cohen PSS-4'),
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Methodology based on Chapter 4 System Architecture.')),
-                          );
-                        },
                       ),
                     ],
                   ),

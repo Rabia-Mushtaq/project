@@ -111,8 +111,8 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                   _disclaimerItem(
                     ctx,
                     '5',
-                    'Postpone if Exhausted',
-                    'Postpone the assessment if you are feeling very sleepy or exhausted.',
+                    'Postpone if sleepy',
+                    'Postpone the assessment if you are feeling very sleepy or tired.',
                   ),
                   _disclaimerItem(
                     ctx,
@@ -135,7 +135,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Postpone', style: TextStyle(fontSize: 13)),
+                    child: const Text('Cancel', style: TextStyle(fontSize: 13)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -380,7 +380,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Standardized Reading Prompt',
+                            'Voice Recording Prompt',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall,
@@ -414,7 +414,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                     ),
                     const SizedBox(height: AppDimensions.sm),
                     Text(
-                      'Speak naturally for 3-8 seconds. The audio is streamed to the backend WavLM model.',
+                      'Please speak naturally. Your voice will help CogniVoice analyze your stress level.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

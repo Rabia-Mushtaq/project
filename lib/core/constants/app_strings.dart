@@ -36,7 +36,8 @@ class AppStrings {
   static const String tasksDone = 'Tasks Completed';
 
   // Voice Assessment Prompts
-  static const String neutralPrompt = 'The early morning sunlight filtered gently across the quiet university library desk.';
+  static const String neutralPrompt =
+      'Please speak naturally and describe how you are feeling today, including anything that may be causing you stress. Your voice will help CogniVoice analyze your stress level.';
   static const String micTapToRecord = 'Tap microphone to speak prompt';
   static const String recordingInProgress = 'Analyzing vocal biomarkers in real-time...';
   static const String privacyNotice = 'Privacy Guarantee: Biometric features are extracted on-device. Audio clip is purged immediately.';
@@ -51,11 +52,11 @@ class AppStrings {
     'How often have you felt difficulties were piling up so high that you could not overcome them?',
   ];
   static const List<String> pss4Options = [
-    'Never (0)',
-    'Almost Never (1)',
+    'Never (4)',
+    'Almost Never (3)',
     'Sometimes (2)',
-    'Fairly Often (3)',
-    'Very Often (4)',
+    'Fairly Often (1)',
+    'Very Often (0)',
   ];
 
   // KFUEIT Academic Info

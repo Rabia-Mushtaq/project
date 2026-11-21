@@ -117,13 +117,17 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - `AnalyticsView` now includes `StressTrendCard` and `ProductivityTrendCard` backed by the local metric history, while keeping the existing Yerkes-Dodson curve.
   - Added `test/daily_plan_controller_test.dart` and updated smoke/responsive tests with the new providers.
   - Verification: `flutter analyze` 0 issues, `flutter test` all 16 tests passed.
-- **Phase 13 Comprehensive UI Polish, Onboarding & Disclaimer, Task Time Allocation, Navigation Drawer (Completed)**:
-  - **Clean Splash Screen**: Refactored `splash_view.dart` to strictly display only the CogniVoice glowing emblem logo and project title "CogniVoice" with a professional gradient background, navigating automatically to Onboarding after 2.2 seconds. Removed all buttons, descriptions, and loading bars.
-  - **Step-by-step Onboarding**: Built `onboarding_view.dart` with 3 clean slides covering Voice Stress Analysis, Questionnaires, and Task & Productivity Tracking. Included Next, Back, and Skip navigation, page indicator dots, and "Get Started" navigating to Welcome.
-  - **Welcome & Authentication Screen**: Implemented `welcome_view.dart` (`/welcome`) offering Sign In, Create Account (Register), and Continue as Guest without creating dummy database credentials or breaking backend auth.
-  - **Voice Stress Analysis Disclaimer Gate**: Added pre-recording safety and reliability protocol in `voice_recording_view.dart`. Explains quiet room requirement, fully awake/alert state, 10-minute post-wake delay, drowsiness voice impact, and non-clinical AI estimate. Only allows recording after user acknowledges via "I Understand & Continue"; provides a graceful "Postpone" option with a friendly banner and view guidelines action.
-  - **Voice Recording UI Polish**: Clean layout with glowing stateful microphone, Start Recording, Stop Recording, and Submit Audio buttons, duration/status pills, and AI stress prediction card with color-coded stress level, confidence score, and cognitive recommendation feedback.
-  - **Automatic Task Time Allocation**: Added `TaskTimeConfig` (`task_time_config.dart`) setting Easy (30m), Medium (60m), Hard (120m) defaults. Integrated automatic allocation in `CreateTaskSheet`, allowing manual +/- 15m editing and custom inputs. Added `estimated_minutes` column with SQLite migration in `backend/database.py`, Pydantic models, task service, and Flutter `TaskModel`, displaying time badges on task cards and task detail timers.
-  - **Comprehensive Navigation Drawer**: Built `AppDrawer` (`app_drawer.dart`) featuring 8 core sections: Dashboard, Voice Analysis, Questionnaire (PSS-4), Task Manager, Analytics & Yerkes Curve, Breathing & Coping, Profile, and Settings & Privacy. Added hamburger menu leading icon buttons to all main shell views (`DashboardView`, `StressHubView`, `TasksView`, `AnalyticsView`, `ProfileView`).
-  - **Verification**: `flutter analyze` 0 issues, 23/23 tests passed (`flutter test`), Python backend SQLite task service verified.
+- **Phase 14 Refinements & User Feedback Implementation (Completed)**:
+  - **Reverse Questionnaire Scoring**: Inverted PSS-4 scoring sequence from 0..4 to 4..0 using reverse scoring formula `reverse_score = 4 - original_score`. Updated option strings and scoring logic without affecting interpretation categories.
+  - **Questionnaire Result Percentage**: Added dynamic percentage readout under PSS-4 total score and status badge.
+  - **Calculate Terminology**: Replaced Multi-Modal references in survey view and result triangulation headers with "Calculate".
+  - **Dashboard Header Alignment**: Positioned application emblem logo and "CogniVoice" title above greeting with refined vertical hierarchy and zero horizontal overflow.
+  - **Voice Recording Disclaimer & Prompt**: Updated guideline label to "Postpone if sleepy", action button to "Cancel", and reading prompt to natural voice recording instructions.
+  - **Task Manager & Analytics Refinements**: Centered circular focus timer to prevent clipping, removed duplicate plus action icon in AppBar, and removed the two coordinate summary boxes from Analytics.
+  - **Profile Avatar**: Standardized researcher profile avatar with a clean person icon.
+  - **Section Removals & Renaming**: Removed Coping Strategies Library from profile, renamed Prediction Accuracy Feedback to "Feedback", and removed biometric privacy callouts from Hub and Settings.
+  - **Settings & Legal Placeholders**: Styled "Immediate Raw Audio Purge" with bold typography, and added clickable settings tiles for "Privacy Policy" and "Terms & Conditions" navigating to new dedicated views.
+  - **Academic Attribution**: Cleaned up Academic FYP Attribution by removing methodology references while preserving student authors and supervisor credit.
+  - **Verification**: `flutter analyze` 0 issues, 23/23 tests passed (`flutter test`), 0 em dashes detected.
+
 

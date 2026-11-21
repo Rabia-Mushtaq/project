@@ -28,6 +28,8 @@ The project consists of two clean, decoupled components:
    - Audio upload to backend for WavLM AI stress prediction with confidence and cognitive feedback.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
+   - PSS-4 psychometric survey with reverse scoring (4 to 0 sequence) and real-time score percentage calculation.
+   - Privacy Policy and Terms & Conditions legal placeholder views accessible from settings.
    - Task Focus Timer to start, pause, and stop tracking task duration.
    - Comprehensive Navigation Drawer with 8 core application sections and quick-access hamburger buttons across all primary views.
    - Productivity Dashboard displaying task completion rates plus a daily productivity score and label (Low, Optimal, Burnout).

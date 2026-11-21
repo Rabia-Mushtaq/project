@@ -227,7 +227,7 @@ void main() {
       // Disclaimer dialog should be visible upon opening
       expect(find.text('Assessment Protocol'), findsOneWidget);
       expect(find.text('Before Starting Voice Stress Assessment:'), findsOneWidget);
-      expect(find.text('Postpone'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
       expect(find.text('I Understand & Continue'), findsOneWidget);
 
       // Tap I Understand & Continue

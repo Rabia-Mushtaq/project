@@ -109,11 +109,6 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
             tooltip: 'Sync with Backend',
             onPressed: () => taskCtrl.loadTasks(),
           ),
-          IconButton(
-            icon: const Icon(Icons.add_rounded),
-            tooltip: 'Add Task',
-            onPressed: () => _openTaskSheet(context),
-          ),
         ],
         bottom: TabBar(
           controller: _tabController,

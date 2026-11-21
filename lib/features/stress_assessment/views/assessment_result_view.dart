@@ -89,7 +89,7 @@ class AssessmentResultView extends StatelessWidget {
               StatusBadge(label: '${result.stressLabel} Stress Classification', color: stateColor),
               const SizedBox(height: AppDimensions.sm),
               Text(
-                'Multi-Modal Vocal & Survey Triangulation',
+                'Calculate Vocal & Survey Triangulation',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: AppDimensions.xl),

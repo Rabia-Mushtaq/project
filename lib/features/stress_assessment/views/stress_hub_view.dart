@@ -77,34 +77,6 @@ class StressHubView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.xl),
 
-              // Privacy & Ethics Box
-              AppCard(
-                color: AppColors.primary.withValues(alpha: 0.08),
-                borderColor: AppColors.primary.withValues(alpha: 0.25),
-                child: Row(
-                  children: [
-                    const Icon(Icons.shield_outlined, color: AppColors.primary, size: 28),
-                    const SizedBox(width: AppDimensions.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Strict Biometric Privacy Standards',
-                            style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Raw microphone buffers are processed locally and erased immediately after feature extraction.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppDimensions.xl),
 
               CustomButton(
                 label: 'Begin Assessment Protocol',

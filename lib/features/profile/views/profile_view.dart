@@ -51,8 +51,12 @@ class ProfileView extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 46,
-                      backgroundImage: user?.avatarUrl != null ? NetworkImage(user!.avatarUrl) : null,
-                      child: user?.avatarUrl == null ? const Icon(Icons.person, size: 40) : null,
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        size: 50,
+                        color: AppColors.primaryLight,
+                      ),
                     ),
                     const SizedBox(height: AppDimensions.md),
                     Text(
@@ -133,16 +137,9 @@ class ProfileView extends StatelessWidget {
                   children: [
                     _MenuTile(
                       icon: Icons.rate_review_outlined,
-                      title: 'Prediction Accuracy Feedback',
+                      title: 'Feedback',
                       subtitle: 'Rate system inferences and submit feedback',
                       onTap: () => Navigator.pushNamed(context, AppRoutes.feedback),
-                    ),
-                    const Divider(height: 1),
-                    _MenuTile(
-                      icon: Icons.spa_outlined,
-                      title: 'Coping Strategies Library',
-                      subtitle: 'Access 4-7-8 breathing and micro-break routines',
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.recommendations),
                     ),
                     const Divider(height: 1),
                     _MenuTile(

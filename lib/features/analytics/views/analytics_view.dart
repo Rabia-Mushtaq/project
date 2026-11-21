@@ -125,50 +125,6 @@ class AnalyticsView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.lg),
 
-              // Summary Coordinates Box
-              Row(
-                children: [
-                  Expanded(
-                    child: AppCard(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Arousal Coordinate (X)', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
-                          const SizedBox(height: 4),
-                          Text(
-                            curArousal.toStringAsFixed(2),
-                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          Text('Autonomic Strain', style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.md),
-                  Expanded(
-                    child: AppCard(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Performance Coordinate (Y)', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${(curPerf * 100).toInt()}%',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.flowState,
-                            ),
-                          ),
-                          Text('Calculated Efficiency', style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppDimensions.lg),
 
               // Cognitive State Distribution
               Text('Cognitive State Distribution', style: theme.textTheme.titleMedium),

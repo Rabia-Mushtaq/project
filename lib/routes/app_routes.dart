@@ -21,4 +21,6 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String feedback = '/feedback';
   static const String settings = '/settings';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String termsConditions = '/terms-conditions';
 }

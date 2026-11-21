@@ -43,32 +43,51 @@ class DashboardView extends StatelessWidget {
                 onPressed: onOpenDrawer,
               )
             : null,
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundImage: user?.avatarUrl != null ? NetworkImage(user!.avatarUrl) : null,
-              child: user?.avatarUrl == null ? const Icon(Icons.person) : null,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        AppColors.primaryLight,
+                        AppColors.primary,
+                      ],
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.graphic_eq_rounded,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    AppStrings.appName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: AppDimensions.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${AppStrings.greetingMorning} ${user?.userName.split(' ').first ?? 'Researcher'}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
-                  ),
-                  Text(
-                    user?.role ?? 'BSCS Student Researcher',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 2),
+            Text(
+              '${AppStrings.greetingMorning} ${user?.userName.split(' ').first ?? 'Researcher'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
             ),
           ],
         ),

@@ -14,8 +14,10 @@ import '../features/interventions/views/breathing_exercise_view.dart';
 import '../features/interventions/views/recommendations_view.dart';
 import '../features/navigation/views/main_shell_view.dart';
 import '../features/profile/views/feedback_view.dart';
+import '../features/profile/views/privacy_policy_view.dart';
 import '../features/profile/views/profile_view.dart';
 import '../features/profile/views/settings_view.dart';
+import '../features/profile/views/terms_conditions_view.dart';
 import '../features/stress_assessment/views/assessment_result_view.dart';
 import '../features/stress_assessment/views/pss4_survey_view.dart';
 import '../features/stress_assessment/views/stress_hub_view.dart';
@@ -74,6 +76,10 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const FeedbackView());
       case AppRoutes.settings:
         return MaterialPageRoute(builder: (_) => const SettingsView());
+      case AppRoutes.privacyPolicy:
+        return MaterialPageRoute(builder: (_) => const PrivacyPolicyView());
+      case AppRoutes.termsConditions:
+        return MaterialPageRoute(builder: (_) => const TermsConditionsView());
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(

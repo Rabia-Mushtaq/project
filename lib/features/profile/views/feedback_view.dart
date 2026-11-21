@@ -70,7 +70,7 @@ class _FeedbackViewState extends State<FeedbackView> {
     final profile = context.watch<ProfileController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Model & App Feedback')),
+      appBar: AppBar(title: const Text('Feedback')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: AppDimensions.screenPadding,
@@ -93,7 +93,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Prediction Accuracy Rating', style: theme.textTheme.titleSmall),
+                    Text('Rating', style: theme.textTheme.titleSmall),
                     const SizedBox(height: AppDimensions.sm),
                     Wrap(
                       alignment: WrapAlignment.center,

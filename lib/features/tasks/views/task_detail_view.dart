@@ -260,56 +260,58 @@ class _TaskDetailViewState extends State<TaskDetailView> {
               ),
               const SizedBox(height: AppDimensions.xxl),
 
-              Container(
-                width: 220,
-                height: 220,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isRunning
-                      ? AppColors.primary.withValues(alpha: 0.1)
-                      : AppColors.darkCard,
-                  border: Border.all(
-                    color: isRunning ? AppColors.primaryLight : AppColors.darkBorder,
-                    width: 5,
+              Center(
+                child: Container(
+                  width: 210,
+                  height: 210,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isRunning
+                        ? AppColors.primary.withValues(alpha: 0.1)
+                        : AppColors.darkCard,
+                    border: Border.all(
+                      color: isRunning ? AppColors.primaryLight : AppColors.darkBorder,
+                      width: 4,
+                    ),
+                    boxShadow: isRunning
+                        ? [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.35),
+                              blurRadius: 28,
+                              spreadRadius: 3,
+                            ),
+                          ]
+                        : null,
                   ),
-                  boxShadow: isRunning
-                      ? [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.35),
-                            blurRadius: 32,
-                            spreadRadius: 4,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isRunning ? Icons.hourglass_top_rounded : Icons.timer_outlined,
-                      size: 32,
-                      color: isRunning ? AppColors.secondary : AppColors.darkTextSecondary,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      Formatters.formatDurationSeconds(seconds),
-                      style: theme.textTheme.displayLarge?.copyWith(
-                        fontSize: 42,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isRunning ? Icons.hourglass_top_rounded : Icons.timer_outlined,
+                        size: 30,
+                        color: isRunning ? AppColors.secondary : AppColors.darkTextSecondary,
                       ),
-                    ),
-                    Text(
-                      isRunning
-                          ? 'Recording time'
-                          : (seconds > 0 ? 'Paused' : 'Not started'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isRunning ? AppColors.flowState : null,
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(height: 6),
+                      Text(
+                        Formatters.formatDurationSeconds(seconds),
+                        style: theme.textTheme.displayLarge?.copyWith(
+                          fontSize: 38,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                        ),
                       ),
-                    ),
-                  ],
+                      Text(
+                        isRunning
+                            ? 'Recording time'
+                            : (seconds > 0 ? 'Paused' : 'Not started'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: isRunning ? AppColors.flowState : null,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: AppDimensions.xxl),

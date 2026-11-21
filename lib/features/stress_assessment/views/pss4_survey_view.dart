@@ -63,7 +63,16 @@ class Pss4SurveyView extends StatelessWidget {
                             color: AppColors.primaryLight,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         StatusBadge(label: ctrl.pss4Interpretation),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${((ctrl.pss4TotalScore / 16.0) * 100).toStringAsFixed(1)}%',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryLight,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -128,7 +137,7 @@ class Pss4SurveyView extends StatelessWidget {
 
               const SizedBox(height: AppDimensions.lg),
               CustomButton(
-                label: 'Calculate Multi-Modal Stress Score',
+                label: 'Calculate Stress Score',
                 icon: Icons.analytics_outlined,
                 onPressed: () async {
                   final dailyPlan = context.read<DailyPlanController>();
