@@ -36,12 +36,7 @@ class AppStrings {
   static const String tasksDone = 'Tasks Completed';
 
   // Voice Assessment Prompts
-<<<<<<< HEAD
-  static const String neutralPrompt =
-      'Please speak naturally and describe how you are feeling today, including anything that may be causing you stress. Your voice will help CogniVoice analyze your stress level.';
-=======
   static const String neutralPrompt = 'I feel calm and ready to work today.';
->>>>>>> 31db54ff2e40c02c892010dd8b08fc2c4999ab8d
   static const String micTapToRecord = 'Tap microphone to speak prompt';
   static const String recordingInProgress = 'Analyzing vocal biomarkers in real-time...';
   static const String privacyNotice = 'Privacy Guarantee: Biometric features are extracted on-device. Audio clip is purged immediately.';

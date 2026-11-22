@@ -100,7 +100,7 @@ void main() {
     expect(find.text('Stress Predictor'), findsWidgets);
     expect(find.text('Assessment Protocol'), findsOneWidget);
 
-    await tester.tap(find.text('Postpone'));
+    await tester.tap(find.text('Cancel'));
     await _pumpSettled(tester);
     expect(find.text('Assessment Protocol'), findsNothing);
 

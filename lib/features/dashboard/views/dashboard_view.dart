@@ -46,7 +46,6 @@ class DashboardView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-<<<<<<< HEAD
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -81,14 +80,6 @@ class DashboardView extends StatelessWidget {
                   ),
                 ),
               ],
-=======
-            CircleAvatar(
-              radius: 18,
-              backgroundImage: user?.avatarUrl != null
-                  ? NetworkImage(user!.avatarUrl)
-                  : null,
-              child: user?.avatarUrl == null ? const Icon(Icons.person) : null,
->>>>>>> 31db54ff2e40c02c892010dd8b08fc2c4999ab8d
             ),
             const SizedBox(height: 2),
             Text(

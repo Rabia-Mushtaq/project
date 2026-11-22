@@ -139,14 +139,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () => Navigator.pop(ctx, false),
-<<<<<<< HEAD
                     child: const Text('Cancel', style: TextStyle(fontSize: 13)),
-=======
-                    child: const Text(
-                      'Postpone',
-                      style: TextStyle(fontSize: 13),
-                    ),
->>>>>>> 31db54ff2e40c02c892010dd8b08fc2c4999ab8d
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -467,11 +460,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                     ),
                     const SizedBox(height: AppDimensions.sm),
                     Text(
-<<<<<<< HEAD
-                      'Please speak naturally. Your voice will help CogniVoice analyze your stress level.',
-=======
                       'Speak naturally for 3-8 seconds. The audio is sent to the Stress Predictor.',
->>>>>>> 31db54ff2e40c02c892010dd8b08fc2c4999ab8d
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

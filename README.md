@@ -149,7 +149,7 @@ flutter test
 
 ### 3. Audio Recording & AI Stress Prediction
 - Open the drawer and select **Voice Analysis**, or use **Check stress** on the dashboard. Both open the **Stress Predictor** screen directly.
-- The assessment protocol dialog appears first. Accept it to continue, or choose **Postpone** to review the guidelines later.
+- The assessment protocol dialog appears first. Accept it to continue, or choose **Cancel** to review the guidelines later.
 - Read the simple prompt shown on screen: "I feel calm and ready to work today."
 - Tap **Start Recording** (or the microphone button) and speak for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
