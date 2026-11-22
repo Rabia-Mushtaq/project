@@ -198,4 +198,36 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Status now comes from the saved task so an already completed task is not shown as pending.
   - Updated `README.md` task timer section.
   - Verification: `flutter analyze` 0 issues; `flutter test` 35/35 passed.
+- **Phase 21 Authentication Architecture Specification (Completed)**:
+  - Added `auth.md` documenting the recommended FastAPI JWT authentication architecture for CogniVoice.
+  - Specification covers SQLite user tables, user-scoped records, password hashing, access and refresh tokens, backend auth endpoints, Flutter secure storage, route guards, guest mode policy, implementation phases, and verification checklist.
+  - Recorded that the existing login, signup, and OTP flow is a UI-only mock and must be replaced before the app can be treated as secure.
+  - Linked `auth.md` from `README.md` in the frontend feature list.
+- **Phase 22 PSS-4 Scoring and Percentage Highlight (Completed)**:
+  - Changed the PSS-4 option scale to `Never (0)` through `Very Often (4)`.
+  - Applied reverse scoring only to questions 2 and 3, while questions 1 and 4 use the raw option value.
+  - Centralized PSS-4 scoring, total, percentage, and interpretation helpers in `SurveyModel`.
+  - Updated `StressAssessmentController` to use the shared scoring helpers for live totals and saved survey answers.
+  - Highlighted the live percentage in `Pss4SurveyView` with a colored pill using the current stress interpretation color.
+  - Added `test/pss4_scoring_test.dart` with option scale, reverse scoring, percentage, and interpretation checks.
+  - Updated `README.md` for the new PSS-4 scoring rules.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 38/38 passed.
+- **Phase 23 Analytics Screen Simplification (Completed)**:
+  - Removed the Yerkes-Dodson graph and Cognitive State Distribution module from `analytics_view.dart`.
+  - Replaced the analytics header with a simple Stress and Productivity Trends summary while keeping both trend cards and the history timeline action.
+  - Deleted the unused `yerkes_dodson_painter.dart` widget and removed the now-unused `stateDistribution`, `yerkesArousal`, and `yerkesPerformance` getters.
+  - Renamed the drawer item from `Analytics & Yerkes Curve` to `Analytics`.
+  - Added responsive test assertions that the removed modules are absent from the Analytics screen.
+  - Updated `README.md` analytics feature description.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 38/38 passed.
+- **Phase 24 Monthly Analytics Graphs and Day-wise History (Completed)**:
+  - Added **Monthly Stress Graph** and **Monthly Productivity Graph** cards to `analytics_view.dart` using current calendar month metrics and sparse date labels for 31-day readability.
+  - Extended the shared trend cards with configurable `maxPoints`, `title`, `subtitle`, and `emptyMessage` while preserving the existing 7-day cards on the dashboard.
+  - Added `stressRecordedAt` and `completedTasks` to `DailyMetric`, with backward-compatible JSON keys and `copyWith` support.
+  - `markStressChecked` now records the exact stress check time; `recordProductivity` now persists the daily completed task count supplied by `DashboardController`.
+  - Increased the rolling local metric history cap from 30 to 31 days so a full calendar month is retained.
+  - Rebuilt `history_view.dart` into **Stress by Day** and **Productivity by Day** tabs showing day-wise stress labels, record time, confidence, productivity score, label, completed tasks, and a score progress bar.
+  - Added `test/analytics_history_test.dart` and extended the responsive audit to cover the new monthly cards and history tabs.
+  - Updated `README.md` with the new monthly graph and day-wise history behavior.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 40/40 passed.
 

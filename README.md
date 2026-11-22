@@ -22,20 +22,21 @@ The project consists of two clean, decoupled components:
    - Modern Material 3 UI with light as the default theme and optional dark mode.
    - Clean, professional Splash Screen auto-navigating to Onboarding.
    - Step-by-step Onboarding flow with Next, Back, and Skip navigation, introducing voice stress analysis, psychometric questionnaires, and task productivity.
-   - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode.
+   - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode. Current auth is a UI-only mock, and the target architecture is documented in [auth.md](auth.md).
    - Pre-recording Voice Stress Analysis Disclaimer & Protocol Gate ensuring quiet environment, alert state (10+ min post-wake), and non-clinical guidance.
    - Real-time audio recording with microphone permission handling, duration timer, waveform, and action controls.
    - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
-   - PSS-4 psychometric survey with reverse scoring (4 to 0 sequence) and real-time score percentage calculation.
+   - PSS-4 psychometric survey with reverse scoring on questions 2 and 3, a Never 0 to Very Often 4 option scale, and a highlighted real-time percentage.
    - Privacy Policy and Terms & Conditions legal placeholder views accessible from settings.
    - Task Focus Timer to start, pause, and stop tracking task duration.
    - Comprehensive Navigation Drawer with 8 core application sections and quick-access hamburger buttons across all primary views.
-   - Productivity Dashboard displaying task completion rates plus a daily productivity score and label (Low, Optimal, Burnout).
+   - Productivity Dashboard displaying task completion rates plus a daily productivity score and label (Low, Optimal).
    - Daily status card showing Stress Label, AI Confidence, Productivity, and Today Score, with `---` when data is unavailable.
    - Three-step daily setup flow with local daily plan persistence and a horizontally scrollable card row.
-   - Stress and productivity trend graphs on the Analytics tab backed by a rolling 30-day local metric history.
+   - Stress and productivity trend graphs plus monthly day-by-day graphs on the Analytics tab, backed by a rolling 31-day local metric history. The Yerkes-Dodson graph and cognitive distribution module are not shown on this screen.
+   - Longitudinal History shows day-wise stress labels with their record time, plus day-wise productivity score, label, and completed task count.
 
 2. **Python FastAPI Backend (`backend/`)**:
    - Modular architecture (`backend/routers/`, `backend/services/`, `backend/models/`).
@@ -181,8 +182,16 @@ flutter test
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
 - Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
 - The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
-- The graphs use the rolling 30-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
+- The graphs use the rolling 31-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
 - Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.
+
+### 7. Analytics and Longitudinal History
+- The Analytics tab first shows the recent 7-day Stress Trend and Productivity Trend cards.
+- The **Monthly Graphs** section adds **Monthly Stress Graph** and **Monthly Productivity Graph** cards for the current calendar month, with sparse date labels so a full month stays readable on small screens.
+- Open **View Longitudinal History Timeline** or the history icon to see two day-wise tabs.
+- **Stress by Day** lists each day's stress label, record time, and AI confidence.
+- **Productivity by Day** lists each day's productivity score, label, and completed task count with a progress bar.
+- Stress recording time and completed task count are persisted with the daily metrics; older metric records remain readable with fallback values.
 
 ---
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/utils/formatters.dart';
@@ -50,7 +51,9 @@ class _TaskDetailViewState extends State<TaskDetailView> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Task'),
-        content: Text('Are you sure you want to delete "${task.title}"? This action is permanent.'),
+        content: Text(
+          'Are you sure you want to delete "${task.title}"? This action is permanent.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -69,6 +72,44 @@ class _TaskDetailViewState extends State<TaskDetailView> {
       await context.read<TaskController>().deleteTask(task.taskId);
       if (context.mounted) Navigator.pop(context);
     }
+  }
+
+  Future<void> _handlePause(BuildContext context, TaskController ctrl) async {
+    await ctrl.pauseTimer();
+    if (!context.mounted) return;
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Timer Paused'),
+        content: const Text(
+          'Do you want to keep this task pending or mark it complete?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep Pending'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Complete'),
+          ),
+        ],
+      ),
+    );
+
+    if (choice == null || !context.mounted) return;
+
+    final saved = await ctrl.stopTimer(markComplete: choice);
+    if (saved == null || !context.mounted) return;
+    await _logAndShowSession(
+      context,
+      saved,
+      statusLabel: saved.isCompleted ? 'Completed' : 'Pending',
+    );
   }
 
   Future<void> _handleStop(BuildContext context, TaskController ctrl) async {
@@ -98,7 +139,18 @@ class _TaskDetailViewState extends State<TaskDetailView> {
 
     final saved = await ctrl.stopTimer(markComplete: choice);
     if (saved == null || !context.mounted) return;
+    await _logAndShowSession(
+      context,
+      saved,
+      statusLabel: saved.isCompleted ? 'Completed' : 'Pending',
+    );
+  }
 
+  Future<void> _logAndShowSession(
+    BuildContext context,
+    TaskModel saved, {
+    required String statusLabel,
+  }) async {
     final dashboard = context.read<DashboardController>();
     final prodRepo = context.read<ProductivityRepository>();
 
@@ -132,9 +184,7 @@ class _TaskDetailViewState extends State<TaskDetailView> {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            Text(
-              'Status: ${saved.isCompleted ? 'Completed' : 'Pending'}',
-            ),
+            Text('Status: $statusLabel'),
           ],
         ),
         actions: [
@@ -161,7 +211,9 @@ class _TaskDetailViewState extends State<TaskDetailView> {
     }
 
     final isActive = ctrl.activeTask?.taskId == task.taskId;
-    final seconds = isActive ? ctrl.timerSeconds : task.elapsedSecondsAt(DateTime.now());
+    final seconds = isActive
+        ? ctrl.timerSeconds
+        : task.elapsedSecondsAt(DateTime.now());
     final isRunning = isActive && ctrl.isTimerRunning;
     final priorityColor = _priorityColor(task.priority);
 
@@ -195,11 +247,16 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                               : (isRunning ? 'Running' : 'Pending'),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: priorityColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: priorityColor.withValues(alpha: 0.4)),
+                            border: Border.all(
+                              color: priorityColor.withValues(alpha: 0.4),
+                            ),
                           ),
                           child: Text(
                             '${task.priority} Priority',
@@ -215,7 +272,9 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                     const SizedBox(height: AppDimensions.sm),
                     Text(
                       task.title,
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     if (task.description.isNotEmpty) ...[
                       const SizedBox(height: 6),
@@ -225,7 +284,11 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          Icon(Icons.event_rounded, size: 14, color: theme.hintColor),
+                          Icon(
+                            Icons.event_rounded,
+                            size: 14,
+                            color: theme.hintColor,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             'Due: ${DateFormat('MMM dd, yyyy - hh:mm a').format(task.dueDate!)}',
@@ -237,7 +300,11 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(Icons.schedule_rounded, size: 14, color: AppColors.secondary),
+                        const Icon(
+                          Icons.schedule_rounded,
+                          size: 14,
+                          color: AppColors.secondary,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Estimated Time: ${task.estimatedMinutes} mins',
@@ -264,7 +331,9 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                         ? AppColors.primary.withValues(alpha: 0.1)
                         : AppColors.darkCard,
                     border: Border.all(
-                      color: isRunning ? AppColors.primaryLight : AppColors.darkBorder,
+                      color: isRunning
+                          ? AppColors.primaryLight
+                          : AppColors.darkBorder,
                       width: 4,
                     ),
                     boxShadow: isRunning
@@ -281,9 +350,13 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        isRunning ? Icons.hourglass_top_rounded : Icons.timer_outlined,
+                        isRunning
+                            ? Icons.hourglass_top_rounded
+                            : Icons.timer_outlined,
                         size: 30,
-                        color: isRunning ? AppColors.secondary : AppColors.darkTextSecondary,
+                        color: isRunning
+                            ? AppColors.secondary
+                            : AppColors.darkTextSecondary,
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -311,15 +384,23 @@ class _TaskDetailViewState extends State<TaskDetailView> {
 
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isRunning ? AppColors.warning : AppColors.primary,
+                  backgroundColor: isRunning
+                      ? AppColors.warning
+                      : AppColors.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(52),
                 ),
-                icon: Icon(isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                label: Text(isRunning ? 'Pause Timer' : (seconds > 0 ? 'Resume Timer' : 'Start Timer')),
+                icon: Icon(
+                  isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                ),
+                label: Text(
+                  isRunning
+                      ? 'Pause Timer'
+                      : (seconds > 0 ? 'Resume Timer' : 'Start Timer'),
+                ),
                 onPressed: () {
                   if (isRunning) {
-                    ctrl.pauseTimer();
+                    _handlePause(context, ctrl);
                   } else {
                     ctrl.startTimer();
                   }
@@ -330,7 +411,9 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                 label: 'Stop and Record Time',
                 variant: ButtonVariant.outlined,
                 icon: Icons.stop_circle_outlined,
-                onPressed: seconds > 0 ? () => _handleStop(context, ctrl) : null,
+                onPressed: seconds > 0
+                    ? () => _handleStop(context, ctrl)
+                    : null,
               ),
               if (task.velocityScore > 0) ...[
                 const SizedBox(height: AppDimensions.base),

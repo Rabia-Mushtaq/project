@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
@@ -13,15 +14,21 @@ import '../../dashboard/controllers/daily_plan_controller.dart';
 class Pss4SurveyView extends StatelessWidget {
   const Pss4SurveyView({super.key});
 
+  Color _percentageColor(String interpretation) {
+    if (interpretation.contains('Low')) return AppColors.lowStress;
+    if (interpretation.contains('Moderate')) return AppColors.moderateStress;
+    if (interpretation.contains('High')) return AppColors.highStress;
+    return AppColors.primaryLight;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ctrl = context.watch<StressAssessmentController>();
+    final percentageColor = _percentageColor(ctrl.pss4Interpretation);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('PSS-4 Psychometric Scale'),
-      ),
+      appBar: AppBar(title: const Text('PSS-4 Psychometric Scale')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: AppDimensions.screenPadding,
@@ -37,7 +44,9 @@ class Pss4SurveyView extends StatelessWidget {
                       children: [
                         Text(
                           AppStrings.pss4Title,
-                          style: theme.textTheme.displayMedium?.copyWith(fontSize: 22),
+                          style: theme.textTheme.displayMedium?.copyWith(
+                            fontSize: 22,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -49,10 +58,15 @@ class Pss4SurveyView extends StatelessWidget {
                   ),
                   const SizedBox(width: AppDimensions.sm),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMd,
+                      ),
                     ),
                     child: Column(
                       children: [
@@ -65,12 +79,27 @@ class Pss4SurveyView extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         StatusBadge(label: ctrl.pss4Interpretation),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${((ctrl.pss4TotalScore / 16.0) * 100).toStringAsFixed(1)}%',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryLight,
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: percentageColor.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radiusFull,
+                            ),
+                            border: Border.all(
+                              color: percentageColor.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Text(
+                            '${ctrl.pss4Percentage.toStringAsFixed(1)}%',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: percentageColor,
+                            ),
                           ),
                         ),
                       ],
@@ -79,10 +108,7 @@ class Pss4SurveyView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppDimensions.base),
-              Text(
-                AppStrings.pss4Subtitle,
-                style: theme.textTheme.bodyMedium,
-              ),
+              Text(AppStrings.pss4Subtitle, style: theme.textTheme.bodyMedium),
               const SizedBox(height: AppDimensions.lg),
 
               // 4 Questions List
@@ -113,21 +139,29 @@ class Pss4SurveyView extends StatelessWidget {
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
-                          children: List.generate(AppStrings.pss4Options.length, (optIndex) {
-                            final isSelected = currentAnswer == optIndex;
-                            return ChoiceChip(
-                              label: Text(
-                                AppStrings.pss4Options[optIndex],
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                          children: List.generate(
+                            AppStrings.pss4Options.length,
+                            (optIndex) {
+                              final isSelected = currentAnswer == optIndex;
+                              return ChoiceChip(
+                                label: Text(
+                                  AppStrings.pss4Options[optIndex],
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                  ),
                                 ),
-                              ),
-                              selected: isSelected,
-                              selectedColor: AppColors.primary.withValues(alpha: 0.25),
-                              onSelected: (_) => ctrl.setPss4Answer(qIndex, optIndex),
-                            );
-                          }),
+                                selected: isSelected,
+                                selectedColor: AppColors.primary.withValues(
+                                  alpha: 0.25,
+                                ),
+                                onSelected: (_) =>
+                                    ctrl.setPss4Answer(qIndex, optIndex),
+                              );
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -142,7 +176,9 @@ class Pss4SurveyView extends StatelessWidget {
                 onPressed: () async {
                   final dailyPlan = context.read<DailyPlanController>();
                   final result = await ctrl.finalizeAssessment();
-                  await dailyPlan.markQuestionnaireDone(score: result.pss4Score);
+                  await dailyPlan.markQuestionnaireDone(
+                    score: result.pss4Score,
+                  );
                   if (context.mounted) {
                     Navigator.pushReplacementNamed(
                       context,

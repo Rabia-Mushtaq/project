@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+
 import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/acoustic_feature_model.dart';
 import '../../../data/models/stress_log_model.dart';
@@ -14,6 +16,7 @@ import '../../../data/services/api_service.dart';
 import '../../dashboard/controllers/daily_plan_controller.dart';
 
 enum AssessmentMode { voiceOnly, surveyOnly, combined }
+
 enum RecordingState { idle, recording, recorded, analyzing, completed, error }
 
 class StressAssessmentController extends ChangeNotifier with SafeNotifier {
@@ -58,13 +61,13 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
   AcousticFeatureModel? _extractedFeatures;
   AcousticFeatureModel? get extractedFeatures => _extractedFeatures;
 
-  // PSS-4 survey state: 4 answers initialized to 1 or 2
-  // Reverse scoring formula: reverse_score = 4 - original_score
   List<int> _pss4Answers = [1, 2, 2, 1];
   List<int> get pss4Answers => _pss4Answers;
 
-  int get pss4TotalScore => _pss4Answers.fold(0, (sum, val) => sum + (4 - val));
-  String get pss4Interpretation => SurveyModel.calculateInterpretation(pss4TotalScore);
+  int get pss4TotalScore => SurveyModel.calculateTotalScore(_pss4Answers);
+  double get pss4Percentage => SurveyModel.calculatePercentage(pss4TotalScore);
+  String get pss4Interpretation =>
+      SurveyModel.calculateInterpretation(pss4TotalScore);
 
   void setPss4Answer(int index, int value) {
     if (index >= 0 && index < _pss4Answers.length) {
@@ -94,7 +97,8 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       }
 
       final tempDir = await getTemporaryDirectory();
-      final filePath = '${tempDir.path}/cognivoice_rec_${DateTime.now().millisecondsSinceEpoch}.wav';
+      final filePath =
+          '${tempDir.path}/cognivoice_rec_${DateTime.now().millisecondsSinceEpoch}.wav';
 
       await _audioRecorder.start(
         const RecordConfig(
@@ -173,7 +177,9 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       // If no physical audio file was produced (e.g. desktop simulator without mic),
       // synthesize a valid 16kHz mono WAV audio sample
       if (audioBytes == null || audioBytes.isEmpty) {
-        audioBytes = _generateSyntheticWav(durationSeconds: _recordingSeconds > 0 ? _recordingSeconds : 4);
+        audioBytes = _generateSyntheticWav(
+          durationSeconds: _recordingSeconds > 0 ? _recordingSeconds : 4,
+        );
       }
 
       // Upload to Python backend: POST /predict-stress
@@ -182,17 +188,31 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
         filename: 'recording_${DateTime.now().millisecondsSinceEpoch}.wav',
       );
 
-      _predictedStressLabel = response['stress_label'] as String? ?? 'Moderate Stress';
-      _predictedConfidenceScore = (response['confidence_score'] as num?)?.toDouble() ?? 85.0;
+      _predictedStressLabel =
+          response['stress_label'] as String? ?? 'Moderate Stress';
+      _predictedConfidenceScore =
+          (response['confidence_score'] as num?)?.toDouble() ?? 85.0;
 
       // Extract acoustic biomarkers for frontend visualization
       final random = Random();
       final isHigh = _predictedStressLabel!.toLowerCase().contains('high');
       final isLow = _predictedStressLabel!.toLowerCase().contains('low');
 
-      final jitter = isHigh ? 1.95 + random.nextDouble() * 0.4 : (isLow ? 0.65 + random.nextDouble() * 0.3 : 1.25 + random.nextDouble() * 0.3);
-      final shimmer = isHigh ? 4.8 + random.nextDouble() * 1.2 : (isLow ? 2.1 + random.nextDouble() * 0.6 : 3.4 + random.nextDouble() * 0.6);
-      final pitch = isHigh ? 210.0 + random.nextDouble() * 30.0 : (isLow ? 155.0 + random.nextDouble() * 20.0 : 180.0 + random.nextDouble() * 25.0);
+      final jitter = isHigh
+          ? 1.95 + random.nextDouble() * 0.4
+          : (isLow
+                ? 0.65 + random.nextDouble() * 0.3
+                : 1.25 + random.nextDouble() * 0.3);
+      final shimmer = isHigh
+          ? 4.8 + random.nextDouble() * 1.2
+          : (isLow
+                ? 2.1 + random.nextDouble() * 0.6
+                : 3.4 + random.nextDouble() * 0.6);
+      final pitch = isHigh
+          ? 210.0 + random.nextDouble() * 30.0
+          : (isLow
+                ? 155.0 + random.nextDouble() * 20.0
+                : 180.0 + random.nextDouble() * 25.0);
 
       _extractedFeatures = AcousticFeatureModel(
         featureId: 'feat_${DateTime.now().millisecondsSinceEpoch}',
@@ -209,7 +229,8 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       safeNotifyListeners();
     } catch (e) {
       _recordingState = RecordingState.error;
-      _errorMessage = 'Prediction failed: $e. Make sure Python FastAPI backend is running on localhost:8000.';
+      _errorMessage =
+          'Prediction failed: $e. Make sure Python FastAPI backend is running on localhost:8000.';
       safeNotifyListeners();
     }
   }
@@ -218,13 +239,15 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     String? taskId,
     String? taskTitle,
   }) async {
-    final features = _extractedFeatures ?? await _repo.extractAcousticFeatures(durationSeconds: 5);
+    final features =
+        _extractedFeatures ??
+        await _repo.extractAcousticFeatures(durationSeconds: 5);
 
     SurveyModel? survey;
     if (_mode != AssessmentMode.voiceOnly) {
       survey = SurveyModel(
         surveyId: 'srv_${DateTime.now().millisecondsSinceEpoch}',
-        answers: _pss4Answers.map((val) => 4 - val).toList(),
+        answers: SurveyModel.scoreAnswers(_pss4Answers),
         totalScore: pss4TotalScore,
         interpretedLevel: pss4Interpretation,
         createdAt: DateTime.now(),
@@ -234,7 +257,9 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     final newLog = StressLogModel(
       stressId: 'str_${DateTime.now().millisecondsSinceEpoch}',
       stressLabel: _predictedStressLabel ?? 'Moderate Stress',
-      confidenceScore: (_predictedConfidenceScore != null ? _predictedConfidenceScore! / 100.0 : 0.85),
+      confidenceScore: (_predictedConfidenceScore != null
+          ? _predictedConfidenceScore! / 100.0
+          : 0.85),
       jitterVal: features.jitterPercent,
       shimmerVal: features.shimmerPercent,
       pitchF0: features.pitchF0Hz,
@@ -275,7 +300,10 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     safeNotifyListeners();
   }
 
-  Uint8List _generateSyntheticWav({int durationSeconds = 3, int sampleRate = 16000}) {
+  Uint8List _generateSyntheticWav({
+    int durationSeconds = 3,
+    int sampleRate = 16000,
+  }) {
     final numSamples = durationSeconds * sampleRate;
     final byteData = ByteData(44 + numSamples * 2);
 
@@ -285,8 +313,8 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     byteData.setUint8(2, 0x46); // 'F'
     byteData.setUint8(3, 0x46); // 'F'
     byteData.setUint32(4, 36 + numSamples * 2, Endian.little);
-    byteData.setUint8(8, 0x57);  // 'W'
-    byteData.setUint8(9, 0x41);  // 'A'
+    byteData.setUint8(8, 0x57); // 'W'
+    byteData.setUint8(9, 0x41); // 'A'
     byteData.setUint8(10, 0x56); // 'V'
     byteData.setUint8(11, 0x45); // 'E'
 

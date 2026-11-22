@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/app_dimensions.dart';
 import '../constants/app_strings.dart';
@@ -36,7 +37,9 @@ class AppDrawer extends StatelessWidget {
                 color: theme.cardTheme.color,
                 border: Border(
                   bottom: BorderSide(
-                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    color: isDark
+                        ? AppColors.darkBorder
+                        : AppColors.lightBorder,
                   ),
                 ),
               ),
@@ -74,7 +77,9 @@ class AppDrawer extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.75),
+                            color: theme.textTheme.bodySmall?.color?.withValues(
+                              alpha: 0.75,
+                            ),
                           ),
                         ),
                       ],
@@ -87,7 +92,10 @@ class AppDrawer extends StatelessWidget {
             // Navigation Sections List
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 children: [
                   _DrawerItem(
                     icon: Icons.dashboard_outlined,
@@ -133,7 +141,7 @@ class AppDrawer extends StatelessWidget {
                   _DrawerItem(
                     icon: Icons.trending_up_rounded,
                     activeIcon: Icons.insights_rounded,
-                    title: 'Analytics & Yerkes Curve',
+                    title: 'Analytics',
                     isSelected: currentIndex == 2,
                     onTap: () {
                       Navigator.pop(context);
@@ -183,7 +191,9 @@ class AppDrawer extends StatelessWidget {
                   Icon(
                     Icons.verified_user_outlined,
                     size: 14,
-                    color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.5),
+                    color: theme.textTheme.bodySmall?.color?.withValues(
+                      alpha: 0.5,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -193,7 +203,9 @@ class AppDrawer extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 11,
-                        color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.5),
+                        color: theme.textTheme.bodySmall?.color?.withValues(
+                          alpha: 0.5,
+                        ),
                       ),
                     ),
                   ),
@@ -254,7 +266,9 @@ class _DrawerItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isSelected ? activeColor : theme.textTheme.bodyLarge?.color,
+              color: isSelected
+                  ? activeColor
+                  : theme.textTheme.bodyLarge?.color,
               fontSize: 14,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),

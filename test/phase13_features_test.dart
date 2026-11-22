@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -57,7 +58,11 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
       HttpClientResponseCompressionState.notCompressed;
 }
 
-Widget _wrapWithProviders(Widget child, {AuthRepository? authRepo, TaskRepository? taskRepo}) {
+Widget _wrapWithProviders(
+  Widget child, {
+  AuthRepository? authRepo,
+  TaskRepository? taskRepo,
+}) {
   final apiService = ApiService();
   final aRepo = authRepo ?? AuthRepository();
   final tRepo = taskRepo ?? TaskRepository(apiService: apiService);
@@ -78,10 +83,8 @@ Widget _wrapWithProviders(Widget child, {AuthRepository? authRepo, TaskRepositor
       ChangeNotifierProvider(create: (_) => AuthController(aRepo)),
       ChangeNotifierProvider(create: (_) => TaskController(tRepo)),
       ChangeNotifierProvider(
-        create: (ctx) => DailyPlanController(
-          dailyPlanRepo,
-          ctx.read<TaskController>(),
-        ),
+        create: (ctx) =>
+            DailyPlanController(dailyPlanRepo, ctx.read<TaskController>()),
       ),
       ChangeNotifierProvider(
         create: (ctx) => StressAssessmentController(
@@ -100,16 +103,12 @@ Widget _wrapWithProviders(Widget child, {AuthRepository? authRepo, TaskRepositor
         ),
       ),
       ChangeNotifierProvider(
-        create: (_) => AnalyticsController(
-          stressRepo: stressRepo,
-          prodRepo: prodRepo,
-        ),
+        create: (_) =>
+            AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo),
       ),
       ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
     ],
-    child: MaterialApp(
-      home: child,
-    ),
+    child: MaterialApp(home: child),
   );
 }
 
@@ -150,15 +149,18 @@ void main() {
   });
 
   group('Welcome & Guest Mode Flow', () {
-    testWidgets('WelcomeView displays Sign In, Register, and Continue as Guest', (tester) async {
-      await tester.pumpWidget(_wrapWithProviders(const WelcomeView()));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'WelcomeView displays Sign In, Register, and Continue as Guest',
+      (tester) async {
+        await tester.pumpWidget(_wrapWithProviders(const WelcomeView()));
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('CogniVoice'), findsWidgets);
-      expect(find.text('Sign In'), findsOneWidget);
-      expect(find.text('Create Account'), findsOneWidget);
-      expect(find.text('Continue as Guest'), findsOneWidget);
-    });
+        expect(find.textContaining('CogniVoice'), findsWidgets);
+        expect(find.text('Sign In'), findsOneWidget);
+        expect(find.text('Create Account'), findsOneWidget);
+        expect(find.text('Continue as Guest'), findsOneWidget);
+      },
+    );
 
     test('AuthRepository continueAsGuest creates a guest session', () async {
       final repo = AuthRepository();
@@ -170,7 +172,9 @@ void main() {
   });
 
   group('Onboarding Navigation Flow', () {
-    testWidgets('OnboardingView renders 3 slides and navigation controls', (tester) async {
+    testWidgets('OnboardingView renders 3 slides and navigation controls', (
+      tester,
+    ) async {
       await tester.pumpWidget(_wrapWithProviders(const OnboardingView()));
       await tester.pumpAndSettle();
 
@@ -193,16 +197,17 @@ void main() {
   });
 
   group('AppDrawer Structure', () {
-    testWidgets('AppDrawer displays all 8 core application sections', (tester) async {
-      await tester.pumpWidget(_wrapWithProviders(
-        Scaffold(
-          drawer: AppDrawer(
-            currentIndex: 0,
-            onTabSelected: (_) {},
+    testWidgets('AppDrawer displays all 8 core application sections', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrapWithProviders(
+          Scaffold(
+            drawer: AppDrawer(currentIndex: 0, onTabSelected: (_) {}),
+            body: const SizedBox(),
           ),
-          body: const SizedBox(),
         ),
-      ));
+      );
 
       final scaffoldState = tester.state<ScaffoldState>(find.byType(Scaffold));
       scaffoldState.openDrawer();
@@ -212,7 +217,7 @@ void main() {
       expect(find.text('Voice Analysis'), findsOneWidget);
       expect(find.text('Questionnaire (PSS-4)'), findsOneWidget);
       expect(find.text('Task Manager'), findsOneWidget);
-      expect(find.text('Analytics & Yerkes Curve'), findsOneWidget);
+      expect(find.text('Analytics'), findsOneWidget);
       expect(find.text('Breathing & Coping'), findsOneWidget);
       expect(find.text('Profile'), findsOneWidget);
       expect(find.text('Settings & Privacy'), findsOneWidget);
@@ -220,26 +225,32 @@ void main() {
   });
 
   group('Voice Stress Analysis Disclaimer Dialog Gate', () {
-    testWidgets('Displays disclaimer dialog with 6 guidelines and prevents unacknowledged start', (tester) async {
-      await tester.pumpWidget(_wrapWithProviders(const VoiceRecordingView()));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Displays disclaimer dialog with 6 guidelines and prevents unacknowledged start',
+      (tester) async {
+        await tester.pumpWidget(_wrapWithProviders(const VoiceRecordingView()));
+        await tester.pumpAndSettle();
 
-      // Disclaimer dialog should be visible upon opening
-      expect(find.text('Assessment Protocol'), findsOneWidget);
-      expect(find.text('Before Starting Voice Stress Assessment:'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
-      expect(find.text('I Understand & Continue'), findsOneWidget);
+        // Disclaimer dialog should be visible upon opening
+        expect(find.text('Assessment Protocol'), findsOneWidget);
+        expect(
+          find.text('Before Starting Voice Stress Assessment:'),
+          findsOneWidget,
+        );
+        expect(find.text('Cancel'), findsOneWidget);
+        expect(find.text('I Understand & Continue'), findsOneWidget);
 
-      // Tap I Understand & Continue
-      await tester.tap(find.text('I Understand & Continue'));
-      await tester.pumpAndSettle();
+        // Tap I Understand & Continue
+        await tester.tap(find.text('I Understand & Continue'));
+        await tester.pumpAndSettle();
 
-      // Dialog is dismissed and verified badge appears
-      expect(find.text('Assessment Protocol'), findsNothing);
-      expect(find.text('Protocol Verified (Quiet & Alert)'), findsOneWidget);
-      expect(find.text('Start Recording'), findsOneWidget);
-      expect(find.text('Stop Recording'), findsOneWidget);
-      expect(find.text('Submit Audio'), findsOneWidget);
-    });
+        // Dialog is dismissed and verified badge appears
+        expect(find.text('Assessment Protocol'), findsNothing);
+        expect(find.text('Protocol Verified (Quiet & Alert)'), findsOneWidget);
+        expect(find.text('Start Recording'), findsOneWidget);
+        expect(find.text('Stop Recording'), findsOneWidget);
+        expect(find.text('Submit Audio'), findsOneWidget);
+      },
+    );
   });
 }

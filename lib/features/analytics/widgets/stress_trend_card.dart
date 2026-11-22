@@ -10,15 +10,31 @@ import 'metric_trend_painter.dart';
 
 class StressTrendCard extends StatelessWidget {
   final List<DailyMetric> metrics;
+  final int maxPoints;
+  final String title;
+  final String subtitle;
+  final String emptyMessage;
 
-  const StressTrendCard({super.key, required this.metrics});
+  const StressTrendCard({
+    super.key,
+    required this.metrics,
+    this.maxPoints = 7,
+    this.title = 'Stress Graph',
+    this.subtitle = 'AI stress level across recent checks',
+    this.emptyMessage = 'No AI stress checks recorded yet. Complete a voice assessment to start the trend.',
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final points = metrics.where((metric) => metric.stressValue != null).toList();
-    final recent = points.length > 7 ? points.sublist(points.length - 7) : points;
+    final points = metrics
+        .where((metric) => metric.stressValue != null)
+        .toList();
+    final limit = maxPoints < 1 ? 1 : maxPoints;
+    final recent = points.length > limit
+        ? points.sublist(points.length - limit)
+        : points;
     final latest = recent.isEmpty ? null : recent.last;
     final accent = _colorForLabel(latest?.stressLabel);
     final gridColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
@@ -34,14 +50,14 @@ class StressTrendCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Stress Trend',
+                      title,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppDimensions.xs),
                     Text(
-                      'AI stress level across recent checks',
+                      subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: isDark
                             ? AppColors.darkTextSecondary
@@ -57,7 +73,7 @@ class StressTrendCard extends StatelessWidget {
           const SizedBox(height: AppDimensions.base),
           if (recent.isEmpty)
             EmptyChartPlaceholder(
-              message: 'No AI stress checks recorded yet. Complete a voice assessment to start the trend.',
+              message: emptyMessage,
               icon: Icons.graphic_eq_outlined,
             )
           else
@@ -68,12 +84,17 @@ class StressTrendCard extends StatelessWidget {
                   spacing: AppDimensions.sm,
                   runSpacing: AppDimensions.xs,
                   children: [
-                    _LegendChip(label: latest?.stressLabel ?? '---', color: accent),
+                    _LegendChip(
+                      label: latest?.stressLabel ?? '---',
+                      color: accent,
+                    ),
                     _LegendChip(
                       label: latest?.stressConfidence == null
                           ? 'Confidence ---'
                           : 'Confidence ${latest!.stressConfidence!.toStringAsFixed(1)}%',
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
                     ),
                   ],
                 ),
@@ -83,29 +104,16 @@ class StressTrendCard extends StatelessWidget {
                   width: double.infinity,
                   child: CustomPaint(
                     painter: MetricTrendPainter(
-                      values: recent.map((metric) => metric.stressValue).toList(),
+                      values: recent
+                          .map((metric) => metric.stressValue)
+                          .toList(),
                       color: accent,
                       gridColor: gridColor,
                     ),
                   ),
                 ),
                 const SizedBox(height: AppDimensions.xs),
-                Row(
-                  children: recent.map((metric) {
-                    return Expanded(
-                      child: Text(
-                        DateFormat('MM/dd').format(metric.date),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontSize: 9,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.lightTextMuted,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+                _buildDateLabels(theme, recent, isDark),
                 const SizedBox(height: AppDimensions.xs),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -122,11 +130,49 @@ class StressTrendCard extends StatelessWidget {
     );
   }
 
+  Widget _buildDateLabels(
+    ThemeData theme,
+    List<DailyMetric> metrics,
+    bool isDark,
+  ) {
+    final style = theme.textTheme.labelSmall?.copyWith(
+      fontSize: 9,
+      color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+    );
+    if (metrics.length <= 7) {
+      return Row(
+        children: metrics.map((metric) {
+          return Expanded(
+            child: Text(
+              DateFormat('MM/dd').format(metric.date),
+              textAlign: TextAlign.center,
+              style: style,
+            ),
+          );
+        }).toList(),
+      );
+    }
+
+    final indexes = <int>{0, metrics.length ~/ 2, metrics.length - 1}.toList()
+      ..sort();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: indexes.map((index) {
+        return Text(
+          DateFormat('MM/dd').format(metrics[index].date),
+          style: style,
+        );
+      }).toList(),
+    );
+  }
+
   Color _colorForLabel(String? label) {
     final value = label?.toLowerCase().trim();
     if (value == null || value.isEmpty) return AppColors.primary;
     if (value.contains('low')) return AppColors.lowStress;
-    if (value.contains('high') || value.contains('burnout')) return AppColors.highStress;
+    if (value.contains('high') || value.contains('burnout')) {
+      return AppColors.highStress;
+    }
     return AppColors.moderateStress;
   }
 }
@@ -150,10 +196,8 @@ class _LegendChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

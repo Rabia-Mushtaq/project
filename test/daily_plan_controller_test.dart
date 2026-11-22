@@ -18,9 +18,13 @@ void main() {
     HttpOverrides.global = null;
   });
 
-  testWidgets('DailyPlanController tracks setup steps and trend metrics', (tester) async {
+  testWidgets('DailyPlanController tracks setup steps and trend metrics', (
+    tester,
+  ) async {
     final apiService = ApiService();
-    final taskController = TaskController(TaskRepository(apiService: apiService));
+    final taskController = TaskController(
+      TaskRepository(apiService: apiService),
+    );
     final repo = _InMemoryDailyPlanRepository();
     final controller = DailyPlanController(repo, taskController);
 
@@ -41,12 +45,23 @@ void main() {
     expect(controller.setupComplete, isTrue);
     expect(controller.taskIds, ['task_1']);
 
-    await controller.recordProductivity(score: 75.0, label: 'Optimal');
+    await controller.recordProductivity(
+      score: 75.0,
+      label: 'Optimal',
+      completedTasks: 4,
+    );
     final metrics = controller.metrics;
     expect(metrics.length, 1);
     expect(metrics.first.stressValue, 20);
+    expect(metrics.first.stressLabel, 'Low Stress');
+    expect(metrics.first.stressRecordedAt, isNotNull);
     expect(metrics.first.productivityScore, 75.0);
     expect(metrics.first.productivityLabel, 'Optimal');
+    expect(metrics.first.completedTasks, 4);
+
+    final restored = DailyMetric.fromJson(metrics.first.toJson());
+    expect(restored.stressRecordedAt, isNotNull);
+    expect(restored.completedTasks, 4);
 
     controller.dispose();
     taskController.dispose();

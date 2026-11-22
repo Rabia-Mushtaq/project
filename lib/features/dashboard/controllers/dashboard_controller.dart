@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/utils/productivity_formula.dart';
 import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/productivity_log_model.dart';
@@ -127,20 +128,6 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
 
   int get completedTasksCount => _completedTasks;
 
-  double get yerkesArousal {
-    if (_recentProductivity.isNotEmpty) {
-      return _recentProductivity.first.yerkesArousal;
-    }
-    return 0.50;
-  }
-
-  double get yerkesPerformance {
-    if (_recentProductivity.isNotEmpty) {
-      return _recentProductivity.first.yerkesPerformance;
-    }
-    return 0.92;
-  }
-
   Future<void> refresh() async {
     _isLoading = true;
     safeNotifyListeners();
@@ -152,18 +139,28 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
       _totalTasks = backendStats['total_tasks'] as int? ?? 0;
       _completedTasks = backendStats['completed_tasks'] as int? ?? 0;
       _pendingTasks = backendStats['pending_tasks'] as int? ?? 0;
-      _completionPercentage = (backendStats['completion_percentage'] as num?)?.toDouble() ?? 0.0;
-      final backendScore = (backendStats['productivity_score'] as num?)?.toDouble();
+      _completionPercentage =
+          (backendStats['completion_percentage'] as num?)?.toDouble() ?? 0.0;
+      final backendScore = (backendStats['productivity_score'] as num?)
+          ?.toDouble();
       _hasProductivityData = backendScore != null;
       _productivityScore = backendScore ?? 0.0;
-      _productivityLabel = (backendStats['productivity_label'] as String?) ?? 'Low';
+      _productivityLabel =
+          (backendStats['productivity_label'] as String?) ?? 'Low';
       _completionComponent =
           (backendStats['completion_component'] as num?)?.toDouble() ?? 0.0;
-      _timeEfficiency = (backendStats['time_efficiency'] as num?)?.toDouble() ?? 0.0;
-      _dailyTotalTasks = (backendStats['daily_total_tasks'] as num?)?.toInt() ?? 0;
-      _dailyCompletedTasks = (backendStats['daily_completed_tasks'] as num?)?.toInt() ?? 0;
-      _statusDistribution = Map<String, int>.from(backendStats['status_distribution'] as Map? ?? {});
-      _priorityDistribution = Map<String, int>.from(backendStats['priority_distribution'] as Map? ?? {});
+      _timeEfficiency =
+          (backendStats['time_efficiency'] as num?)?.toDouble() ?? 0.0;
+      _dailyTotalTasks =
+          (backendStats['daily_total_tasks'] as num?)?.toInt() ?? 0;
+      _dailyCompletedTasks =
+          (backendStats['daily_completed_tasks'] as num?)?.toInt() ?? 0;
+      _statusDistribution = Map<String, int>.from(
+        backendStats['status_distribution'] as Map? ?? {},
+      );
+      _priorityDistribution = Map<String, int>.from(
+        backendStats['priority_distribution'] as Map? ?? {},
+      );
     } catch (_) {
       _backendConnected = false;
       // Fallback calculation from local tasks if backend is offline
@@ -171,7 +168,9 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
       _totalTasks = _todayTasks.length;
       _completedTasks = _todayTasks.where((t) => t.isCompleted).length;
       _pendingTasks = _todayTasks.where((t) => t.isPending).length;
-      _completionPercentage = _totalTasks > 0 ? (_completedTasks / _totalTasks * 100.0) : 0.0;
+      _completionPercentage = _totalTasks > 0
+          ? (_completedTasks / _totalTasks * 100.0)
+          : 0.0;
     }
 
     _recentStress = await stressRepo.getStressLogs();
@@ -182,7 +181,9 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
       _applyLocalProductivity(_todayTasks);
     }
 
-    final recs = await prodRepo.getRecommendations(stressLevel: currentStressLabel);
+    final recs = await prodRepo.getRecommendations(
+      stressLevel: currentStressLabel,
+    );
     if (recs.isNotEmpty) {
       _activeAlert = recs.first;
     }
@@ -192,6 +193,7 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
       await dailyPlan.recordProductivity(
         score: _productivityScore,
         label: _productivityLabel,
+        completedTasks: _dailyCompletedTasks,
       );
     }
 
@@ -205,15 +207,19 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
     bool isToday(DateTime? value) {
       if (value == null) return false;
       final local = value.toLocal();
-      return local.year == now.year && local.month == now.month && local.day == now.day;
+      return local.year == now.year &&
+          local.month == now.month &&
+          local.day == now.day;
     }
 
     final dailyTasks = tasks
-        .where((t) =>
-            isToday(t.createdAt) ||
-            isToday(t.dueDate) ||
-            isToday(t.completedAt) ||
-            isToday(t.endTime))
+        .where(
+          (t) =>
+              isToday(t.createdAt) ||
+              isToday(t.dueDate) ||
+              isToday(t.completedAt) ||
+              isToday(t.endTime),
+        )
         .toList();
 
     final entries = dailyTasks

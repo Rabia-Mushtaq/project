@@ -13,6 +13,35 @@ class SurveyModel {
     required this.createdAt,
   });
 
+  static const int maxScore = 16;
+  static const Set<int> reverseScoredQuestionIndexes = {1, 2};
+
+  static int scoreAnswer(int questionIndex, int answer) {
+    final normalizedAnswer = answer < 0
+        ? 0
+        : answer > 4
+        ? 4
+        : answer;
+    return reverseScoredQuestionIndexes.contains(questionIndex)
+        ? 4 - normalizedAnswer
+        : normalizedAnswer;
+  }
+
+  static List<int> scoreAnswers(List<int> answers) {
+    return List<int>.generate(
+      answers.length,
+      (index) => scoreAnswer(index, answers[index]),
+    );
+  }
+
+  static int calculateTotalScore(List<int> answers) {
+    return scoreAnswers(answers).fold(0, (sum, value) => sum + value);
+  }
+
+  static double calculatePercentage(int score) {
+    return (score / maxScore) * 100.0;
+  }
+
   static String calculateInterpretation(int score) {
     if (score <= 5) return 'Low Stress';
     if (score <= 10) return 'Moderate Stress';

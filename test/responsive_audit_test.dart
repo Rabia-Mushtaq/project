@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cognivoice/data/models/stress_log_model.dart';
 import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
@@ -45,7 +46,19 @@ void main() {
     'DashboardView': const DashboardView(),
     'VoiceRecordingView': const VoiceRecordingView(),
     'Pss4SurveyView': const Pss4SurveyView(),
-    'AssessmentResultView': const AssessmentResultView(),
+    'AssessmentResultView': AssessmentResultView(
+      log: StressLogModel(
+        stressId: 'audit',
+        stressLabel: 'Moderate Stress',
+        confidenceScore: 0.75,
+        jitterVal: 1.0,
+        shimmerVal: 2.0,
+        pitchF0: 150,
+        transcript: 'audit',
+        pss4Score: 8,
+        dateTime: DateTime(2026, 1, 1),
+      ),
+    ),
     'TasksView': const TasksView(),
     'TaskDetailView': const TaskDetailView(),
     'AnalyticsView': const AnalyticsView(),
@@ -83,6 +96,25 @@ void main() {
       final overflows = errors.where((e) => e.contains('overflowed')).toList();
       expect(overflows, isEmpty, reason: '${entry.key} overflows: $overflows');
 
+      if (entry.key == 'AnalyticsView') {
+        expect(find.text('Yerkes-Dodson Inverted-U Curve'), findsNothing);
+        expect(find.text('Cognitive State Distribution'), findsNothing);
+        expect(find.text('Stress and Productivity Graphs'), findsOneWidget);
+        expect(find.text('Monthly Stress Graph'), findsOneWidget);
+        expect(find.text('Monthly Productivity Graph'), findsOneWidget);
+      }
+
+      if (entry.key == 'HistoryView') {
+        expect(find.text('Stress by Day'), findsOneWidget);
+        expect(find.text('Productivity by Day'), findsOneWidget);
+      }
+
+      if (entry.key == 'AssessmentResultView') {
+        expect(find.text('Questionnaire Result'), findsOneWidget);
+        expect(find.text('Breathing and Coping Mechanism'), findsOneWidget);
+        expect(find.text('Data Triangulation Summary'), findsNothing);
+      }
+
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     });
@@ -110,10 +142,8 @@ Widget _buildApp(Widget screen) {
       ChangeNotifierProvider(create: (_) => AuthController(authRepo)),
       ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
       ChangeNotifierProvider(
-        create: (context) => DailyPlanController(
-          dailyPlanRepo,
-          context.read<TaskController>(),
-        ),
+        create: (context) =>
+            DailyPlanController(dailyPlanRepo, context.read<TaskController>()),
       ),
       ChangeNotifierProvider(
         create: (context) => StressAssessmentController(
@@ -132,7 +162,8 @@ Widget _buildApp(Widget screen) {
         ),
       ),
       ChangeNotifierProvider(
-        create: (_) => AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo),
+        create: (_) =>
+            AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo),
       ),
       ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
     ],

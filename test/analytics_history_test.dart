@@ -1,0 +1,113 @@
+import 'package:cognivoice/data/models/daily_plan_model.dart';
+import 'package:cognivoice/data/models/task_model.dart';
+import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
+import 'package:cognivoice/data/repositories/task_repository.dart';
+import 'package:cognivoice/features/analytics/views/analytics_view.dart';
+import 'package:cognivoice/features/analytics/views/history_view.dart';
+import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
+import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+void main() {
+  testWidgets('AnalyticsView shows monthly stress and productivity graphs', (
+    tester,
+  ) async {
+    final repo = _seededRepository();
+
+    await tester.pumpWidget(_buildTestApp(const AnalyticsView(), repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Monthly Graphs'), findsOneWidget);
+    expect(find.text('Monthly Stress Graph'), findsOneWidget);
+    expect(find.text('Monthly Productivity Graph'), findsOneWidget);
+  });
+
+  testWidgets('HistoryView shows day-wise stress and productivity details', (
+    tester,
+  ) async {
+    final repo = _seededRepository();
+
+    await tester.pumpWidget(_buildTestApp(const HistoryView(), repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stress by Day'), findsOneWidget);
+    expect(find.text('Low Stress'), findsWidgets);
+    expect(find.textContaining('Time:'), findsWidgets);
+    expect(find.textContaining('Confidence: 90.0%'), findsOneWidget);
+
+    await tester.tap(find.text('Productivity by Day'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Score: 72.5/100'), findsOneWidget);
+    expect(find.text('Label: Optimal'), findsNWidgets(2));
+    expect(find.text('Completed Tasks: 3'), findsOneWidget);
+  });
+}
+
+Widget _buildTestApp(Widget child, DailyPlanRepository dailyPlanRepo) {
+  final taskRepo = _FakeTaskRepository();
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
+      ChangeNotifierProvider(
+        create: (context) =>
+            DailyPlanController(dailyPlanRepo, context.read<TaskController>()),
+      ),
+    ],
+    child: MaterialApp(home: child),
+  );
+}
+
+DailyPlanRepository _seededRepository() {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final firstOfMonth = DateTime(now.year, now.month, 1);
+  return _SeededDailyPlanRepository(
+    DailyPlanState.today().copyWith(
+      metrics: [
+        DailyMetric(
+          date: firstOfMonth,
+          stressLabel: 'Medium Stress',
+          stressConfidence: 70.0,
+          stressRecordedAt: DateTime(now.year, now.month, 1, 10, 15),
+          productivityScore: 55.0,
+          productivityLabel: 'Optimal',
+          completedTasks: 1,
+        ),
+        DailyMetric(
+          date: today,
+          stressLabel: 'Low Stress',
+          stressConfidence: 90.0,
+          stressRecordedAt: DateTime(now.year, now.month, now.day, 9, 30),
+          productivityScore: 72.5,
+          productivityLabel: 'Optimal',
+          completedTasks: 3,
+        ),
+      ],
+    ),
+  );
+}
+
+class _SeededDailyPlanRepository extends DailyPlanRepository {
+  final DailyPlanState seededState;
+
+  _SeededDailyPlanRepository(this.seededState);
+
+  @override
+  Future<DailyPlanState> load() async => seededState;
+
+  @override
+  Future<DailyPlanState> save(DailyPlanState state) async => state;
+}
+
+class _FakeTaskRepository extends TaskRepository {
+  @override
+  Future<List<TaskModel>> getTasks({
+    String? query,
+    TaskDifficulty? difficulty,
+    String? priority,
+    TaskStatus? status,
+  }) async => [];
+}

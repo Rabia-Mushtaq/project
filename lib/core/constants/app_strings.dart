@@ -61,11 +61,11 @@ class AppStrings {
     'How often have you felt difficulties were piling up so high that you could not overcome them?',
   ];
   static const List<String> pss4Options = [
-    'Never (4)',
-    'Almost Never (3)',
+    'Never (0)',
+    'Almost Never (1)',
     'Sometimes (2)',
-    'Fairly Often (1)',
-    'Very Often (0)',
+    'Fairly Often (3)',
+    'Very Often (4)',
   ];
 
   // KFUEIT Academic Info

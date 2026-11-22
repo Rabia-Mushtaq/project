@@ -59,10 +59,7 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
     final byId = <String, TaskModel>{
       for (final task in _taskController.tasks) task.taskId: task,
     };
-    return _state.taskIds
-        .map((id) => byId[id])
-        .whereType<TaskModel>()
-        .toList();
+    return _state.taskIds.map((id) => byId[id]).whereType<TaskModel>().toList();
   }
 
   List<TaskModel> get availableTasks {
@@ -91,35 +88,43 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
     final trimmed = label.trim();
     if (trimmed.isEmpty) return;
 
+    final recordedAt = DateTime.now();
     final metrics = _upsertMetric((existing) {
-      final metric = existing ?? DailyMetric(date: DateTime.now());
+      final metric = existing ?? DailyMetric(date: recordedAt);
       return metric.copyWith(
         stressLabel: trimmed,
         stressConfidence: confidence.clamp(0.0, 100.0),
+        stressRecordedAt: recordedAt,
       );
     });
 
-    await _persist(_state.copyWith(
-      stressChecked: true,
-      stressLabel: trimmed,
-      stressConfidence: confidence.clamp(0.0, 100.0),
-      metrics: metrics,
-    ));
+    await _persist(
+      _state.copyWith(
+        stressChecked: true,
+        stressLabel: trimmed,
+        stressConfidence: confidence.clamp(0.0, 100.0),
+        metrics: metrics,
+      ),
+    );
   }
 
   Future<void> markQuestionnaireDone({int? score}) async {
-    await _persist(_state.copyWith(
-      questionnaireDone: true,
-      questionnaireScore: score ?? _state.questionnaireScore,
-    ));
+    await _persist(
+      _state.copyWith(
+        questionnaireDone: true,
+        questionnaireScore: score ?? _state.questionnaireScore,
+      ),
+    );
   }
 
   Future<void> savePlan(List<String> taskIds) async {
     final ids = taskIds.where((id) => id.trim().isNotEmpty).toList();
-    await _persist(_state.copyWith(
-      taskIds: ids,
-      planCreated: ids.isNotEmpty || _state.planCreated,
-    ));
+    await _persist(
+      _state.copyWith(
+        taskIds: ids,
+        planCreated: ids.isNotEmpty || _state.planCreated,
+      ),
+    );
   }
 
   Future<void> addTaskToPlan(String taskId) async {
@@ -129,21 +134,22 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
 
   Future<void> removeTaskFromPlan(String taskId) async {
     if (!_state.taskIds.contains(taskId)) return;
-    await savePlan(
-      _state.taskIds.where((id) => id != taskId).toList(),
-    );
+    await savePlan(_state.taskIds.where((id) => id != taskId).toList());
   }
 
   Future<void> recordProductivity({
     required double score,
     required String label,
+    int? completedTasks,
   }) async {
-    final existingIndex =
-        _state.metrics.indexWhere((metric) => metric.dateKey == _state.date);
-    final existing =
-        existingIndex == -1 ? null : _state.metrics[existingIndex];
+    final existingIndex = _state.metrics.indexWhere(
+      (metric) => metric.dateKey == _state.date,
+    );
+    final existing = existingIndex == -1 ? null : _state.metrics[existingIndex];
+    final nextCompletedTasks = completedTasks ?? existing?.completedTasks;
     if (existing?.productivityScore == score &&
-        existing?.productivityLabel == label) {
+        existing?.productivityLabel == label &&
+        existing?.completedTasks == nextCompletedTasks) {
       return;
     }
 
@@ -152,6 +158,7 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
       return current.copyWith(
         productivityScore: score,
         productivityLabel: label,
+        completedTasks: nextCompletedTasks,
       );
     });
     await _persist(_state.copyWith(metrics: metrics));
@@ -166,8 +173,8 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
       updated[index] = build(updated[index]);
     }
     updated.sort((a, b) => a.date.compareTo(b.date));
-    if (updated.length > 30) {
-      updated.removeRange(0, updated.length - 30);
+    if (updated.length > 31) {
+      updated.removeRange(0, updated.length - 31);
     }
     return updated;
   }
