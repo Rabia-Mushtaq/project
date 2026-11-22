@@ -38,6 +38,24 @@ def init_db():
         if "estimated_minutes" not in existing_columns:
             cursor.execute("ALTER TABLE tasks ADD COLUMN estimated_minutes INTEGER DEFAULT 60")
 
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS daily_task_entries (
+                entry_id TEXT PRIMARY KEY,
+                task_id TEXT,
+                entry_date TEXT NOT NULL,
+                expected_minutes REAL NOT NULL,
+                actual_minutes REAL NOT NULL DEFAULT 0,
+                completion_percentage REAL NOT NULL DEFAULT 0,
+                difficulty INTEGER NOT NULL DEFAULT 3,
+                parent_task_id TEXT,
+                source TEXT NOT NULL DEFAULT 'manual',
+                created_at TEXT NOT NULL
+            )
+        """)
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_daily_entries_date ON daily_task_entries(entry_date)"
+        )
+
         conn.commit()
     _db_initialized = True
 

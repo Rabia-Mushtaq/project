@@ -19,13 +19,13 @@ CogniVoice is an AI-powered system that measures cognitive stress and tracks pro
 The project consists of two clean, decoupled components:
 
 1. **Flutter Mobile Frontend (`lib/`)**:
-   - Modern Material 3 UI with dark/light theme support.
+   - Modern Material 3 UI with light as the default theme and optional dark mode.
    - Clean, professional Splash Screen auto-navigating to Onboarding.
    - Step-by-step Onboarding flow with Next, Back, and Skip navigation, introducing voice stress analysis, psychometric questionnaires, and task productivity.
    - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode.
    - Pre-recording Voice Stress Analysis Disclaimer & Protocol Gate ensuring quiet environment, alert state (10+ min post-wake), and non-clinical guidance.
    - Real-time audio recording with microphone permission handling, duration timer, waveform, and action controls.
-   - Audio upload to backend for WavLM AI stress prediction with confidence and cognitive feedback.
+   - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
    - PSS-4 psychometric survey with reverse scoring (4 to 0 sequence) and real-time score percentage calculation.
@@ -43,7 +43,8 @@ The project consists of two clean, decoupled components:
    - Preloaded WavLM classification head (`wavlm_base/best_head.pt` / `wavlm-base/best_head.pk`).
    - CPU-compatible PyTorch inference with NumPy high-performance execution.
    - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.
-   - Daily productivity formula combining time efficiency and task efficiency.
+   - Daily productivity formula combining difficulty-adjusted completion and time efficiency.
+   - Daily task entries with explicit or task-derived expected time, actual time, completion, and difficulty.
 
 ---
 
@@ -136,21 +137,29 @@ flutter test
 
 ## How to Test Features
 
-### 1. Splash Screen
+### 1. Navigation
+- Open the hamburger menu on any main screen to switch between Dashboard, Voice Analysis, Questionnaire, Tasks, Analytics, Breathing, Profile, and Settings.
+- There is no bottom navigation bar. The dashboard has no manual refresh button; data refreshes automatically when screens load or after actions complete.
+- The Android back button returns from any section to the Dashboard. Pressing it again on the Dashboard exits the app.
+
+### 2. Splash Screen
 - Launch the application.
 - The branded CogniVoice logo with pulsating glow, typography, and progress indicator appears immediately.
 - After ~2.4 seconds, it automatically transitions to the main app dashboard.
 
-### 2. Audio Recording & AI Stress Prediction
-- Navigate to the **Voice Lab** tab.
+### 3. Audio Recording & AI Stress Prediction
+- Open the drawer and select **Voice Analysis**, or use **Check stress** on the dashboard. Both open the **Stress Predictor** screen directly.
+- The assessment protocol dialog appears first. Accept it to continue, or choose **Postpone** to review the guidelines later.
+- Read the simple prompt shown on screen: "I feel calm and ready to work today."
 - Tap **Start Recording** (or the microphone button) and speak for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
 - The audio is sent to `POST /predict-stress` on the Python backend.
 - The backend processes the audio, passes features to `best_head.pt`, and returns the predicted stress label and confidence score.
 - The result card displays the real predicted stress label (e.g. Medium Stress) and confidence score percentage (e.g. 84.6%).
 
-### 3. Task Management System
-- Navigate to the **Tasks** tab.
+### 4. Task Management System
+- Open the drawer and select **Task Manager**, or use the **Task Manager** card on the dashboard.
+- No mock tasks are bundled. The list starts empty until tasks are created locally or synced from the backend.
 - Tap **New Task** or `+`.
 - Enter title, description, select priority (Low, Medium, High), and pick optional due date/time.
 - Tap **Save Task** to persist in the backend SQLite database.
@@ -162,42 +171,40 @@ flutter test
 - When stopping, choose whether to mark the task completed or keep it pending.
 - Timers persist `timer_started_at`, `elapsed_seconds`, and `velocity_score` in SQLite, so an in-progress timer resumes after restarting the app.
 
-### 4. Productivity Dashboard
-- View the **Productivity & Task Metrics** card on the main dashboard.
-- Displays Total Tasks, Completed, Pending, and Completion Percentage progress bar.
-- Displays the daily productivity score out of 100 and label (`Low`, `Optimal`, `Burnout`).
-- Shows time efficiency and task efficiency percentages for the current day.
-- Live backend connection status badge (`Backend Live` vs `Local Mock`) indicates SQLite sync.
-
-### 5. Daily Status, Plan, and Trends
+### 5. Productivity Dashboard
 - The **Today at a Glance** card shows Stress Label, AI Confidence, Productivity, and Today Score.
-- Values show `---` until the matching assessment, questionnaire, or task data is available.
-- Tap **View stress and productivity graphs** to open the Analytics tab.
+- Values show `---` until the matching assessment or task data is available.
+
+### 6. Daily Plan and Weekly History
 - Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
 - The plan sheet lets you pick existing pending tasks and add a new task due today.
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
-- Daily state and the rolling 30-day metric history are stored locally in `cognivoice_daily_plan.json` through `path_provider`.
-- The Analytics tab renders **Stress Trend** and **Productivity Trend** graphs above the Yerkes-Dodson curve.
+- Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
+- The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
+- The graphs use the rolling 30-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
+- Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.
 
 ---
 
 ## Daily Productivity Formula
 
-In `backend/services/dashboard_service.py`, the implemented formula uses only the current day's task data. A task belongs to today when its `created_at`, `due_date`, or `completed_at` is today's local date.
+The implemented formula follows `productivity_formula.md` exactly. It uses only the current day's entries from the `daily_task_entries` table. Entries can be created explicitly through `POST /daily-entries`, or derived from today's tasks through `POST /daily-entries/sync` and `GET /dashboard` using each task's estimated minutes, elapsed time, completion state, and difficulty.
 
 ```text
-time_efficiency = time spent on today's completed tasks / total time spent on today's tasks
-task_efficiency = today's completed tasks / today's total tasks
-productivity_score = 100 * (0.5 * time_efficiency + 0.5 * task_efficiency)
+d_i = 1 (Low), 3 (Medium), 5 (High)
+p_i = completion_percentage / 100
+C_d = sum(E_i * d_i * p_i) / sum(E_i * d_i)
+V_d = min(1, sum(E_i * p_i) / sum(A_i)), or 0 when actual time is zero
+PS_d = 100 * (0.60 * C_d + 0.40 * V_d)
 ```
 
 Labels:
 
-- `Burnout`: at least 6 hours tracked today and less than half of today's tasks are completed.
-- `Optimal`: productivity score is 60 or higher.
-- `Low`: every other case, including days with no tasks.
+- `Optimal`: productivity score from 50 to 100.
+- `Low`: productivity score from 0 to 49.99.
+- `null`: returned for both score and label when there are no valid daily entries.
 
-The weights, score threshold, and burnout duration are named constants at the top of `dashboard_service.py` for easy tuning. The Flutter `DashboardController` uses the same formula as an offline fallback when the backend is unreachable.
+`Burnout` is never a productivity label. Stress classification remains a separate voice-based module. The 60:40 weights and the 50-point threshold are named constants at the top of `backend/services/dashboard_service.py`. `lib/core/utils/productivity_formula.dart` mirrors the same calculation for the Flutter offline fallback, and `DashboardController` shows `---` whenever no score is available.
 
 ---
 

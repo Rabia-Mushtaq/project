@@ -117,6 +117,7 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - `AnalyticsView` now includes `StressTrendCard` and `ProductivityTrendCard` backed by the local metric history, while keeping the existing Yerkes-Dodson curve.
   - Added `test/daily_plan_controller_test.dart` and updated smoke/responsive tests with the new providers.
   - Verification: `flutter analyze` 0 issues, `flutter test` all 16 tests passed.
+<<<<<<< HEAD
 - **Phase 14 Refinements & User Feedback Implementation (Completed)**:
   - **Reverse Questionnaire Scoring**: Inverted PSS-4 scoring sequence from 0..4 to 4..0 using reverse scoring formula `reverse_score = 4 - original_score`. Updated option strings and scoring logic without affecting interpretation categories.
   - **Questionnaire Result Percentage**: Added dynamic percentage readout under PSS-4 total score and status badge.
@@ -130,4 +131,59 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - **Academic Attribution**: Cleaned up Academic FYP Attribution by removing methodology references while preserving student authors and supervisor credit.
   - **Verification**: `flutter analyze` 0 issues, 23/23 tests passed (`flutter test`), 0 em dashes detected.
 
+=======
+- **Phase 13 Comprehensive UI Polish, Onboarding & Disclaimer, Task Time Allocation, Navigation Drawer (Completed)**:
+  - **Clean Splash Screen**: Refactored `splash_view.dart` to strictly display only the CogniVoice glowing emblem logo and project title "CogniVoice" with a professional gradient background, navigating automatically to Onboarding after 2.2 seconds. Removed all buttons, descriptions, and loading bars.
+  - **Step-by-step Onboarding**: Built `onboarding_view.dart` with 3 clean slides covering Voice Stress Analysis, Questionnaires, and Task & Productivity Tracking. Included Next, Back, and Skip navigation, page indicator dots, and "Get Started" navigating to Welcome.
+  - **Welcome & Authentication Screen**: Implemented `welcome_view.dart` (`/welcome`) offering Sign In, Create Account (Register), and Continue as Guest without creating dummy database credentials or breaking backend auth.
+  - **Voice Stress Analysis Disclaimer Gate**: Added pre-recording safety and reliability protocol in `voice_recording_view.dart`. Explains quiet room requirement, fully awake/alert state, 10-minute post-wake delay, drowsiness voice impact, and non-clinical AI estimate. Only allows recording after user acknowledges via "I Understand & Continue"; provides a graceful "Postpone" option with a friendly banner and view guidelines action.
+  - **Voice Recording UI Polish**: Clean layout with glowing stateful microphone, Start Recording, Stop Recording, and Submit Audio buttons, duration/status pills, and AI stress prediction card with color-coded stress level, confidence score, and cognitive recommendation feedback.
+  - **Automatic Task Time Allocation**: Added `TaskTimeConfig` (`task_time_config.dart`) setting Easy (30m), Medium (60m), Hard (120m) defaults. Integrated automatic allocation in `CreateTaskSheet`, allowing manual +/- 15m editing and custom inputs. Added `estimated_minutes` column with SQLite migration in `backend/database.py`, Pydantic models, task service, and Flutter `TaskModel`, displaying time badges on task cards and task detail timers.
+  - **Comprehensive Navigation Drawer**: Built `AppDrawer` (`app_drawer.dart`) featuring 8 core sections: Dashboard, Voice Analysis, Questionnaire (PSS-4), Task Manager, Analytics & Yerkes Curve, Breathing & Coping, Profile, and Settings & Privacy. Added hamburger menu leading icon buttons to all main shell views (`DashboardView`, `StressHubView`, `TasksView`, `AnalyticsView`, `ProfileView`).
+  - **Verification**: `flutter analyze` 0 issues, 23/23 tests passed (`flutter test`), Python backend SQLite task service verified.
+- **Phase 14 Daily Productivity Formula Specification Implemented (Completed)**:
+  - Replaced the old 0.5/0.5 time/task efficiency formula with the exact `productivity_formula.md` model in `backend/services/dashboard_service.py`, keeping the required `# Productivity formula logic code goes here` marker.
+  - Difficulty now normalizes Low=1, Medium=3, High=5, including legacy 1/2/3 `difficulty_weight` values.
+  - Added `C_d = sum(E_i * d_i * p_i) / sum(E_i * d_i)`, `V_d = min(1, sum(E_i * p_i) / sum(A_i))` with zero-time fallback, and `PS_d = 100 * (0.60 * C_d + 0.40 * V_d)`, clamped and rounded to one decimal.
+  - Labels are now only `Low` (0-49.99) and `Optimal` (50-100). The `Burnout` label and the 6-hour rule were removed so productivity stays independent from stress detection.
+  - No valid daily entries now return `null` score and label instead of `0.0`/`Low`.
+  - Added a `daily_task_entries` SQLite table plus `DailyTaskEntryCreate`/`DailyTaskEntryResponse` schemas, `daily_entry_service.py` (normalization, create, list, delete, and task sync), and `POST/GET/DELETE /daily-entries` plus `POST /daily-entries/sync` routes.
+  - Manual entries take precedence over task-derived entries, and entries whose parent task is already represented are excluded to prevent double counting.
+  - `DashboardResponse` now exposes `completion_component`, `time_efficiency`, `daily_total_entries`, and nullable score/label. The old `task_efficiency` field was replaced by `completion_component`.
+  - Added `lib/core/utils/productivity_formula.dart` mirroring the exact formula for the Flutter offline fallback. `DashboardController` now exposes `hasProductivityData` and `completionComponent`, and `DashboardView` shows `---` with no entries, relabeled efficiency bars to C_d and V_d, and removed the Burnout badge color.
+  - Updated `README.md` with the new formula, endpoints, labels, and null behavior.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 30/30 passed, `python -m unittest discover -s backend/tests` 6/6 passed, backend end-to-end dashboard smoke checks passed.
+- **Phase 15 Dashboard Weekly History Graphs (Completed)**:
+  - Removed every correlation-oriented card below Today's Plan on the dashboard: Cognitive Status, Productivity & Task Metrics, metric tiles, Active Alert, Mini Yerkes-Dodson preview, and Recent Biometric Checks carousel.
+  - Dashboard now ends with a **Weekly History** section that filters `DailyPlanController.metrics` to the last 7 calendar days and renders `StressTrendCard` and `ProductivityTrendCard` from the analytics module as separate graphs.
+  - Stress and productivity are presented as independent timelines. No stress-productivity correlation is implied on the dashboard.
+  - Updated the productivity trend subtitle to describe completed work and time used instead of the removed task-efficiency wording.
+  - Updated `README.md` dashboard and daily-plan sections to describe the new layout.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 30/30 passed including the 320x700 DashboardView overflow audit.
+- **Phase 16 Dashboard Refresh and Navigation Cleanup (Completed)**:
+  - Removed the dashboard refresh `IconButton` (`Icons.refresh_rounded`, tooltip `Refresh Dashboard`) from `dashboard_view.dart`; pull-to-refresh and automatic refreshes remain.
+  - Removed the bottom navigation bar from `main_shell_view.dart`; section switching now uses the existing `AppDrawer`.
+  - Wrapped the shell in `PopScope<Object?>` so the Android back button from any non-dashboard section switches to the Dashboard tab, while back on the Dashboard exits normally.
+  - Added `test/navigation_shell_test.dart` with a transparent PNG HTTP mock to verify the missing refresh button, missing bottom navigation, and back-to-dashboard behavior.
+  - Updated `README.md` navigation/test-feature instructions to describe drawer-only navigation and back behavior.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 32/32 passed.
+- **Phase 17 Dashboard Cleanup, Task Shortcut, and Light Default Theme (Completed)**:
+  - Removed the leftover `Backend Live` / `Local Mock` indicator container from `dashboard_view.dart`.
+  - Cleared all seed entries from `lib/data/mock/mock_tasks.dart`, so `TaskRepository` starts with an empty local list and relies on backend data or newly created tasks.
+  - Added a tappable **Manage Your Tasks** card directly before `StressTrendCard`; it switches the shell to the Task Manager tab (index 2) or pushes `AppRoutes.tasks` when used outside the shell.
+  - Changed `ProfileController` default `themeMode` from `ThemeMode.dark` to `ThemeMode.light` while keeping the settings toggle and dark theme available.
+  - Extended `test/navigation_shell_test.dart` to cover hidden backend status, task shortcut navigation, empty mock tasks, and light default theme.
+  - Updated `README.md` for the shortcut card, empty task list, and light default theme.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 35/35 passed.
+- **Phase 18 Voice Flow Simplification (Completed)**:
+  - Renamed the dashboard shortcut card to `Task Manager` and moved it above the `Weekly History` heading; it now switches to shell tab index 1.
+  - Removed `stress_hub_view.dart`, its `/stress-hub` route, and the `stressAssessmentHub` route constant.
+  - Shell tabs are now Dashboard (0), Tasks (1), Analytics (2), and Profile (3); the drawer Voice Analysis item resets assessment state and pushes `AppRoutes.voiceRecording` directly.
+  - Dashboard **Check stress** setup card now resets assessment state and opens `AppRoutes.voiceRecording` directly.
+  - Verified the existing pre-recording disclaimer still appears and gates recording from both entry points; tests cover Postpone, acceptance controls, and back navigation.
+  - Replaced user-facing `WavLM` wording with `Stress Predictor` on the voice screen, drawer footer, result transcript, and task hint. The backend implementation remains WavLM-based.
+  - Simplified the spoken prompt to `I feel calm and ready to work today.`
+  - Updated `README.md` and `test/responsive_audit_test.dart` for the removed Stress Hub screen.
+  - Verification: `flutter analyze` 0 issues, `flutter test` 35/35 passed.
+>>>>>>> 31db54ff2e40c02c892010dd8b08fc2c4999ab8d
 

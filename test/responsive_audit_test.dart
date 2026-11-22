@@ -24,7 +24,6 @@ import 'package:cognivoice/features/profile/views/settings_view.dart';
 import 'package:cognivoice/features/stress_assessment/controllers/stress_assessment_controller.dart';
 import 'package:cognivoice/features/stress_assessment/views/assessment_result_view.dart';
 import 'package:cognivoice/features/stress_assessment/views/pss4_survey_view.dart';
-import 'package:cognivoice/features/stress_assessment/views/stress_hub_view.dart';
 import 'package:cognivoice/features/stress_assessment/views/voice_recording_view.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
 import 'package:cognivoice/features/tasks/views/task_detail_view.dart';
@@ -44,7 +43,6 @@ void main() {
 
   final screens = <String, Widget>{
     'DashboardView': const DashboardView(),
-    'StressHubView': const StressHubView(),
     'VoiceRecordingView': const VoiceRecordingView(),
     'Pss4SurveyView': const Pss4SurveyView(),
     'AssessmentResultView': const AssessmentResultView(),

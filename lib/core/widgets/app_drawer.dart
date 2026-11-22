@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_dimensions.dart';
 import '../constants/app_strings.dart';
 import '../../features/auth/controllers/auth_controller.dart';
+import '../../features/stress_assessment/controllers/stress_assessment_controller.dart';
 import '../../routes/app_routes.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -102,10 +103,11 @@ class AppDrawer extends StatelessWidget {
                     icon: Icons.mic_none_rounded,
                     activeIcon: Icons.mic_rounded,
                     title: 'Voice Analysis',
-                    isSelected: currentIndex == 1,
+                    isSelected: false,
                     onTap: () {
+                      context.read<StressAssessmentController>().reset();
                       Navigator.pop(context);
-                      onTabSelected(1);
+                      Navigator.pushNamed(context, AppRoutes.voiceRecording);
                     },
                   ),
                   _DrawerItem(
@@ -122,20 +124,20 @@ class AppDrawer extends StatelessWidget {
                     icon: Icons.checklist_rounded,
                     activeIcon: Icons.task_alt_rounded,
                     title: 'Task Manager',
-                    isSelected: currentIndex == 2,
+                    isSelected: currentIndex == 1,
                     onTap: () {
                       Navigator.pop(context);
-                      onTabSelected(2);
+                      onTabSelected(1);
                     },
                   ),
                   _DrawerItem(
                     icon: Icons.trending_up_rounded,
                     activeIcon: Icons.insights_rounded,
                     title: 'Analytics & Yerkes Curve',
-                    isSelected: currentIndex == 3,
+                    isSelected: currentIndex == 2,
                     onTap: () {
                       Navigator.pop(context);
-                      onTabSelected(3);
+                      onTabSelected(2);
                     },
                   ),
                   _DrawerItem(
@@ -153,10 +155,10 @@ class AppDrawer extends StatelessWidget {
                     icon: Icons.person_outline_rounded,
                     activeIcon: Icons.person_rounded,
                     title: 'Profile',
-                    isSelected: currentIndex == 4,
+                    isSelected: currentIndex == 3,
                     onTap: () {
                       Navigator.pop(context);
-                      onTabSelected(4);
+                      onTabSelected(3);
                     },
                   ),
                   _DrawerItem(
@@ -186,7 +188,7 @@ class AppDrawer extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'WavLM AI Stress System v1.0',
+                      'Stress Predictor v1.0',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(

@@ -202,7 +202,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
         mfccList: List.generate(13, (i) => (random.nextDouble() * 16.0) - 8.0),
         energy: 0.82,
         noiseFloor: 30.5,
-        transcript: 'Voice sample processed with WavLM AI best_head model.',
+        transcript: 'Voice sample processed by the Stress Predictor.',
       );
 
       _recordingState = RecordingState.completed;

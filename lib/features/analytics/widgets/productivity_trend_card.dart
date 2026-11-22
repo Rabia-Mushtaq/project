@@ -41,7 +41,7 @@ class ProductivityTrendCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.xs),
                     Text(
-                      'Daily productivity score from task efficiency',
+                      'Daily productivity score from completed work and time used',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: isDark
                             ? AppColors.darkTextSecondary

@@ -1,13 +1,29 @@
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Tuple
+from typing import NamedTuple, Sequence, Tuple
 
 from backend.database import get_db_connection
 from backend.models.dashboard_schemas import DashboardResponse
+from backend.services.daily_entry_service import sync_entries_from_tasks
 
-TIME_EFFICIENCY_WEIGHT = 0.5
-TASK_EFFICIENCY_WEIGHT = 0.5
-OPTIMAL_SCORE_THRESHOLD = 60.0
-BURNOUT_SESSION_SECONDS = 6 * 60 * 60
+COMPLETION_WEIGHT = 0.60
+TIME_EFFICIENCY_WEIGHT = 0.40
+OPTIMAL_SCORE_THRESHOLD = 50.0
+
+
+@dataclass(frozen=True)
+class ProductivityEntry:
+    expected_minutes: float
+    actual_minutes: float
+    completion_percentage: float
+    difficulty: int
+
+
+class ProductivityResult(NamedTuple):
+    score: float | None
+    label: str | None
+    completion_component: float | None
+    time_efficiency: float | None
 
 
 def _parse_local_datetime(value) -> datetime | None:
@@ -62,63 +78,75 @@ def _get_daily_task_metrics(cursor) -> Tuple[int, int, int, int]:
 
 # Productivity formula logic code goes here
 def compute_productivity_formula(
-    total_tasks: int,
-    completed_tasks: int,
-    total_elapsed_seconds: int,
-    completed_elapsed_seconds: int,
-) -> Tuple[str, float]:
+    entries: Sequence[ProductivityEntry],
+) -> ProductivityResult:
     """
-    Daily productivity score and label.
+    Difficulty-adjusted daily productivity score from productivity_formula.md.
 
-    time_efficiency = time spent on completed tasks today / total time spent today
-    task_efficiency = tasks completed today / total tasks today
-    score = 100 * (0.5 * time_efficiency + 0.5 * task_efficiency)
+    d_i = 1 (Low), 3 (Medium), 5 (High)
+    p_i = completion_percentage / 100
+    C_d = sum(E_i * d_i * p_i) / sum(E_i * d_i)
+    V_d = min(1, sum(E_i * p_i) / sum(A_i)), or 0 when A_i totals zero
+    PS_d = 100 * (0.60 * C_d + 0.40 * V_d)
 
-    Labels: Low, Optimal, Burnout (Burnout when a long day still has under half
-    of the tasks completed).
+    Returns null components when there are no valid daily entries or when the
+    C_d denominator is zero. Labels are Low (0-49.99) and Optimal (50-100).
     """
-    if total_tasks <= 0:
-        return "Low", 0.0
+    valid = [
+        entry
+        for entry in entries
+        if entry.expected_minutes > 0
+        and entry.actual_minutes >= 0
+        and 0 <= entry.completion_percentage <= 100
+        and entry.difficulty > 0
+    ]
+    if not valid:
+        return ProductivityResult(None, None, None, None)
 
-    task_efficiency = completed_tasks / total_tasks
-    time_efficiency = (
-        completed_elapsed_seconds / total_elapsed_seconds
-        if total_elapsed_seconds > 0
-        else 0.0
+    completion_denominator = sum(
+        entry.expected_minutes * entry.difficulty for entry in valid
     )
+    if completion_denominator <= 0:
+        return ProductivityResult(None, None, None, None)
+
+    completion_component = sum(
+        entry.expected_minutes * entry.difficulty * entry.completion_percentage / 100.0
+        for entry in valid
+    ) / completion_denominator
+
+    total_actual = sum(entry.actual_minutes for entry in valid)
+    completed_expected = sum(
+        entry.expected_minutes * entry.completion_percentage / 100.0 for entry in valid
+    )
+    time_efficiency = (
+        min(1.0, completed_expected / total_actual) if total_actual > 0 else 0.0
+    )
+
+    completion_component = max(0.0, min(completion_component, 1.0))
     time_efficiency = max(0.0, min(time_efficiency, 1.0))
-    task_efficiency = max(0.0, min(task_efficiency, 1.0))
 
     score = round(
         100.0
         * (
-            TIME_EFFICIENCY_WEIGHT * time_efficiency
-            + TASK_EFFICIENCY_WEIGHT * task_efficiency
+            COMPLETION_WEIGHT * completion_component
+            + TIME_EFFICIENCY_WEIGHT * time_efficiency
         ),
         1,
     )
+    label = "Optimal" if score >= OPTIMAL_SCORE_THRESHOLD else "Low"
 
-    if (
-        total_elapsed_seconds >= BURNOUT_SESSION_SECONDS
-        and task_efficiency < 0.5
-    ):
-        label = "Burnout"
-    elif score >= OPTIMAL_SCORE_THRESHOLD:
-        label = "Optimal"
-    else:
-        label = "Low"
-
-    return label, score
+    return ProductivityResult(
+        score=score,
+        label=label,
+        completion_component=completion_component,
+        time_efficiency=time_efficiency,
+    )
 
 
 def get_dashboard_statistics() -> DashboardResponse:
-    """
-    Retrieves task statistics from SQLite and computes dashboard metrics.
-    """
     with get_db_connection() as conn:
         cursor = conn.cursor()
 
-        # Total counts
         cursor.execute("SELECT COUNT(*) FROM tasks")
         total_tasks = cursor.fetchone()[0] or 0
 
@@ -128,22 +156,16 @@ def get_dashboard_statistics() -> DashboardResponse:
         cursor.execute("SELECT COUNT(*) FROM tasks WHERE status = 'pending'")
         pending_tasks = cursor.fetchone()[0] or 0
 
-        # Status distribution
         cursor.execute("SELECT status, COUNT(*) FROM tasks GROUP BY status")
-        status_rows = cursor.fetchall()
-        status_dist = {row[0]: row[1] for row in status_rows}
+        status_dist = {row[0]: row[1] for row in cursor.fetchall()}
 
-        # Priority distribution
         cursor.execute("SELECT priority, COUNT(*) FROM tasks GROUP BY priority")
-        priority_rows = cursor.fetchall()
-        priority_dist = {row[0]: row[1] for row in priority_rows}
+        priority_dist = {row[0]: row[1] for row in cursor.fetchall()}
 
-        # Completion percentage
         completion_percentage = 0.0
         if total_tasks > 0:
             completion_percentage = round((completed_tasks / total_tasks) * 100.0, 1)
 
-        # Daily metrics for the productivity formula
         (
             daily_total_tasks,
             daily_completed_tasks,
@@ -151,34 +173,41 @@ def get_dashboard_statistics() -> DashboardResponse:
             daily_completed_elapsed,
         ) = _get_daily_task_metrics(cursor)
 
-    time_efficiency = (
-        daily_completed_elapsed / daily_total_elapsed
-        if daily_total_elapsed > 0
-        else 0.0
-    )
-    task_efficiency = (
-        daily_completed_tasks / daily_total_tasks
-        if daily_total_tasks > 0
-        else 0.0
-    )
+    today_key = datetime.now().astimezone().date().isoformat()
+    entries = sync_entries_from_tasks(today_key)
 
-    # Call the dedicated formula function
-    prod_label, prod_score = compute_productivity_formula(
-        total_tasks=daily_total_tasks,
-        completed_tasks=daily_completed_tasks,
-        total_elapsed_seconds=int(daily_total_elapsed),
-        completed_elapsed_seconds=int(daily_completed_elapsed),
-    )
+    parent_task_ids = {entry.parent_task_id for entry in entries if entry.parent_task_id}
+    formula_entries = [
+        ProductivityEntry(
+            expected_minutes=entry.expected_minutes,
+            actual_minutes=entry.actual_minutes,
+            completion_percentage=entry.completion_percentage,
+            difficulty=entry.difficulty,
+        )
+        for entry in entries
+        if entry.task_id is None or entry.task_id not in parent_task_ids
+    ]
+
+    result = compute_productivity_formula(formula_entries)
 
     return DashboardResponse(
         total_tasks=total_tasks,
         completed_tasks=completed_tasks,
         pending_tasks=pending_tasks,
         completion_percentage=completion_percentage,
-        productivity_label=prod_label,
-        productivity_score=prod_score,
-        time_efficiency=round(time_efficiency * 100.0, 1),
-        task_efficiency=round(task_efficiency * 100.0, 1),
+        productivity_label=result.label,
+        productivity_score=result.score,
+        completion_component=(
+            round(result.completion_component * 100.0, 1)
+            if result.completion_component is not None
+            else None
+        ),
+        time_efficiency=(
+            round(result.time_efficiency * 100.0, 1)
+            if result.time_efficiency is not None
+            else None
+        ),
+        daily_total_entries=len(formula_entries),
         daily_total_tasks=daily_total_tasks,
         daily_completed_tasks=daily_completed_tasks,
         daily_total_elapsed_seconds=int(daily_total_elapsed),

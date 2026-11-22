@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/productivity_formula.dart';
 import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/productivity_log_model.dart';
 import '../../../data/models/recommendation_model.dart';
@@ -52,11 +53,14 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
   double _productivityScore = 0.0;
   double get productivityScore => _productivityScore;
 
+  bool _hasProductivityData = false;
+  bool get hasProductivityData => _hasProductivityData;
+
+  double _completionComponent = 0.0;
+  double get completionComponent => _completionComponent;
+
   double _timeEfficiency = 0.0;
   double get timeEfficiency => _timeEfficiency;
-
-  double _taskEfficiency = 0.0;
-  double get taskEfficiency => _taskEfficiency;
 
   int _dailyTotalTasks = 0;
   int get dailyTotalTasks => _dailyTotalTasks;
@@ -149,10 +153,13 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
       _completedTasks = backendStats['completed_tasks'] as int? ?? 0;
       _pendingTasks = backendStats['pending_tasks'] as int? ?? 0;
       _completionPercentage = (backendStats['completion_percentage'] as num?)?.toDouble() ?? 0.0;
+      final backendScore = (backendStats['productivity_score'] as num?)?.toDouble();
+      _hasProductivityData = backendScore != null;
+      _productivityScore = backendScore ?? 0.0;
       _productivityLabel = (backendStats['productivity_label'] as String?) ?? 'Low';
-      _productivityScore = (backendStats['productivity_score'] as num?)?.toDouble() ?? 0.0;
+      _completionComponent =
+          (backendStats['completion_component'] as num?)?.toDouble() ?? 0.0;
       _timeEfficiency = (backendStats['time_efficiency'] as num?)?.toDouble() ?? 0.0;
-      _taskEfficiency = (backendStats['task_efficiency'] as num?)?.toDouble() ?? 0.0;
       _dailyTotalTasks = (backendStats['daily_total_tasks'] as num?)?.toInt() ?? 0;
       _dailyCompletedTasks = (backendStats['daily_completed_tasks'] as num?)?.toInt() ?? 0;
       _statusDistribution = Map<String, int>.from(backendStats['status_distribution'] as Map? ?? {});
@@ -181,7 +188,7 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
     }
 
     final dailyPlan = dailyPlanController;
-    if (dailyPlan != null && _dailyTotalTasks > 0) {
+    if (dailyPlan != null && _hasProductivityData) {
       await dailyPlan.recordProductivity(
         score: _productivityScore,
         label: _productivityLabel,
@@ -208,41 +215,26 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
             isToday(t.completedAt) ||
             isToday(t.endTime))
         .toList();
-    final completedTasks = dailyTasks
-        .where((t) =>
-            t.isCompleted &&
-            (isToday(t.completedAt) ||
-                (t.completedAt == null && (isToday(t.endTime) || isToday(t.createdAt)))))
+
+    final entries = dailyTasks
+        .map(
+          (task) => ProductivityEntry(
+            expectedMinutes: task.estimatedMinutes.toDouble(),
+            actualMinutes: task.elapsedSecondsAt(now) / 60.0,
+            completionPercentage: task.isCompleted ? 100.0 : 0.0,
+            difficulty: normalizeDifficulty(task.priority),
+          ),
+        )
         .toList();
 
-    final totalElapsed =
-        dailyTasks.fold<int>(0, (sum, task) => sum + task.elapsedSeconds);
-    final completedElapsed =
-        completedTasks.fold<int>(0, (sum, task) => sum + task.elapsedSeconds);
-    final taskEfficiency =
-        dailyTasks.isEmpty ? 0.0 : completedTasks.length / dailyTasks.length;
-    final timeEfficiency =
-        totalElapsed > 0 ? completedElapsed / totalElapsed : 0.0;
-    final score = dailyTasks.isEmpty
-        ? 0.0
-        : double.parse(
-            (100.0 * (0.5 * timeEfficiency + 0.5 * taskEfficiency))
-                .toStringAsFixed(1));
-
-    String label;
-    if (totalElapsed >= 6 * 60 * 60 && taskEfficiency < 0.5) {
-      label = 'Burnout';
-    } else if (score >= 60.0) {
-      label = 'Optimal';
-    } else {
-      label = 'Low';
-    }
+    final result = computeProductivityFormula(entries);
 
     _dailyTotalTasks = dailyTasks.length;
-    _dailyCompletedTasks = completedTasks.length;
-    _timeEfficiency = double.parse((timeEfficiency * 100.0).toStringAsFixed(1));
-    _taskEfficiency = double.parse((taskEfficiency * 100.0).toStringAsFixed(1));
-    _productivityScore = score;
-    _productivityLabel = label;
+    _dailyCompletedTasks = dailyTasks.where((t) => t.isCompleted).length;
+    _completionComponent = (result.completionComponent ?? 0.0) * 100.0;
+    _timeEfficiency = (result.timeEfficiency ?? 0.0) * 100.0;
+    _productivityScore = result.score ?? 0.0;
+    _productivityLabel = result.label ?? 'Low';
+    _hasProductivityData = result.hasData;
   }
 }
