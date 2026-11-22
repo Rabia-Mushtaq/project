@@ -54,10 +54,7 @@ class DashboardView extends StatelessWidget {
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
-                      colors: [
-                        AppColors.primaryLight,
-                        AppColors.primary,
-                      ],
+                      colors: [AppColors.primaryLight, AppColors.primary],
                     ),
                   ),
                   child: const Icon(
@@ -147,7 +144,10 @@ class DashboardView extends StatelessWidget {
                   ),
                   title: const Text('Task Manager'),
                   subtitle: const Text('Plan and track your tasks for today'),
-                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
                   onTap: () {
                     if (onNavigateTab != null) {
                       onNavigateTab!(1);
