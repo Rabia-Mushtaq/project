@@ -230,4 +230,11 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Added `test/analytics_history_test.dart` and extended the responsive audit to cover the new monthly cards and history tabs.
   - Updated `README.md` with the new monthly graph and day-wise history behavior.
   - Verification: `flutter analyze` 0 issues; `flutter test` 40/40 passed.
+- **Phase 25 Question-Specific PSS-4 Option Scores (Completed)**:
+  - Replaced the shared `pss4Options` strings with `pss4Frequencies` so each question chip can show its own psychometric score.
+  - Questions 1 and 4 now display `Never (0)` through `Very Often (4)`, while questions 2 and 3 display `Never (4)` through `Very Often (0)`.
+  - `Pss4SurveyView` derives each displayed score from `SurveyModel.scoreAnswer`, keeping the UI aligned with total score calculation.
+  - Extended `test/pss4_scoring_test.dart` and `test/responsive_audit_test.dart` to verify the question-specific labels on the rendered survey.
+  - Updated `README.md` PSS-4 scoring description.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 40/40 passed.
 

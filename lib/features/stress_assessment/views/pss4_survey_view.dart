@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../data/models/survey_model.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/stress_assessment_controller.dart';
 import '../../dashboard/controllers/daily_plan_controller.dart';
@@ -19,6 +20,12 @@ class Pss4SurveyView extends StatelessWidget {
     if (interpretation.contains('Moderate')) return AppColors.moderateStress;
     if (interpretation.contains('High')) return AppColors.highStress;
     return AppColors.primaryLight;
+  }
+
+  String _optionLabel(int questionIndex, int optionIndex) {
+    final frequency = AppStrings.pss4Frequencies[optionIndex];
+    final score = SurveyModel.scoreAnswer(questionIndex, optionIndex);
+    return '$frequency ($score)';
   }
 
   @override
@@ -140,12 +147,12 @@ class Pss4SurveyView extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: List.generate(
-                            AppStrings.pss4Options.length,
+                            AppStrings.pss4Frequencies.length,
                             (optIndex) {
                               final isSelected = currentAnswer == optIndex;
                               return ChoiceChip(
                                 label: Text(
-                                  AppStrings.pss4Options[optIndex],
+                                  _optionLabel(qIndex, optIndex),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: isSelected

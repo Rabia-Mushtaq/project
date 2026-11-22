@@ -60,12 +60,12 @@ class AppStrings {
     'How often have you felt that things were going your way?',
     'How often have you felt difficulties were piling up so high that you could not overcome them?',
   ];
-  static const List<String> pss4Options = [
-    'Never (0)',
-    'Almost Never (1)',
-    'Sometimes (2)',
-    'Fairly Often (3)',
-    'Very Often (4)',
+  static const List<String> pss4Frequencies = [
+    'Never',
+    'Almost Never',
+    'Sometimes',
+    'Fairly Often',
+    'Very Often',
   ];
 
   // KFUEIT Academic Info

@@ -109,6 +109,13 @@ void main() {
         expect(find.text('Productivity by Day'), findsOneWidget);
       }
 
+      if (entry.key == 'Pss4SurveyView') {
+        expect(find.text('Never (0)'), findsNWidgets(2));
+        expect(find.text('Very Often (4)'), findsNWidgets(2));
+        expect(find.text('Never (4)'), findsNWidgets(2));
+        expect(find.text('Very Often (0)'), findsNWidgets(2));
+      }
+
       if (entry.key == 'AssessmentResultView') {
         expect(find.text('Questionnaire Result'), findsOneWidget);
         expect(find.text('Breathing and Coping Mechanism'), findsOneWidget);

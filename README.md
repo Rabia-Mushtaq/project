@@ -28,7 +28,7 @@ The project consists of two clean, decoupled components:
    - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
-   - PSS-4 psychometric survey with reverse scoring on questions 2 and 3, a Never 0 to Very Often 4 option scale, and a highlighted real-time percentage.
+    - PSS-4 psychometric survey with question-specific option scores: questions 1 and 4 use Never 0 to Very Often 4, questions 2 and 3 use Never 4 to Very Often 0. A highlighted percentage updates in real time.
    - Privacy Policy and Terms & Conditions legal placeholder views accessible from settings.
    - Task Focus Timer to start, pause, and stop tracking task duration.
    - Comprehensive Navigation Drawer with 8 core application sections and quick-access hamburger buttons across all primary views.

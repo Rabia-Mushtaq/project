@@ -3,14 +3,27 @@ import 'package:cognivoice/data/models/survey_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('PSS-4 options use a zero to four scale', () {
-    expect(AppStrings.pss4Options, [
-      'Never (0)',
-      'Almost Never (1)',
-      'Sometimes (2)',
-      'Fairly Often (3)',
-      'Very Often (4)',
+  test('PSS-4 options show question-specific scores', () {
+    expect(AppStrings.pss4Frequencies, [
+      'Never',
+      'Almost Never',
+      'Sometimes',
+      'Fairly Often',
+      'Very Often',
     ]);
+
+    String label(int questionIndex, int optionIndex) =>
+        '${AppStrings.pss4Frequencies[optionIndex]} '
+        '(${SurveyModel.scoreAnswer(questionIndex, optionIndex)})';
+
+    expect(label(0, 0), 'Never (0)');
+    expect(label(0, 4), 'Very Often (4)');
+    expect(label(1, 0), 'Never (4)');
+    expect(label(1, 4), 'Very Often (0)');
+    expect(label(2, 0), 'Never (4)');
+    expect(label(2, 4), 'Very Often (0)');
+    expect(label(3, 0), 'Never (0)');
+    expect(label(3, 4), 'Very Often (4)');
   });
 
   test('PSS-4 reverse scores questions two and three only', () {
