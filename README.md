@@ -1,6 +1,6 @@
 # CogniVoice: AI-Based Cognitive Stress and Productivity Prediction System
 
-Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backend & WavLM AI Model.
+Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backend & HuBERT AI Model.
 
 ## Project Overview
 
@@ -10,7 +10,7 @@ Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backe
 - **Supervisor**: Mam Humaira Anwer
 - **Year**: 2026
 
-CogniVoice is an AI-powered system that measures cognitive stress and tracks productivity by analyzing paralinguistic vocal biomarkers using WavLM Base and a custom classification head (`best_head.pk` / `best_head.pt`). It integrates validated PSS-4 psychometric surveys, SQLite persistent task management, and Yerkes-Dodson Law productivity curves.
+CogniVoice is an AI-powered system that measures cognitive stress and tracks productivity by analyzing paralinguistic vocal biomarkers using HuBERT Base and a custom classification head (`best_head.pt`). It integrates validated PSS-4 psychometric surveys, SQLite persistent task management, and Yerkes-Dodson Law productivity curves.
 
 ---
 
@@ -40,7 +40,7 @@ The project consists of two clean, decoupled components:
 2. **Python FastAPI Backend (`backend/`)**:
    - Modular architecture (`backend/routers/`, `backend/services/`, `backend/models/`).
    - SQLite persistent database (`backend/cognivoice.db`) storing all task CRUD records with `estimated_minutes` time allocation and timer tracking.
-   - Preloaded WavLM classification head (`wavlm_base/best_head.pt` / `wavlm-base/best_head.pk`).
+   - Preloaded HuBERT classification head (`hubert_base/best_head.pt`).
    - CPU-compatible PyTorch inference with NumPy high-performance execution.
    - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.
    - Daily productivity formula combining difficulty-adjusted completion and time efficiency.
@@ -48,11 +48,11 @@ The project consists of two clean, decoupled components:
 
 ---
 
-## AI Model Integration (`wavlm_base/best_head.pt`)
+## AI Model Integration (`hubert_base/best_head.pt`)
 
-The trained classification head checkpoint is located at `wavlm_base/best_head.pt` (mirrored to `wavlm-base/best_head.pk`):
+The trained classification head checkpoint is located at `hubert_base/best_head.pt`:
 
-- **Backbone**: WavLM-Base (`microsoft/wavlm-base`, hidden dimension = 768)
+- **Backbone**: HuBERT-Base (`facebook/hubert-base-ls960`, hidden dimension = 768)
 - **Head Architecture**:
   - `LayerNorm(768)`
   - `Linear(768, 128)`
@@ -63,8 +63,9 @@ The trained classification head checkpoint is located at `wavlm_base/best_head.p
   - `0`: Low Stress
   - `1`: Medium Stress
   - `2`: High Stress
-- **Best Validation Macro F1**: 0.7723 (Epoch 22)
+- **Best Validation Macro F1**: 0.7747 (Epoch 20)
 - **Inference Location**: Dedicated `# AI Model here` section in `backend/services/stress_model.py`.
+- **Configuration**: `COGNIVOICE_MODEL_PATH` overrides the checkpoint path and `HUBERT_BACKBONE_NAME` overrides the cached backbone id.
 
 ---
 

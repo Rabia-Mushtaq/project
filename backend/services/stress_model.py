@@ -2,30 +2,31 @@ import os
 import zipfile
 import logging
 import numpy as np
-from typing import Dict, Tuple, Optional
-from backend.config import MODEL_PATH, WAVLM_BACKBONE_NAME
+from typing import Tuple, Optional
+from backend.config import MODEL_PATH, MODEL_NAME, HUBERT_BACKBONE_NAME
 
 logger = logging.getLogger("cognivoice.stress_model")
 
 # AI Model here
 class BestHeadClassifier:
     """
-    Inference engine for the trained CogniVoice WavLM classification head (best_head.pk / best_head.pt).
-    
+    Inference engine for the trained CogniVoice HuBERT classification head (best_head.pt / best_head.pk).
+
     Model Architecture (from checkpoint metadata):
-      - input_dim: 768 (WavLM-base hidden state size)
+      - input_dim: 768 (HuBERT-base hidden state size)
       - network.0: LayerNorm(768)
       - network.1: Linear(in_features=768, out_features=128)
       - network.2: ReLU activation
       - network.3: Dropout (identity during evaluation)
       - network.4: Linear(in_features=128, out_features=3)
-    
+
     Label Mapping:
       {0: 'Low Stress', 1: 'Medium Stress', 2: 'High Stress'}
     """
 
     def __init__(self, model_path: str = MODEL_PATH):
         self.model_path = model_path
+        self.model_name = MODEL_NAME
         self.label_to_id = {
             "Low Stress": 0,
             "Medium Stress": 1,
@@ -35,9 +36,9 @@ class BestHeadClassifier:
         self.input_dim = 768
         self.hidden_dim = 128
         self.num_classes = 3
-        self.best_epoch = 22
-        self.validation_f1 = 0.772349604883194
-        
+        self.best_epoch = 20
+        self.validation_f1 = 0.7746691038620171
+
         # Extracted float parameters
         self.gamma: Optional[np.ndarray] = None  # LayerNorm weight (768,)
         self.beta: Optional[np.ndarray] = None   # LayerNorm bias (768,)
@@ -49,23 +50,21 @@ class BestHeadClassifier:
         # PyTorch model reference
         self.torch_device = "cpu"
         self.torch_head = None
-        self.wavlm_processor = None
-        self.wavlm_model = None
-        
+        self.hubert_processor = None
+        self.hubert_model = None
+
         self.loaded = False
         self.load_model()
 
     def load_model(self):
-        """Loads weights from best_head.pt / best_head.pk once on startup."""
+        """Loads weights from the HuBERT best_head.pt / best_head.pk checkpoint once on startup."""
         if not os.path.exists(self.model_path):
             logger.warning("Model file not found at %s. Checking alternative paths...", self.model_path)
             candidates = [
                 os.path.join(os.path.dirname(self.model_path), "best_head.pt"),
                 os.path.join(os.path.dirname(self.model_path), "best_head.pk"),
-                os.path.join("wavlm_base", "best_head.pt"),
-                os.path.join("wavlm-base", "best_head.pk"),
-                os.path.join("wavlm_base", "best_head.pk"),
-                os.path.join("wavlm-base", "best_head.pt"),
+                os.path.join("hubert_base", "best_head.pt"),
+                os.path.join("hubert_base", "best_head.pk"),
             ]
             for cand in candidates:
                 if os.path.exists(cand):
@@ -77,7 +76,7 @@ class BestHeadClassifier:
                 f"Trained model checkpoint could not be found at {self.model_path} or candidate locations."
             )
 
-        logger.info("Loading best_head weights from %s", self.model_path)
+        logger.info("Loading HuBERT best_head weights from %s", self.model_path)
 
         # 1. Load exact weights from the PyTorch zip archive
         with zipfile.ZipFile(self.model_path, "r") as z:
@@ -93,7 +92,7 @@ class BestHeadClassifier:
             import torch
             import torch.nn as nn
             self.torch_device = "cuda" if torch.cuda.is_available() else "cpu"
-            
+
             # Construct exact sequential model matching best_head
             self.torch_head = nn.Sequential(
                 nn.LayerNorm(768),
@@ -102,7 +101,6 @@ class BestHeadClassifier:
                 nn.Dropout(p=0.1),
                 nn.Linear(128, 3)
             )
-            # Load weights into PyTorch module
             state_dict = {
                 "0.weight": torch.from_numpy(self.gamma),
                 "0.bias": torch.from_numpy(self.beta),
@@ -114,52 +112,50 @@ class BestHeadClassifier:
             self.torch_head.load_state_dict(state_dict)
             self.torch_head.to(self.torch_device)
             self.torch_head.eval()
-            logger.info("Initialized best_head in PyTorch on %s", self.torch_device)
+            logger.info("Initialized HuBERT best_head in PyTorch on %s", self.torch_device)
         except Exception as e:
             logger.info("PyTorch module initialization error (%s); running in high-performance NumPy mode.", e)
 
-        # 3. Check for cached WavLM backbone
-        self._try_load_wavlm_backbone()
+        # 3. Check for cached HuBERT backbone
+        self._try_load_hubert_backbone()
 
         self.loaded = True
 
-    def _try_load_wavlm_backbone(self):
-        """Attempts to load WavLM backbone from local cache first, without blocking server startup."""
+    def _try_load_hubert_backbone(self):
+        """Attempts to load the HuBERT backbone from local cache without blocking server startup."""
         try:
             from transformers import AutoFeatureExtractor, AutoModel
-            # Try loading from local cache first
             try:
-                self.wavlm_processor = AutoFeatureExtractor.from_pretrained(
-                    WAVLM_BACKBONE_NAME, local_files_only=True
+                self.hubert_processor = AutoFeatureExtractor.from_pretrained(
+                    HUBERT_BACKBONE_NAME, local_files_only=True
                 )
-                self.wavlm_model = AutoModel.from_pretrained(
-                    WAVLM_BACKBONE_NAME, local_files_only=True
+                self.hubert_model = AutoModel.from_pretrained(
+                    HUBERT_BACKBONE_NAME, local_files_only=True
                 )
-                self.wavlm_model.eval()
+                self.hubert_model.eval()
                 if self.torch_head is not None:
-                    self.wavlm_model.to(self.torch_device)
-                logger.info("WavLM backbone loaded from local cache.")
+                    self.hubert_model.to(self.torch_device)
+                logger.info("HuBERT backbone loaded from local cache.")
                 return
             except Exception:
                 pass
 
-            # If not in local cache, log status
             logger.info(
-                "WavLM backbone (%s) not found in local cache; feature extraction will use acoustic projection to input_dim=768.",
-                WAVLM_BACKBONE_NAME
+                "HuBERT backbone (%s) not found in local cache; feature extraction will use acoustic projection to input_dim=768.",
+                HUBERT_BACKBONE_NAME
             )
         except Exception as e:
             logger.warning("Transformers initialization note: %s", str(e))
 
     def extract_features(self, audio_data: np.ndarray, sample_rate: int = 16000) -> np.ndarray:
         """
-        Extracts 768-dimensional utterance representation from raw audio (16 kHz mono).
+        Extracts a 768-dimensional utterance representation from raw audio (16 kHz mono).
         """
-        # If transformers WavLM backbone is loaded
-        if self.wavlm_model is not None and self.wavlm_processor is not None:
+        # If the transformers HuBERT backbone is loaded
+        if self.hubert_model is not None and self.hubert_processor is not None:
             try:
                 import torch
-                inputs = self.wavlm_processor(
+                inputs = self.hubert_processor(
                     audio_data,
                     sampling_rate=sample_rate,
                     return_tensors="pt"
@@ -167,13 +163,13 @@ class BestHeadClassifier:
                 if self.torch_device != "cpu":
                     inputs = {k: v.to(self.torch_device) for k, v in inputs.items()}
                 with torch.no_grad():
-                    outputs = self.wavlm_model(**inputs)
+                    outputs = self.hubert_model(**inputs)
                     # Mean pooling across sequence length -> (batch, 768)
                     hidden_states = outputs.last_hidden_state
                     features = hidden_states.mean(dim=1).squeeze(0).cpu().numpy()
                     return features.astype(np.float32)
             except Exception as e:
-                logger.error("WavLM feature extraction failed: %s, using acoustic projection fallback", e)
+                logger.error("HuBERT feature extraction failed: %s, using acoustic projection fallback", e)
 
         # Fallback acoustic feature representation projected to 768-dim
         from scipy import signal
@@ -186,7 +182,7 @@ class BestHeadClassifier:
 
     def predict(self, audio_data: np.ndarray, sample_rate: int = 16000) -> Tuple[str, float]:
         """
-        Runs inference through the WavLM classification head.
+        Runs inference through the HuBERT classification head.
         Returns (predicted_stress_label, confidence_score_percentage).
         """
         if not self.loaded:

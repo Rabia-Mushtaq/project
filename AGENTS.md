@@ -1,7 +1,7 @@
 # AGENTS Memory & Project Log
 
 ## Project Scope
-- Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backend & WavLM AI Model.
+- Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backend & HuBERT AI Model.
 - Project Title: CogniVoice: An AI-Based Cognitive Stress and Productivity Prediction System
 - Authors: Unabia Sahar (Cosc232101011) & Rabia Mushtaq (Cosc232101037)
 - Supervisor: Mam Humaira Anwer (KFUEIT)
@@ -180,8 +180,16 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Shell tabs are now Dashboard (0), Tasks (1), Analytics (2), and Profile (3); the drawer Voice Analysis item resets assessment state and pushes `AppRoutes.voiceRecording` directly.
   - Dashboard **Check stress** setup card now resets assessment state and opens `AppRoutes.voiceRecording` directly.
   - Verified the existing pre-recording disclaimer still appears and gates recording from both entry points; tests cover Cancel, acceptance controls, and back navigation.
-  - Replaced user-facing `WavLM` wording with `Stress Predictor` on the voice screen, drawer footer, result transcript, and task hint. The backend implementation remains WavLM-based.
+  - Replaced user-facing `WavLM` wording with `Stress Predictor` on the voice screen, drawer footer, result transcript, and task hint. The backend implementation was WavLM-based until Phase 19.
   - Simplified the spoken prompt to `I feel calm and ready to work today.`
   - Updated `README.md` and `test/responsive_audit_test.dart` for the removed Stress Hub screen.
   - Verification: `flutter analyze` 0 issues, `flutter test` 35/35 passed.
+- **Phase 19 HuBERT Base Model Migration (Completed)**:
+  - Replaced the WavLM stress backbone with HuBERT Base. The active checkpoint is now `hubert_base/best_head.pt`.
+  - Inspected checkpoint metadata: `input_dim=768`, `model_name=hubert_base`, labels `0: Low Stress`, `1: Medium Stress`, `2: High Stress`, `best_epoch=20`, `best_validation_macro_f1=0.7746691038620171`.
+  - Updated `backend/config.py` with `hubert_base` candidate paths, `MODEL_NAME=hubert_base`, and `HUBERT_BACKBONE_NAME=facebook/hubert-base-ls960` with environment overrides.
+  - Refactored `backend/services/stress_model.py` to load HuBERT weights and the cached HuBERT backbone while preserving the exact `# AI Model here` marker and the NumPy fallback path.
+  - Updated `/predict-stress` metadata, Pydantic schema default, FastAPI startup logs, and health response to report `hubert_base`.
+  - Updated `README.md` model integration section and test fixture wording.
+  - Verification: HuBERT checkpoint smoke test passed with `hubert_base/best_head.pt` and a valid prediction; `python -m compileall -q backend` passed; `python -m unittest discover -s backend/tests -v` 6/6 passed; `flutter analyze` 0 issues; `flutter test` 35/35 passed.
 

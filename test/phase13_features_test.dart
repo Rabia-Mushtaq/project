@@ -134,7 +134,7 @@ void main() {
       final task = TaskModel(
         taskId: 'test-1',
         title: 'Complete FYP Chapter 4',
-        description: 'Methodology and WavLM integration',
+        description: 'Methodology and HuBERT integration',
         difficulty: TaskDifficulty.high,
         priority: 'High',
         estimatedMinutes: 120,

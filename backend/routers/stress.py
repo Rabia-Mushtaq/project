@@ -9,7 +9,7 @@ router = APIRouter(tags=["AI Stress Prediction"])
 async def predict_stress(file: UploadFile = File(...)):
     """
     Accepts recorded audio uploaded from Flutter, processes it through
-    the WavLM-based AI stress prediction model (best_head.pt / best_head.pk),
+    the HuBERT-based AI stress prediction model (best_head.pt / best_head.pk),
     and returns the predicted stress label and confidence score.
     """
     if not file or not file.filename:
@@ -24,7 +24,7 @@ async def predict_stress(file: UploadFile = File(...)):
     audio_data = process_audio_bytes(audio_bytes, filename=file.filename)
     duration_seconds = round(len(audio_data) / 16000.0, 2)
 
-    # Run inference through the WavLM classification head
+    # Run inference through the HuBERT classification head
     try:
         classifier = get_classifier()
         stress_label, confidence_score = classifier.predict(audio_data, sample_rate=16000)
@@ -34,7 +34,7 @@ async def predict_stress(file: UploadFile = File(...)):
     return StressPredictionResponse(
         stress_label=stress_label,
         confidence_score=confidence_score,
-        model_name="wavlm_base",
+        model_name=classifier.model_name,
         audio_duration_seconds=duration_seconds,
     )
 

@@ -19,11 +19,11 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing CogniVoice SQLite database...")
     init_db()
     
-    logger.info("Loading WavLM AI stress prediction model (best_head)...")
+    logger.info("Loading HuBERT AI stress prediction model (best_head)...")
     try:
         classifier = get_classifier()
         logger.info(
-            "WavLM AI model loaded successfully. Checkpoint: %s, Labels: %s",
+            "HuBERT AI model loaded successfully. Checkpoint: %s, Labels: %s",
             classifier.model_path, classifier.id_to_label
         )
     except Exception as e:
@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="CogniVoice AI & Productivity Backend",
-    description="FastAPI backend for CogniVoice: WavLM AI stress prediction and SQLite task management.",
+    description="FastAPI backend for CogniVoice: HuBERT AI stress prediction and SQLite task management.",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -63,6 +63,7 @@ def health_check():
         "status": "healthy",
         "service": "CogniVoice Backend API",
         "model_loaded": classifier.loaded if classifier else False,
+        "model_name": classifier.model_name if classifier else None,
         "model_path": classifier.model_path if classifier else None,
         "label_mapping": classifier.id_to_label if classifier else None,
         "database": "SQLite",
