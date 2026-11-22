@@ -64,7 +64,7 @@ The trained classification head checkpoint is located at `hubert_base/best_head.
   - `1`: Medium Stress
   - `2`: High Stress
 - **Best Validation Macro F1**: 0.7747 (Epoch 20)
-- **HuBERT-Base is the best model by accuracy**: (0.8542)
+- **HuBERT-Base model accuracy**: (0.8542)
 ---
 
 ## Running the Python Backend
