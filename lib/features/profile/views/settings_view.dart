@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
@@ -37,8 +38,7 @@ class SettingsView extends StatelessWidget {
             Text('Researchers: ${AppStrings.fypTeam}'),
             const SizedBox(height: 10),
             const Text(
-              'A Privacy-First Final Year Project utilizing on-device Edge-AI vocal biomarkers and Yerkes-Dodson productivity intelligence.',
-              style: TextStyle(fontSize: 12),
+              'This application is developed as part of the Final Year Project (FYP) for the Bachelor of Science in Computer Science (BSCS) program at Khwaja Fareed University of Engineering & Information Technology (KFUEIT).',
             ),
           ],
         ),
@@ -73,7 +73,9 @@ class SettingsView extends StatelessWidget {
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Dark Mode Display'),
-                    subtitle: const Text('Saves OLED battery and reduces visual eye fatigue'),
+                    subtitle: const Text(
+                      'Saves OLED battery and reduces visual eye fatigue',
+                    ),
                     value: profile.isDarkMode,
                     activeThumbColor: AppColors.primary,
                     onChanged: (val) => profile.toggleTheme(val),
@@ -82,7 +84,10 @@ class SettingsView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.lg),
 
-              Text('Privacy & Data Protection', style: theme.textTheme.titleMedium),
+              Text(
+                'Privacy & Data Protection',
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: AppDimensions.sm),
               AppCard(
                 child: Material(
@@ -91,30 +96,51 @@ class SettingsView extends StatelessWidget {
                     children: [
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.delete_sweep_outlined, color: AppColors.warning),
+                        leading: const Icon(
+                          Icons.delete_sweep_outlined,
+                          color: AppColors.warning,
+                        ),
                         title: const Text(
                           'Immediate Raw Audio Purge',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        subtitle: const Text('Raw PCM microphone buffers are wiped immediately once Jitter and MFCCs are computed.'),
+                        subtitle: const Text(
+                          'Raw PCM microphone buffers are wiped immediately once Jitter and MFCCs are computed.',
+                        ),
                       ),
                       const Divider(),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.primaryLight),
+                        leading: const Icon(
+                          Icons.privacy_tip_outlined,
+                          color: AppColors.primaryLight,
+                        ),
                         title: const Text('Privacy Policy'),
-                        subtitle: const Text('Read how your data and privacy are safeguarded'),
+                        subtitle: const Text(
+                          'Read how your data and privacy are safeguarded',
+                        ),
                         trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.privacyPolicy),
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.privacyPolicy,
+                        ),
                       ),
                       const Divider(),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.description_outlined, color: AppColors.primaryLight),
+                        leading: const Icon(
+                          Icons.description_outlined,
+                          color: AppColors.primaryLight,
+                        ),
                         title: const Text('Terms & Conditions'),
-                        subtitle: const Text('Usage terms, disclaimers, and user obligations'),
+                        subtitle: const Text(
+                          'Usage terms, disclaimers, and user obligations',
+                        ),
                         trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.termsConditions),
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.termsConditions,
+                        ),
                       ),
                     ],
                   ),
@@ -122,7 +148,10 @@ class SettingsView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.lg),
 
-              Text('Academic FYP Attribution', style: theme.textTheme.titleMedium),
+              Text(
+                'Academic FYP Attribution',
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: AppDimensions.sm),
               AppCard(
                 padding: EdgeInsets.zero,
@@ -131,9 +160,14 @@ class SettingsView extends StatelessWidget {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: const Icon(Icons.info_outline, color: AppColors.primaryLight),
+                        leading: const Icon(
+                          Icons.info_outline,
+                          color: AppColors.primaryLight,
+                        ),
                         title: const Text('Project & Authors'),
-                        subtitle: const Text('KFUEIT BSCS Final Year Project 2026'),
+                        subtitle: const Text(
+                          'KFUEIT BSCS Final Year Project 2026',
+                        ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showAboutDialog(context),
                       ),
