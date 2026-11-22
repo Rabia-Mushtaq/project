@@ -64,9 +64,7 @@ The trained classification head checkpoint is located at `hubert_base/best_head.
   - `1`: Medium Stress
   - `2`: High Stress
 - **Best Validation Macro F1**: 0.7747 (Epoch 20)
-- **Inference Location**: Dedicated `# AI Model here` section in `backend/services/stress_model.py`.
-- **Configuration**: `COGNIVOICE_MODEL_PATH` overrides the checkpoint path and `HUBERT_BACKBONE_NAME` overrides the cached backbone id.
-
+- **HuBERT-Base is the best model by accuracy**: (0.8542)
 ---
 
 ## Running the Python Backend
@@ -170,6 +168,7 @@ flutter test
 - Tap a task card to open the task timer screen.
 - Press **Start Timer** to begin recording time, **Pause Timer** to stop accumulating, or **Stop and Record Time** to save the session (`POST /tasks/{id}/timer`).
 - When stopping, choose whether to mark the task completed or keep it pending.
+- The session popup shows only the recorded time and the task status (`Completed` or `Pending`).
 - Timers persist `timer_started_at`, `elapsed_seconds`, and `velocity_score` in SQLite, so an in-progress timer resumes after restarting the app.
 
 ### 5. Productivity Dashboard

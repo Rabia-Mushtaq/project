@@ -102,7 +102,7 @@ class _TaskDetailViewState extends State<TaskDetailView> {
     final dashboard = context.read<DashboardController>();
     final prodRepo = context.read<ProductivityRepository>();
 
-    final prodLog = await prodRepo.correlateAndLog(
+    await prodRepo.correlateAndLog(
       stressIndex: dashboard.currentStressIndex,
       taskVelocity: saved.velocityScore,
       taskId: saved.taskId,
@@ -128,19 +128,12 @@ class _TaskDetailViewState extends State<TaskDetailView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Time taken: ${Formatters.formatDurationSeconds(saved.elapsedSeconds)}',
+              'Time recorded: ${Formatters.formatDurationSeconds(saved.elapsedSeconds)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
-            Text('Task velocity: ${saved.velocityScore.toStringAsFixed(1)} items/hr'),
-            const SizedBox(height: 4),
-            Text('Predicted state: ${prodLog.predictedState}'),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text(
-              choice
-                  ? 'The task has been marked as completed.'
-                  : 'The task remains pending. You can resume the timer later.',
-              style: Theme.of(ctx).textTheme.bodySmall,
+              'Status: ${saved.isCompleted ? 'Completed' : 'Pending'}',
             ),
           ],
         ),

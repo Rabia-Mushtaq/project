@@ -192,4 +192,10 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Updated `/predict-stress` metadata, Pydantic schema default, FastAPI startup logs, and health response to report `hubert_base`.
   - Updated `README.md` model integration section and test fixture wording.
   - Verification: HuBERT checkpoint smoke test passed with `hubert_base/best_head.pt` and a valid prediction; `python -m compileall -q backend` passed; `python -m unittest discover -s backend/tests -v` 6/6 passed; `flutter analyze` 0 issues; `flutter test` 35/35 passed.
+- **Phase 20 Session Popup Simplification (Completed)**:
+  - Simplified the `Session Recorded` popup in `task_detail_view.dart` so it shows only `Time recorded` and task `Status` as `Completed` or `Pending`.
+  - Removed task velocity, predicted state, and extra status guidance from the popup while keeping productivity logging and dashboard refresh behavior unchanged.
+  - Status now comes from the saved task so an already completed task is not shown as pending.
+  - Updated `README.md` task timer section.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 35/35 passed.
 
