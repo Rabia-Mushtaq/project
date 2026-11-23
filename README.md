@@ -5,9 +5,6 @@ Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backe
 ## Project Overview
 
 - **Project Title**: CogniVoice: An AI-Based Cognitive Stress and Productivity Prediction System
-- **Authors**: Unabia Sahar (Cosc232101011) & Rabia Mushtaq (Cosc232101037)
-- **Institution**: Institute of Computer Science, Khwaja Fareed University of Engineering & Information Technology (KFUEIT), Rahim Yar Khan
-- **Supervisor**: Mam Humaira Anwer
 - **Year**: 2026
 
 CogniVoice is an AI-powered system that measures cognitive stress and tracks productivity by analyzing paralinguistic vocal biomarkers using HuBERT Base and a custom classification head (`best_head.pt`). It integrates validated PSS-4 psychometric surveys, SQLite persistent task management, and Yerkes-Dodson Law productivity curves.

@@ -21,20 +21,7 @@ class TasksView extends StatefulWidget {
   State<TasksView> createState() => _TasksViewState();
 }
 
-class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
+class _TasksViewState extends State<TasksView> {
 
   void _openTaskSheet(BuildContext context, [TaskModel? task]) {
     showModalBottomSheet(
@@ -86,12 +73,8 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final taskCtrl = context.watch<TaskController>();
-
-    final allTasks = taskCtrl.tasks;
-    final pendingTasks = taskCtrl.pendingTasks;
-    final completedTasks = taskCtrl.completedTasks;
+    final tasks = taskCtrl.tasks;
 
     return Scaffold(
       appBar: AppBar(
@@ -110,17 +93,6 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
             onPressed: () => taskCtrl.loadTasks(),
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.primary,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-          tabs: [
-            Tab(text: 'All (${allTasks.length})'),
-            Tab(text: 'Pending (${pendingTasks.length})'),
-            Tab(text: 'Completed (${completedTasks.length})'),
-          ],
-        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
@@ -132,7 +104,55 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
       body: SafeArea(
         child: Column(
           children: [
-            // Search Input
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<TaskStatus?>(
+                      initialValue: taskCtrl.statusFilter,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Status',
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                      items: const [
+                        DropdownMenuItem<TaskStatus?>(value: null, child: Text('All')),
+                        DropdownMenuItem<TaskStatus?>(
+                          value: TaskStatus.todo,
+                          child: Text('Pending'),
+                        ),
+                        DropdownMenuItem<TaskStatus?>(
+                          value: TaskStatus.completed,
+                          child: Text('Completed'),
+                        ),
+                      ],
+                      onChanged: taskCtrl.setStatusFilter,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: taskCtrl.priorityFilter,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Priority',
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                      items: const [
+                        DropdownMenuItem<String>(value: 'All', child: Text('All')),
+                        DropdownMenuItem<String>(value: 'Low', child: Text('Low')),
+                        DropdownMenuItem<String>(value: 'Medium', child: Text('Medium')),
+                        DropdownMenuItem<String>(value: 'High', child: Text('High')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) taskCtrl.setPriorityFilter(value);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: TextField(
@@ -149,42 +169,12 @@ class _TasksViewState extends State<TasksView> with SingleTickerProviderStateMix
                 ),
               ),
             ),
-
-            // Priority Filter Bar
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-              child: Row(
-                children: [
-                  const Text('Priority: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 6),
-                  ...['All', 'Low', 'Medium', 'High'].map((p) {
-                    final isSel = taskCtrl.priorityFilter.toLowerCase() == p.toLowerCase();
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6.0),
-                      child: FilterChip(
-                        label: Text(p),
-                        selected: isSel,
-                        selectedColor: AppColors.primary.withValues(alpha: 0.2),
-                        checkmarkColor: AppColors.primary,
-                        onSelected: (_) => taskCtrl.setPriorityFilter(p),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
-
-            // Tab Views: All, Pending, Completed
             Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildTaskList(context, allTasks, taskCtrl, 'No tasks available'),
-                  _buildTaskList(context, pendingTasks, taskCtrl, 'No pending tasks. Great job!'),
-                  _buildTaskList(context, completedTasks, taskCtrl, 'No completed tasks yet'),
-                ],
+              child: _buildTaskList(
+                context,
+                tasks,
+                taskCtrl,
+                'No tasks match your filters',
               ),
             ),
           ],
