@@ -20,6 +20,8 @@ class TaskModel {
   final double velocityScore;
   final int estimatedMinutes;
   final DateTime createdAt;
+  final DateTime? updatedAt;
+  final DateTime? deletedAt;
 
   TaskModel({
     required this.taskId,
@@ -37,6 +39,8 @@ class TaskModel {
     this.velocityScore = 0.0,
     int? estimatedMinutes,
     required this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
   }) : priority =
            priority ??
            (difficulty == TaskDifficulty.low
@@ -99,6 +103,8 @@ class TaskModel {
     double? velocityScore,
     int? estimatedMinutes,
     DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
   }) {
     return TaskModel(
       taskId: taskId ?? this.taskId,
@@ -118,6 +124,8 @@ class TaskModel {
       velocityScore: velocityScore ?? this.velocityScore,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
     );
   }
 
@@ -143,6 +151,11 @@ class TaskModel {
     'estimated_minutes': estimatedMinutes,
     'estimatedMinutes': estimatedMinutes,
     'createdAt': createdAt.toIso8601String(),
+    'created_at': createdAt.toIso8601String(),
+    'updated_at': (updatedAt ?? createdAt).toIso8601String(),
+    'updatedAt': (updatedAt ?? createdAt).toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'deletedAt': deletedAt?.toIso8601String(),
   };
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
@@ -223,6 +236,12 @@ class TaskModel {
                 ? DateTime.tryParse(json['createdAt'] as String) ??
                       DateTime.now()
                 : DateTime.now()),
+      updatedAt: (json['updated_at'] ?? json['updatedAt']) != null
+          ? DateTime.tryParse((json['updated_at'] ?? json['updatedAt']) as String)
+          : null,
+      deletedAt: (json['deleted_at'] ?? json['deletedAt']) != null
+          ? DateTime.tryParse((json['deleted_at'] ?? json['deletedAt']) as String)
+          : null,
     );
   }
 }

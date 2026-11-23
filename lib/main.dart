@@ -10,6 +10,8 @@ import 'data/repositories/productivity_repository.dart';
 import 'data/repositories/stress_repository.dart';
 import 'data/repositories/task_repository.dart';
 import 'data/services/api_service.dart';
+import 'data/services/local_db_service.dart';
+import 'data/services/sync_service.dart';
 import 'features/analytics/controllers/analytics_controller.dart';
 import 'features/auth/controllers/auth_controller.dart';
 import 'features/dashboard/controllers/daily_plan_controller.dart';
@@ -27,13 +29,31 @@ void main() async {
   ]);
 
   final apiService = ApiService();
+  final localDb = LocalDbService.instance;
   final authRepo = AuthRepository(apiService: apiService);
-  final taskRepo = TaskRepository(apiService: apiService);
-  final stressRepo = StressRepository(apiService: apiService);
+  final taskRepo = TaskRepository(apiService: apiService, localDb: localDb);
+  final stressRepo = StressRepository(apiService: apiService, localDb: localDb);
   final prodRepo = ProductivityRepository();
-  final feedbackRepo = FeedbackRepository(apiService: apiService);
+  final feedbackRepo = FeedbackRepository(apiService: apiService, localDb: localDb);
   final dailyPlanRepo = DailyPlanRepository();
-  final authController = AuthController(authRepo);
+  final syncService = SyncService(taskRepository: taskRepo, stressRepository: stressRepo, feedbackRepository: feedbackRepo);
+  final authController = AuthController(authRepo, taskRepository: taskRepo, stressRepository: stressRepo, feedbackRepository: feedbackRepo, syncService: syncService);
+  final taskController = TaskController(taskRepo);
+  final dailyPlanController = DailyPlanController(dailyPlanRepo, taskController);
+  final stressController = StressAssessmentController(stressRepo, apiService: apiService, dailyPlanController: dailyPlanController);
+  final dashboardController = DashboardController(stressRepo: stressRepo, prodRepo: prodRepo, taskRepo: taskRepo, apiService: apiService, dailyPlanController: dailyPlanController);
+  final analyticsController = AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo);
+  final profileController = ProfileController(feedbackRepo);
+  authController.addListener(() {
+    final uid = authController.user?.userId ?? '';
+    taskRepo.setUserId(uid);
+    stressRepo.setUserId(uid);
+    feedbackRepo.setUserId(uid);
+    if (uid.isNotEmpty) {
+      taskController.loadTasks();
+      profileController.loadFeedbacks();
+    }
+  });
   await authController.restoreSession();
 
   runApp(
@@ -46,29 +66,14 @@ void main() async {
         Provider<ProductivityRepository>.value(value: prodRepo),
         Provider<FeedbackRepository>.value(value: feedbackRepo),
         Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
+        Provider<SyncService>.value(value: syncService),
         ChangeNotifierProvider<AuthController>.value(value: authController),
-        ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
-        ChangeNotifierProvider(
-          create: (context) => DailyPlanController(dailyPlanRepo, context.read<TaskController>()),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => StressAssessmentController(
-            stressRepo,
-            apiService: apiService,
-            dailyPlanController: context.read<DailyPlanController>(),
-          ),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => DashboardController(
-            stressRepo: stressRepo,
-            prodRepo: prodRepo,
-            taskRepo: taskRepo,
-            apiService: apiService,
-            dailyPlanController: context.read<DailyPlanController>(),
-          ),
-        ),
-        ChangeNotifierProvider(create: (_) => AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo)),
-        ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
+        ChangeNotifierProvider<TaskController>.value(value: taskController),
+        ChangeNotifierProvider<DailyPlanController>.value(value: dailyPlanController),
+        ChangeNotifierProvider<StressAssessmentController>.value(value: stressController),
+        ChangeNotifierProvider<DashboardController>.value(value: dashboardController),
+        ChangeNotifierProvider<AnalyticsController>.value(value: analyticsController),
+        ChangeNotifierProvider<ProfileController>.value(value: profileController),
       ],
       child: const CogniVoiceApp(),
     ),

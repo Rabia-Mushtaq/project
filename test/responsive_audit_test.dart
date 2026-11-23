@@ -34,10 +34,13 @@ import 'package:cognivoice/features/tasks/views/tasks_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   setUpAll(() {
     HttpOverrides.global = _AuditHttpOverrides();
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
   });
 
   tearDownAll(() {
@@ -79,18 +82,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final errors = <String>[];
-      final originalOnError = FlutterError.onError;
-      FlutterError.onError = (details) => errors.add(details.toString());
-      try {
-        await tester.pumpWidget(_buildApp(entry.value));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 800));
-        await tester.pump(const Duration(milliseconds: 100));
-      } finally {
-        FlutterError.onError = originalOnError;
-      }
+      await tester.pumpWidget(_buildApp(entry.value));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump(const Duration(milliseconds: 100));
 
+      final errors = <String>[];
       Object? exception;
       while ((exception = tester.takeException()) != null) {
         errors.add(exception.toString());

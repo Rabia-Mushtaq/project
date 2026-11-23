@@ -23,13 +23,15 @@ def _row_to_response(row) -> StressLogResponse:
         task_title=row["task_title"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
+        deleted_at=row["deleted_at"] if "deleted_at" in row.keys() else None,
     )
 
 
 def create_stress_log(payload: StressLogCreate, user_id: str) -> StressLogResponse:
     now = datetime.now(timezone.utc).isoformat()
-    stress_id = f"stress_{uuid.uuid4().hex[:12]}"
+    stress_id = payload.stress_id or f"stress_{uuid.uuid4().hex[:12]}"
     recorded_at = payload.recorded_at or now
+    updated_at = payload.updated_at or now
     with get_db_connection() as conn:
         cur = conn.cursor()
         cur.execute(
@@ -37,27 +39,40 @@ def create_stress_log(payload: StressLogCreate, user_id: str) -> StressLogRespon
             INSERT INTO stress_logs (
                 stress_id, user_id, stress_label, confidence_score, recorded_at, model_name,
                 audio_duration_seconds, jitter_val, shimmer_val, pitch_f0, transcript,
-                pss4_score, task_id, task_title, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                pss4_score, task_id, task_title, created_at, updated_at, deleted_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(stress_id) DO UPDATE SET
+                stress_label=excluded.stress_label, confidence_score=excluded.confidence_score,
+                recorded_at=excluded.recorded_at, model_name=excluded.model_name,
+                audio_duration_seconds=excluded.audio_duration_seconds, jitter_val=excluded.jitter_val,
+                shimmer_val=excluded.shimmer_val, pitch_f0=excluded.pitch_f0, transcript=excluded.transcript,
+                pss4_score=excluded.pss4_score, task_id=excluded.task_id, task_title=excluded.task_title,
+                updated_at=excluded.updated_at, deleted_at=excluded.deleted_at
             """,
             (
                 stress_id, user_id, payload.stress_label, payload.confidence_score, recorded_at,
                 payload.model_name, payload.audio_duration_seconds, payload.jitter_val,
                 payload.shimmer_val, payload.pitch_f0, payload.transcript, payload.pss4_score,
-                payload.task_id, payload.task_title, now, now,
+                payload.task_id, payload.task_title, now, updated_at, payload.deleted_at,
             ),
         )
         conn.commit()
     return get_stress_log(stress_id, user_id)
 
 
-def list_stress_logs(user_id: str) -> List[StressLogResponse]:
+def list_stress_logs(user_id: str, since: str | None = None) -> List[StressLogResponse]:
     with get_db_connection() as conn:
         cur = conn.cursor()
-        cur.execute(
-            "SELECT * FROM stress_logs WHERE user_id = ? ORDER BY recorded_at DESC",
-            (user_id,),
-        )
+        if since:
+            cur.execute(
+                "SELECT * FROM stress_logs WHERE user_id = ? AND updated_at > ? ORDER BY recorded_at DESC",
+                (user_id, since),
+            )
+        else:
+            cur.execute(
+                "SELECT * FROM stress_logs WHERE user_id = ? AND deleted_at IS NULL ORDER BY recorded_at DESC",
+                (user_id,),
+            )
         return [_row_to_response(r) for r in cur.fetchall()]
 
 

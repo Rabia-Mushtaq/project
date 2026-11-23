@@ -2,17 +2,26 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/feedback_repository.dart';
+import '../../../data/repositories/stress_repository.dart';
+import '../../../data/repositories/task_repository.dart';
+import '../../../data/services/sync_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
 class AuthController extends ChangeNotifier with SafeNotifier {
   final AuthRepository _repo;
+  final TaskRepository? _taskRepo;
+  final StressRepository? _stressRepo;
+  final FeedbackRepository? _feedbackRepo;
+  final SyncService? _syncService;
   AuthStatus _status = AuthStatus.unknown;
   UserModel? _user;
   String? _errorMessage;
   bool _isLoading = false;
 
-  AuthController(this._repo);
+  AuthController(this._repo, {TaskRepository? taskRepository, StressRepository? stressRepository, FeedbackRepository? feedbackRepository, SyncService? syncService})
+      : _taskRepo = taskRepository, _stressRepo = stressRepository, _feedbackRepo = feedbackRepository, _syncService = syncService; // ignore: prefer_initializing_formals
 
   AuthStatus get status => _status;
   UserModel? get user => _user;
@@ -30,6 +39,7 @@ class AuthController extends ChangeNotifier with SafeNotifier {
       } else {
         _user = await _repo.me();
         _status = AuthStatus.authenticated;
+        _bindUser(_user!.userId);
       }
     } catch (_) {
       _status = AuthStatus.unauthenticated;
@@ -46,6 +56,7 @@ class AuthController extends ChangeNotifier with SafeNotifier {
       _user = await _repo.login(email: email, password: password);
       _status = AuthStatus.authenticated;
       _errorMessage = null;
+      _bindUser(_user!.userId);
       _setLoading(false);
       return true;
     } catch (e) {
@@ -77,9 +88,19 @@ class AuthController extends ChangeNotifier with SafeNotifier {
 
   Future<void> logout() async {
     await _repo.logout();
+    _taskRepo?.setUserId(null);
+    _stressRepo?.setUserId(null);
+    _feedbackRepo?.setUserId(null);
     _user = null;
     _status = AuthStatus.unauthenticated;
     safeNotifyListeners();
+  }
+
+  void _bindUser(String userId) {
+    _taskRepo?.setUserId(userId);
+    _stressRepo?.setUserId(userId);
+    _feedbackRepo?.setUserId(userId);
+    _syncService?.start(userId);
   }
 
   void clearError() {

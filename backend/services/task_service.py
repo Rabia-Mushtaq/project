@@ -21,30 +21,51 @@ def _row_to_response(row) -> TaskResponse:
         timer_started_at=row["timer_started_at"],
         velocity_score=row["velocity_score"] or 0.0,
         estimated_minutes=est,
+        updated_at=row["updated_at"] if "updated_at" in keys else row["created_at"],
+        deleted_at=row["deleted_at"] if "deleted_at" in keys else None,
     )
 
 def create_task(task_in: TaskCreate, user_id: str) -> TaskResponse:
-    task_id = f"task_{uuid.uuid4().hex[:10]}"
-    created_at = datetime.now(timezone.utc).isoformat()
+    task_id = task_in.task_id or f"task_{uuid.uuid4().hex[:10]}"
+    now = datetime.now(timezone.utc).isoformat()
+    created_at = task_in.created_at or now
+    updated_at = task_in.updated_at or created_at
     priority = task_in.priority if task_in.priority in ["Low", "Medium", "High"] else "Medium"
     estimated_minutes = task_in.estimated_minutes if task_in.estimated_minutes is not None else 60
+    status = task_in.status if task_in.status in ["pending", "completed"] else "pending"
 
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
-            INSERT INTO tasks (task_id, user_id, title, description, priority, status, due_date, created_at, elapsed_seconds, difficulty_weight, estimated_minutes, updated_at)
-            VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, 0, ?, ?, ?)
+            INSERT INTO tasks (task_id, user_id, title, description, priority, status, due_date, created_at, completed_at, elapsed_seconds, difficulty_weight, timer_started_at, velocity_score, estimated_minutes, updated_at, deleted_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(task_id) DO UPDATE SET
+                title=excluded.title, description=excluded.description, priority=excluded.priority, status=excluded.status,
+                due_date=excluded.due_date, completed_at=excluded.completed_at, elapsed_seconds=excluded.elapsed_seconds,
+                difficulty_weight=excluded.difficulty_weight, timer_started_at=excluded.timer_started_at,
+                velocity_score=excluded.velocity_score, estimated_minutes=excluded.estimated_minutes,
+                updated_at=excluded.updated_at, deleted_at=excluded.deleted_at
             """,
-            (task_id, user_id, task_in.title, task_in.description or "", priority, task_in.due_date, created_at, task_in.difficulty_weight or 2, estimated_minutes, created_at)
+            (
+                task_id, user_id, task_in.title, task_in.description or "", priority, status, task_in.due_date,
+                created_at, task_in.completed_at, task_in.elapsed_seconds or 0, task_in.difficulty_weight or 2,
+                task_in.timer_started_at, task_in.velocity_score or 0.0, estimated_minutes, updated_at, task_in.deleted_at,
+            )
         )
         conn.commit()
 
     return get_task_by_id(task_id, user_id)
 
-def get_tasks(user_id: str, status: Optional[str] = None, priority: Optional[str] = None) -> List[TaskResponse]:
+def get_tasks(user_id: str, status: Optional[str] = None, priority: Optional[str] = None, since: Optional[str] = None) -> List[TaskResponse]:
     query = "SELECT * FROM tasks WHERE user_id = ?"
     params = [user_id]
+
+    if since:
+        query += " AND COALESCE(updated_at, created_at) > ?"
+        params.append(since)
+    else:
+        query += " AND deleted_at IS NULL"
 
     if status and status.lower() != "all":
         query += " AND status = ?"
@@ -119,12 +140,18 @@ def update_task(task_id: str, task_in: TaskUpdate, user_id: str) -> Optional[Tas
     if task_in.estimated_minutes is not None:
         updates.append("estimated_minutes = ?")
         params.append(task_in.estimated_minutes)
+    if task_in.completed_at is not None:
+        updates.append("completed_at = ?")
+        params.append(task_in.completed_at)
+    if task_in.deleted_at is not None:
+        updates.append("deleted_at = ?")
+        params.append(task_in.deleted_at)
 
     if not updates:
         return existing
 
     updates.append("updated_at = ?")
-    params.append(datetime.now(timezone.utc).isoformat())
+    params.append(task_in.updated_at or datetime.now(timezone.utc).isoformat())
     params.extend([task_id, user_id])
     sql = f"UPDATE tasks SET {', '.join(updates)} WHERE task_id = ? AND user_id = ?"
 
@@ -136,9 +163,13 @@ def update_task(task_id: str, task_in: TaskUpdate, user_id: str) -> Optional[Tas
     return get_task_by_id(task_id, user_id)
 
 def delete_task(task_id: str, user_id: str) -> bool:
+    now = datetime.now(timezone.utc).isoformat()
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM tasks WHERE task_id = ? AND user_id = ?", (task_id, user_id))
+        cursor.execute(
+            "UPDATE tasks SET deleted_at = ?, updated_at = ? WHERE task_id = ? AND user_id = ? AND deleted_at IS NULL",
+            (now, now, task_id, user_id),
+        )
         conn.commit()
         return cursor.rowcount > 0
 

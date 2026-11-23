@@ -10,6 +10,10 @@ class StressLogModel {
   final String? taskId;
   final String? taskTitle;
   final DateTime dateTime;
+  final String? modelName;
+  final double? audioDurationSeconds;
+  final DateTime? updatedAt;
+  final DateTime? deletedAt;
 
   const StressLogModel({
     required this.stressId,
@@ -23,6 +27,10 @@ class StressLogModel {
     this.taskId,
     this.taskTitle,
     required this.dateTime,
+    this.modelName,
+    this.audioDurationSeconds,
+    this.updatedAt,
+    this.deletedAt,
   });
 
   StressLogModel copyWith({
@@ -37,6 +45,10 @@ class StressLogModel {
     String? taskId,
     String? taskTitle,
     DateTime? dateTime,
+    String? modelName,
+    double? audioDurationSeconds,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
   }) {
     return StressLogModel(
       stressId: stressId ?? this.stressId,
@@ -50,6 +62,10 @@ class StressLogModel {
       taskId: taskId ?? this.taskId,
       taskTitle: taskTitle ?? this.taskTitle,
       dateTime: dateTime ?? this.dateTime,
+      modelName: modelName ?? this.modelName,
+      audioDurationSeconds: audioDurationSeconds ?? this.audioDurationSeconds,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
     );
   }
 
@@ -65,19 +81,27 @@ class StressLogModel {
     'taskId': taskId,
     'taskTitle': taskTitle,
     'dateTime': dateTime.toIso8601String(),
+    'modelName': modelName,
+    'audioDurationSeconds': audioDurationSeconds,
+    'updatedAt': updatedAt?.toIso8601String(),
+    'deletedAt': deletedAt?.toIso8601String(),
   };
 
   factory StressLogModel.fromJson(Map<String, dynamic> json) => StressLogModel(
-    stressId: json['stressId'] as String,
-    stressLabel: json['stressLabel'] as String,
-    confidenceScore: (json['confidenceScore'] as num).toDouble(),
-    jitterVal: (json['jitterVal'] as num).toDouble(),
-    shimmerVal: (json['shimmerVal'] as num).toDouble(),
-    pitchF0: (json['pitchF0'] as num).toDouble(),
-    transcript: json['transcript'] as String,
-    pss4Score: json['pss4Score'] as int?,
-    taskId: json['taskId'] as String?,
-    taskTitle: json['taskTitle'] as String?,
-    dateTime: DateTime.parse(json['dateTime'] as String),
+    stressId: (json['stressId'] ?? json['stress_id']) as String,
+    stressLabel: (json['stressLabel'] ?? json['stress_label']) as String,
+    confidenceScore: ((json['confidenceScore'] ?? json['confidence_score']) as num).toDouble(),
+    jitterVal: ((json['jitterVal'] ?? json['jitter_val'] ?? 0) as num).toDouble(),
+    shimmerVal: ((json['shimmerVal'] ?? json['shimmer_val'] ?? 0) as num).toDouble(),
+    pitchF0: ((json['pitchF0'] ?? json['pitch_f0'] ?? 0) as num).toDouble(),
+    transcript: (json['transcript'] ?? '') as String,
+    pss4Score: (json['pss4Score'] ?? json['pss4_score']) as int?,
+    taskId: (json['taskId'] ?? json['task_id']) as String?,
+    taskTitle: (json['taskTitle'] ?? json['task_title']) as String?,
+    dateTime: DateTime.parse((json['dateTime'] ?? json['recorded_at']) as String),
+    modelName: (json['modelName'] ?? json['model_name']) as String?,
+    audioDurationSeconds: ((json['audioDurationSeconds'] ?? json['audio_duration_seconds']) as num?)?.toDouble(),
+    updatedAt: (json['updatedAt'] ?? json['updated_at']) != null ? DateTime.tryParse((json['updatedAt'] ?? json['updated_at']) as String) : null,
+    deletedAt: (json['deletedAt'] ?? json['deleted_at']) != null ? DateTime.tryParse((json['deletedAt'] ?? json['deleted_at']) as String) : null,
   );
 }

@@ -86,10 +86,10 @@ void main() {
     await tester.pump();
     expect(find.byType(CogniVoiceApp), findsOneWidget);
 
-    // Advance past splash transition and let all mock timers settle
+    // Advance past splash transition and let timers settle without waiting on background sync
     await tester.pump(const Duration(milliseconds: 2500));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
   });
 }
 

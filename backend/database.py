@@ -43,18 +43,19 @@ def init_db():
                 task_id TEXT PRIMARY KEY,
                 user_id TEXT,
                 title TEXT NOT NULL,
-                description TEXT DEFAULT '',
-                priority TEXT NOT NULL DEFAULT 'Medium',
+                description TEXT,
+                priority TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'pending',
                 due_date TEXT,
                 created_at TEXT NOT NULL,
                 completed_at TEXT,
-                elapsed_seconds INTEGER DEFAULT 0,
-                difficulty_weight INTEGER DEFAULT 2,
+                elapsed_seconds INTEGER NOT NULL DEFAULT 0,
+                difficulty_weight INTEGER NOT NULL DEFAULT 2,
                 timer_started_at TEXT,
-                velocity_score REAL DEFAULT 0,
-                estimated_minutes INTEGER DEFAULT 60,
-                updated_at TEXT
+                velocity_score REAL NOT NULL DEFAULT 0,
+                estimated_minutes INTEGER NOT NULL DEFAULT 30,
+                updated_at TEXT,
+                deleted_at TEXT
             )
         """)
 
@@ -72,6 +73,9 @@ def init_db():
             cursor.execute("ALTER TABLE tasks ADD COLUMN user_id TEXT")
         if "updated_at" not in task_columns:
             cursor.execute("ALTER TABLE tasks ADD COLUMN updated_at TEXT")
+        if "deleted_at" not in task_columns:
+            cursor.execute("ALTER TABLE tasks ADD COLUMN deleted_at TEXT")
+        cursor.execute("UPDATE tasks SET updated_at = COALESCE(updated_at, created_at) WHERE updated_at IS NULL")
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id)"
         )
@@ -120,7 +124,8 @@ def init_db():
                 task_id TEXT,
                 task_title TEXT,
                 created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
+                updated_at TEXT NOT NULL,
+                deleted_at TEXT
             )
         """)
         stress_columns = {
@@ -128,6 +133,8 @@ def init_db():
         }
         if "user_id" not in stress_columns:
             cursor.execute("ALTER TABLE stress_logs ADD COLUMN user_id TEXT")
+        if "deleted_at" not in stress_columns:
+            cursor.execute("ALTER TABLE stress_logs ADD COLUMN deleted_at TEXT")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_stress_logs_recorded_at ON stress_logs(recorded_at DESC)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_stress_logs_user_id ON stress_logs(user_id)")
 
@@ -140,7 +147,8 @@ def init_db():
                 accuracy_match INTEGER NOT NULL DEFAULT 0,
                 category TEXT NOT NULL DEFAULT 'General',
                 created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
+                updated_at TEXT NOT NULL,
+                deleted_at TEXT
             )
         """)
         feedback_columns = {
@@ -148,6 +156,8 @@ def init_db():
         }
         if "user_id" not in feedback_columns:
             cursor.execute("ALTER TABLE feedbacks ADD COLUMN user_id TEXT")
+        if "deleted_at" not in feedback_columns:
+            cursor.execute("ALTER TABLE feedbacks ADD COLUMN deleted_at TEXT")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedbacks_created_at ON feedbacks(created_at DESC)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedbacks_user_id ON feedbacks(user_id)")
 

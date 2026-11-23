@@ -9,9 +9,7 @@ import '../../../data/repositories/task_repository.dart';
 class TaskController extends ChangeNotifier with SafeNotifier {
   final TaskRepository _repo;
 
-  TaskController(this._repo) {
-    loadTasks();
-  }
+  TaskController(this._repo);
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;

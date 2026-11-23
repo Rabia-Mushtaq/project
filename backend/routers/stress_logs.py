@@ -18,5 +18,5 @@ def create_stress_log(payload: StressLogCreate, current_user: UserResponse = Dep
 
 
 @router.get("", response_model=List[StressLogResponse])
-def list_stress_logs(current_user: UserResponse = Depends(auth_service.get_current_user)):
-    return stress_log_service.list_stress_logs(current_user.user_id)
+def list_stress_logs(since: str | None = None, current_user: UserResponse = Depends(auth_service.get_current_user)):
+    return stress_log_service.list_stress_logs(current_user.user_id, since=since)

@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class StressLogCreate(BaseModel):
+    stress_id: Optional[str] = None
     stress_label: str
     confidence_score: float = Field(ge=0, le=100)
     recorded_at: Optional[str] = None
@@ -16,6 +17,8 @@ class StressLogCreate(BaseModel):
     pss4_score: Optional[int] = None
     task_id: Optional[str] = None
     task_title: Optional[str] = None
+    updated_at: Optional[str] = None
+    deleted_at: Optional[str] = None
 
 
 class StressLogResponse(BaseModel):
@@ -34,3 +37,4 @@ class StressLogResponse(BaseModel):
     task_title: Optional[str] = None
     created_at: str
     updated_at: str
+    deleted_at: Optional[str] = None

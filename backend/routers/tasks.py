@@ -18,11 +18,12 @@ def create_task(task_in: TaskCreate, current_user: UserResponse = Depends(auth_s
 def get_tasks(
     status: Optional[str] = Query(None, description="Filter by status: pending, completed, all"),
     priority: Optional[str] = Query(None, description="Filter by priority: Low, Medium, High, all"),
+    since: Optional[str] = Query(None, description="Incremental sync cursor"),
     current_user: UserResponse = Depends(auth_service.get_current_user),
 ):
-    """Retrieves all tasks from SQLite with optional filtering by status and priority."""
+    """Retrieves tasks with optional filtering and sync cursor."""
     try:
-        return task_service.get_tasks(current_user.user_id, status=status, priority=priority)
+        return task_service.get_tasks(current_user.user_id, status=status, priority=priority, since=since)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch tasks: {str(e)}")
 

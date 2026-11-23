@@ -9,7 +9,16 @@ class TaskBase(BaseModel):
     estimated_minutes: Optional[int] = Field(default=60, description="Estimated completion time in minutes")
 
 class TaskCreate(TaskBase):
+    task_id: Optional[str] = None
+    status: Optional[str] = "pending"
+    created_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    elapsed_seconds: Optional[int] = 0
     difficulty_weight: Optional[int] = Field(default=2, description="Cognitive difficulty weight 1-3")
+    timer_started_at: Optional[str] = None
+    velocity_score: Optional[float] = 0.0
+    updated_at: Optional[str] = None
+    deleted_at: Optional[str] = None
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
@@ -22,6 +31,9 @@ class TaskUpdate(BaseModel):
     timer_started_at: Optional[str] = None
     velocity_score: Optional[float] = None
     estimated_minutes: Optional[int] = None
+    completed_at: Optional[str] = None
+    updated_at: Optional[str] = None
+    deleted_at: Optional[str] = None
 
 
 class TimerUpdate(BaseModel):
@@ -45,4 +57,6 @@ class TaskResponse(BaseModel):
     timer_started_at: Optional[str] = None
     velocity_score: float = 0.0
     estimated_minutes: int = 60
+    updated_at: Optional[str] = None
+    deleted_at: Optional[str] = None
 

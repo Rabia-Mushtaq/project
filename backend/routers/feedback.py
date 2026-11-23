@@ -18,5 +18,5 @@ def create_feedback(payload: FeedbackCreate, current_user: UserResponse = Depend
 
 
 @router.get("", response_model=List[FeedbackResponse])
-def list_feedback(current_user: UserResponse = Depends(auth_service.get_current_user)):
-    return feedback_service.list_feedback(current_user.user_id)
+def list_feedback(since: str | None = None, current_user: UserResponse = Depends(auth_service.get_current_user)):
+    return feedback_service.list_feedback(current_user.user_id, since=since)

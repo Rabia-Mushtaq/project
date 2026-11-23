@@ -132,10 +132,11 @@ class ApiService {
   }
 
   // --- Task Operations ---
-  Future<List<TaskModel>> getTasks({String? status, String? priority}) async {
+  Future<List<TaskModel>> getTasks({String? status, String? priority, String? since}) async {
     final queryParams = <String, String>{};
     if (status != null && status.isNotEmpty) queryParams['status'] = status;
     if (priority != null && priority.isNotEmpty) queryParams['priority'] = priority;
+    if (since != null && since.isNotEmpty) queryParams['since'] = since;
     final uri = ApiConstants.tasksUri.replace(queryParameters: queryParams.isEmpty ? null : queryParams);
     final response = await _authedGet(uri);
     if (response.statusCode == 200) {
@@ -158,11 +159,23 @@ class ApiService {
     DateTime? dueDate,
     int difficultyWeight = 2,
     int estimatedMinutes = 60,
+    String? taskId,
+    String? status,
+    DateTime? createdAt,
+    DateTime? completedAt,
+    int? elapsedSeconds,
+    DateTime? timerStartedAt,
+    double? velocityScore,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
   }) async {
     final body = jsonEncode({
-      'title': title, 'description': description, 'priority': priority,
-      'due_date': dueDate?.toIso8601String(), 'difficulty_weight': difficultyWeight,
-      'estimated_minutes': estimatedMinutes,
+      'task_id': taskId, 'title': title, 'description': description, 'priority': priority,
+      'status': status, 'due_date': dueDate?.toIso8601String(), 'difficulty_weight': difficultyWeight,
+      'estimated_minutes': estimatedMinutes, 'created_at': createdAt?.toIso8601String(),
+      'completed_at': completedAt?.toIso8601String(), 'elapsed_seconds': elapsedSeconds,
+      'timer_started_at': timerStartedAt?.toIso8601String(), 'velocity_score': velocityScore,
+      'updated_at': updatedAt?.toIso8601String(), 'deleted_at': deletedAt?.toIso8601String(),
     });
     final response = await _authedSend((h) => _client.post(ApiConstants.tasksUri, headers: h, body: body));
     if (response.statusCode == 201) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
@@ -176,6 +189,9 @@ class ApiService {
       'elapsed_seconds': task.elapsedSeconds, 'difficulty_weight': task.difficultyWeight,
       'timer_started_at': task.timerStartedAt?.toUtc().toIso8601String(),
       'velocity_score': task.velocityScore, 'estimated_minutes': task.estimatedMinutes,
+      'completed_at': task.completedAt?.toUtc().toIso8601String(),
+      'updated_at': task.updatedAt?.toUtc().toIso8601String(),
+      'deleted_at': task.deletedAt?.toUtc().toIso8601String(),
     });
     final response = await _authedSend((h) => _client.put(ApiConstants.taskUri(task.taskId), headers: h, body: body));
     if (response.statusCode == 200) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
@@ -215,8 +231,9 @@ class ApiService {
   }
 
   // --- Stress Logs / Feedback ---
-  Future<List<Map<String, dynamic>>> getStressLogs() async {
-    final res = await _authedGet(ApiConstants.stressLogsUri);
+  Future<List<Map<String, dynamic>>> getStressLogs({String? since}) async {
+    final uri = since == null ? ApiConstants.stressLogsUri : ApiConstants.stressLogsUri.replace(queryParameters: {'since': since});
+    final res = await _authedGet(uri);
     if (res.statusCode == 200) return (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
     throw Exception(_err(res, 'Failed to load stress logs'));
   }
@@ -227,8 +244,9 @@ class ApiService {
     throw Exception(_err(res, 'Failed to save stress log'));
   }
 
-  Future<List<Map<String, dynamic>>> getFeedback() async {
-    final res = await _authedGet(ApiConstants.feedbackUri);
+  Future<List<Map<String, dynamic>>> getFeedback({String? since}) async {
+    final uri = since == null ? ApiConstants.feedbackUri : ApiConstants.feedbackUri.replace(queryParameters: {'since': since});
+    final res = await _authedGet(uri);
     if (res.statusCode == 200) return (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
     throw Exception(_err(res, 'Failed to load feedback'));
   }
