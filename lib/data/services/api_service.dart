@@ -230,6 +230,20 @@ class ApiService {
     throw Exception(_err(response, 'Failed to fetch dashboard'));
   }
 
+  // --- Daily Plans ---
+  Future<List<Map<String, dynamic>>> getDailyPlans({String? since}) async {
+    final uri = since == null ? ApiConstants.dailyPlansUri : ApiConstants.dailyPlansUri.replace(queryParameters: {'since': since});
+    final res = await _authedGet(uri);
+    if (res.statusCode == 200) return (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
+    throw Exception(_err(res, 'Failed to load daily plans'));
+  }
+
+  Future<Map<String, dynamic>> upsertDailyPlan(Map<String, dynamic> body) async {
+    final res = await _authedSend((h) => _client.put(ApiConstants.dailyPlansUri, headers: h, body: jsonEncode(body)));
+    if (res.statusCode == 200) return jsonDecode(res.body) as Map<String, dynamic>;
+    throw Exception(_err(res, 'Failed to save daily plan'));
+  }
+
   // --- Stress Logs / Feedback ---
   Future<List<Map<String, dynamic>>> getStressLogs({String? since}) async {
     final uri = since == null ? ApiConstants.stressLogsUri : ApiConstants.stressLogsUri.replace(queryParameters: {'since': since});

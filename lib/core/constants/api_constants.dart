@@ -30,4 +30,5 @@ class ApiConstants {
   static Uri get authLogoutUri => Uri.parse('$baseUrl/auth/logout');
   static Uri get stressLogsUri => Uri.parse('$baseUrl/stress-logs');
   static Uri get feedbackUri => Uri.parse('$baseUrl/feedback');
+  static Uri get dailyPlansUri => Uri.parse('$baseUrl/daily-plans');
 }

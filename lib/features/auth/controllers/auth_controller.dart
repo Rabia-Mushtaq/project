@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/daily_plan_repository.dart';
 import '../../../data/repositories/feedback_repository.dart';
 import '../../../data/repositories/stress_repository.dart';
 import '../../../data/repositories/task_repository.dart';
+import '../../../data/services/local_db_service.dart';
 import '../../../data/services/sync_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
@@ -14,14 +16,15 @@ class AuthController extends ChangeNotifier with SafeNotifier {
   final TaskRepository? _taskRepo;
   final StressRepository? _stressRepo;
   final FeedbackRepository? _feedbackRepo;
+  final DailyPlanRepository? _dailyPlanRepo;
   final SyncService? _syncService;
   AuthStatus _status = AuthStatus.unknown;
   UserModel? _user;
   String? _errorMessage;
   bool _isLoading = false;
 
-  AuthController(this._repo, {TaskRepository? taskRepository, StressRepository? stressRepository, FeedbackRepository? feedbackRepository, SyncService? syncService})
-      : _taskRepo = taskRepository, _stressRepo = stressRepository, _feedbackRepo = feedbackRepository, _syncService = syncService; // ignore: prefer_initializing_formals
+  AuthController(this._repo, {TaskRepository? taskRepository, StressRepository? stressRepository, FeedbackRepository? feedbackRepository, DailyPlanRepository? dailyPlanRepository, SyncService? syncService})
+      : _taskRepo = taskRepository, _stressRepo = stressRepository, _feedbackRepo = feedbackRepository, _dailyPlanRepo = dailyPlanRepository, _syncService = syncService; // ignore: prefer_initializing_formals
 
   AuthStatus get status => _status;
   UserModel? get user => _user;
@@ -91,6 +94,7 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     _taskRepo?.setUserId(null);
     _stressRepo?.setUserId(null);
     _feedbackRepo?.setUserId(null);
+    _dailyPlanRepo?.setUserId(null);
     _user = null;
     _status = AuthStatus.unauthenticated;
     safeNotifyListeners();
@@ -100,6 +104,8 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     _taskRepo?.setUserId(userId);
     _stressRepo?.setUserId(userId);
     _feedbackRepo?.setUserId(userId);
+    _dailyPlanRepo?.setUserId(userId);
+    LocalDbService.instance.clearLegacyNullUserData();
     _syncService?.start(userId);
   }
 

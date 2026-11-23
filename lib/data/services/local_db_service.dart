@@ -16,11 +16,17 @@ class LocalDbService {
     try {
       final dir = await getDatabasesPath();
       final path = p.join(dir, 'cognivoice_local.db');
-      return await openDatabase(path, version: 1, onCreate: _create, onConfigure: (db) async {
+      return await openDatabase(path, version: 2, onCreate: _create, onUpgrade: _upgrade, onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       });
     } catch (_) {
-      return await databaseFactory.openDatabase(inMemoryDatabasePath, options: OpenDatabaseOptions(version: 1, onCreate: _create));
+      return await databaseFactory.openDatabase(inMemoryDatabasePath, options: OpenDatabaseOptions(version: 2, onCreate: _create, onUpgrade: _upgrade));
+    }
+  }
+
+  Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _createDailyPlans(db);
     }
   }
 
@@ -106,10 +112,33 @@ class LocalDbService {
         PRIMARY KEY(entity_type, user_id)
       )
     ''');
+    await _createDailyPlans(db);
     await db.execute('CREATE INDEX idx_tasks_user ON tasks(user_id, updated_at)');
     await db.execute('CREATE INDEX idx_stress_user ON stress_logs(user_id, recorded_at)');
     await db.execute('CREATE INDEX idx_feedback_user ON feedbacks(user_id, created_at)');
     await db.execute('CREATE INDEX idx_outbox_pending ON sync_outbox(synced_at, created_at)');
+  }
+
+  Future<void> _createDailyPlans(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS daily_plans (
+        user_id TEXT NOT NULL,
+        date TEXT NOT NULL,
+        stress_checked INTEGER NOT NULL DEFAULT 0,
+        questionnaire_done INTEGER NOT NULL DEFAULT 0,
+        plan_created INTEGER NOT NULL DEFAULT 0,
+        questionnaire_score INTEGER,
+        stress_label TEXT,
+        stress_confidence REAL,
+        task_ids_json TEXT NOT NULL DEFAULT '[]',
+        metrics_json TEXT NOT NULL DEFAULT '[]',
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT,
+        sync_status TEXT NOT NULL DEFAULT 'pending',
+        PRIMARY KEY (user_id, date)
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_daily_plans_user_updated ON daily_plans(user_id, updated_at)');
   }
 
   Future<void> enqueueOutbox(DatabaseExecutor db, {
@@ -165,7 +194,17 @@ class LocalDbService {
     await database.delete('tasks', where: 'user_id = ?', whereArgs: [userId]);
     await database.delete('stress_logs', where: 'user_id = ?', whereArgs: [userId]);
     await database.delete('feedbacks', where: 'user_id = ?', whereArgs: [userId]);
+    await database.delete('daily_plans', where: 'user_id = ?', whereArgs: [userId]);
     await database.delete('sync_outbox', where: 'user_id = ?', whereArgs: [userId]);
     await database.delete('sync_state', where: 'user_id = ?', whereArgs: [userId]);
+  }
+
+  Future<void> clearLegacyNullUserData() async {
+    final database = await db;
+    for (final table in ['tasks', 'stress_logs', 'feedbacks', 'daily_plans']) {
+      await database.delete(table, where: "user_id IS NULL OR user_id = ''");
+    }
+    await database.delete('sync_outbox', where: "user_id IS NULL OR user_id = ''");
+    await database.delete('sync_state', where: "user_id IS NULL OR user_id = ''");
   }
 }

@@ -36,8 +36,8 @@ void main() async {
   final prodRepo = ProductivityRepository();
   final feedbackRepo = FeedbackRepository(apiService: apiService, localDb: localDb);
   final dailyPlanRepo = DailyPlanRepository();
-  final syncService = SyncService(taskRepository: taskRepo, stressRepository: stressRepo, feedbackRepository: feedbackRepo);
-  final authController = AuthController(authRepo, taskRepository: taskRepo, stressRepository: stressRepo, feedbackRepository: feedbackRepo, syncService: syncService);
+  final syncService = SyncService(taskRepository: taskRepo, stressRepository: stressRepo, feedbackRepository: feedbackRepo, dailyPlanRepository: dailyPlanRepo);
+  final authController = AuthController(authRepo, taskRepository: taskRepo, stressRepository: stressRepo, feedbackRepository: feedbackRepo, dailyPlanRepository: dailyPlanRepo, syncService: syncService);
   final taskController = TaskController(taskRepo);
   final dailyPlanController = DailyPlanController(dailyPlanRepo, taskController);
   final stressController = StressAssessmentController(stressRepo, apiService: apiService, dailyPlanController: dailyPlanController);
@@ -49,8 +49,10 @@ void main() async {
     taskRepo.setUserId(uid);
     stressRepo.setUserId(uid);
     feedbackRepo.setUserId(uid);
+    dailyPlanRepo.setUserId(uid);
     if (uid.isNotEmpty) {
       taskController.loadTasks();
+      dailyPlanController.load();
       profileController.loadFeedbacks();
     }
   });

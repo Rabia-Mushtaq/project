@@ -108,6 +108,27 @@ def init_db():
         )
 
         cursor.execute("""
+            CREATE TABLE IF NOT EXISTS daily_plans (
+                user_id TEXT NOT NULL,
+                date TEXT NOT NULL,
+                stress_checked INTEGER NOT NULL DEFAULT 0,
+                questionnaire_done INTEGER NOT NULL DEFAULT 0,
+                plan_created INTEGER NOT NULL DEFAULT 0,
+                questionnaire_score INTEGER,
+                stress_label TEXT,
+                stress_confidence REAL,
+                task_ids_json TEXT NOT NULL DEFAULT '[]',
+                metrics_json TEXT NOT NULL DEFAULT '[]',
+                updated_at TEXT NOT NULL,
+                deleted_at TEXT,
+                PRIMARY KEY (user_id, date)
+            )
+        """)
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_daily_plans_user_updated ON daily_plans(user_id, updated_at)"
+        )
+
+        cursor.execute("""
             CREATE TABLE IF NOT EXISTS stress_logs (
                 stress_id TEXT PRIMARY KEY,
                 user_id TEXT,
@@ -160,6 +181,25 @@ def init_db():
             cursor.execute("ALTER TABLE feedbacks ADD COLUMN deleted_at TEXT")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedbacks_created_at ON feedbacks(created_at DESC)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedbacks_user_id ON feedbacks(user_id)")
+
+        # Legacy null-user data is pre-auth local-only; wipe to avoid cross-user leakage.
+        cursor.execute("SELECT COUNT(*) FROM users")
+        user_count = cursor.fetchone()[0]
+        legacy_tables = [
+            ("tasks", "user_id IS NULL"),
+            ("stress_logs", "user_id IS NULL"),
+            ("feedbacks", "user_id IS NULL"),
+            ("daily_task_entries", "user_id IS NULL"),
+        ]
+        for table, where in legacy_tables:
+            cursor.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}")
+            if cursor.fetchone()[0] > 0:
+                cursor.execute(f"DELETE FROM {table} WHERE {where}")
+        if user_count > 0:
+            cursor.execute("DELETE FROM tasks WHERE user_id IS NOT NULL AND user_id NOT IN (SELECT user_id FROM users)")
+            cursor.execute("DELETE FROM stress_logs WHERE user_id IS NOT NULL AND user_id NOT IN (SELECT user_id FROM users)")
+            cursor.execute("DELETE FROM feedbacks WHERE user_id IS NOT NULL AND user_id NOT IN (SELECT user_id FROM users)")
+            cursor.execute("DELETE FROM daily_task_entries WHERE user_id IS NOT NULL AND user_id NOT IN (SELECT user_id FROM users)")
 
         conn.commit()
     _db_initialized = True
