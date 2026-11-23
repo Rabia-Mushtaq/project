@@ -6,13 +6,17 @@ import 'package:provider/provider.dart';
 import 'package:cognivoice/core/constants/task_time_config.dart';
 import 'package:cognivoice/core/widgets/app_drawer.dart';
 import 'package:cognivoice/data/models/task_model.dart';
+import 'package:cognivoice/data/models/user_model.dart';
+import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
 import 'package:cognivoice/data/repositories/productivity_repository.dart';
 import 'package:cognivoice/data/repositories/stress_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
+import 'package:cognivoice/data/services/token_storage.dart';
 import 'package:cognivoice/features/analytics/controllers/analytics_controller.dart';
+import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:cognivoice/features/onboarding/views/onboarding_view.dart';
@@ -56,11 +60,23 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
       HttpClientResponseCompressionState.notCompressed;
 }
 
+class _FakeAuthRepository extends AuthRepository {
+  _FakeAuthRepository() : super(apiService: ApiService(), tokenStorage: TokenStorage(memory: {'cognivoice_access_token': 'test'}));
+  @override
+  Future<bool> hasToken() async => true;
+  @override
+  Future<UserModel> me() async => UserModel(userId: '1', email: 'test@cognivoice.app', fullName: 'Test User', role: 'user', isActive: true, createdAt: '2026-01-01T00:00:00Z');
+  @override
+  Future<void> logout() async {}
+}
+
 Widget _wrapWithProviders(
   Widget child, {
   TaskRepository? taskRepo,
 }) {
   final apiService = ApiService();
+  final authRepo = _FakeAuthRepository();
+  final authController = AuthController(authRepo)..restoreSession();
   final tRepo = taskRepo ?? TaskRepository(apiService: apiService);
   final stressRepo = StressRepository();
   final prodRepo = ProductivityRepository();
@@ -70,11 +86,13 @@ Widget _wrapWithProviders(
   return MultiProvider(
     providers: [
       Provider<ApiService>.value(value: apiService),
+      Provider<AuthRepository>.value(value: authRepo),
       Provider<TaskRepository>.value(value: tRepo),
       Provider<StressRepository>.value(value: stressRepo),
       Provider<ProductivityRepository>.value(value: prodRepo),
       Provider<FeedbackRepository>.value(value: feedbackRepo),
       Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
+      ChangeNotifierProvider<AuthController>.value(value: authController),
       ChangeNotifierProvider(create: (_) => TaskController(tRepo)),
       ChangeNotifierProvider(
         create: (ctx) =>
@@ -144,15 +162,15 @@ void main() {
 
   group('Welcome Flow', () {
     testWidgets(
-      'WelcomeView opens CogniVoice without auth options',
+      'WelcomeView shows auth entry options',
       (tester) async {
         await tester.pumpWidget(_wrapWithProviders(const WelcomeView()));
         await tester.pumpAndSettle();
 
         expect(find.textContaining('CogniVoice'), findsWidgets);
-        expect(find.text('Open CogniVoice'), findsOneWidget);
-        expect(find.text('Sign In'), findsNothing);
-        expect(find.text('Create Account'), findsNothing);
+        expect(find.text('Sign In'), findsOneWidget);
+        expect(find.text('Create Account'), findsOneWidget);
+        expect(find.text('Open CogniVoice'), findsNothing);
         expect(find.text('Continue as Guest'), findsNothing);
       },
     );
@@ -248,3 +266,5 @@ void main() {
     );
   });
 }
+
+

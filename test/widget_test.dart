@@ -4,13 +4,17 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:cognivoice/app.dart';
+import 'package:cognivoice/data/models/user_model.dart';
+import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
 import 'package:cognivoice/data/repositories/productivity_repository.dart';
 import 'package:cognivoice/data/repositories/stress_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
+import 'package:cognivoice/data/services/token_storage.dart';
 import 'package:cognivoice/features/analytics/controllers/analytics_controller.dart';
+import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:cognivoice/features/profile/controllers/profile_controller.dart';
@@ -24,21 +28,25 @@ void main() {
 
   testWidgets('CogniVoice app smoke test', (WidgetTester tester) async {
     final apiService = ApiService();
+    final authRepo = _FakeAuthRepository();
     final taskRepo = TaskRepository(apiService: apiService);
     final stressRepo = StressRepository();
     final prodRepo = ProductivityRepository();
     final feedbackRepo = FeedbackRepository();
     final dailyPlanRepo = DailyPlanRepository();
+    final authController = AuthController(authRepo);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           Provider<ApiService>.value(value: apiService),
+          Provider<AuthRepository>.value(value: authRepo),
           Provider<TaskRepository>.value(value: taskRepo),
           Provider<StressRepository>.value(value: stressRepo),
           Provider<ProductivityRepository>.value(value: prodRepo),
           Provider<FeedbackRepository>.value(value: feedbackRepo),
           Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
+          ChangeNotifierProvider<AuthController>.value(value: authController),
           ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
           ChangeNotifierProvider(
             create: (context) => DailyPlanController(
@@ -140,6 +148,19 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
   }
 }
 
+class _FakeAuthRepository extends AuthRepository {
+  _FakeAuthRepository() : super(apiService: ApiService(), tokenStorage: TokenStorage(memory: {}));
+
+  @override
+  Future<bool> hasToken() async => false;
+
+  @override
+  Future<UserModel> me() async => throw Exception('unauthenticated');
+
+  @override
+  Future<void> logout() async {}
+}
+
 final Uint8List _transparentImage = Uint8List.fromList(<int>[
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
   0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
@@ -151,3 +172,5 @@ final Uint8List _transparentImage = Uint8List.fromList(<int>[
   0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
   0x42, 0x60, 0x82,
 ]);
+
+

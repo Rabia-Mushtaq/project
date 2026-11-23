@@ -55,7 +55,7 @@ def _is_same_local_day(value, target_date: date) -> bool:
     return parsed.date() == target_date
 
 
-def create_entry(entry_in: DailyTaskEntryCreate) -> DailyTaskEntryResponse:
+def create_entry(entry_in: DailyTaskEntryCreate, user_id: str) -> DailyTaskEntryResponse:
     entry_id = f"entry_{uuid.uuid4().hex[:10]}"
     created_at = datetime.now(timezone.utc).isoformat()
     with get_db_connection() as conn:
@@ -63,12 +63,13 @@ def create_entry(entry_in: DailyTaskEntryCreate) -> DailyTaskEntryResponse:
         cursor.execute(
             """
             INSERT INTO daily_task_entries (
-                entry_id, task_id, entry_date, expected_minutes, actual_minutes,
+                entry_id, user_id, task_id, entry_date, expected_minutes, actual_minutes,
                 completion_percentage, difficulty, parent_task_id, source, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'manual', ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual', ?)
             """,
             (
                 entry_id,
+                user_id,
                 entry_in.task_id,
                 entry_in.entry_date,
                 entry_in.expected_minutes,
@@ -80,39 +81,39 @@ def create_entry(entry_in: DailyTaskEntryCreate) -> DailyTaskEntryResponse:
             ),
         )
         conn.commit()
-    return get_entry_by_id(entry_id)
+    return get_entry_by_id(entry_id, user_id)
 
 
-def get_entry_by_id(entry_id: str) -> Optional[DailyTaskEntryResponse]:
+def get_entry_by_id(entry_id: str, user_id: str) -> Optional[DailyTaskEntryResponse]:
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM daily_task_entries WHERE entry_id = ?", (entry_id,))
+        cursor.execute("SELECT * FROM daily_task_entries WHERE entry_id = ? AND user_id = ?", (entry_id, user_id))
         row = cursor.fetchone()
         return _row_to_response(row) if row else None
 
 
-def list_entries(entry_date: Optional[str] = None) -> List[DailyTaskEntryResponse]:
+def list_entries(user_id: str, entry_date: Optional[str] = None) -> List[DailyTaskEntryResponse]:
     with get_db_connection() as conn:
         cursor = conn.cursor()
         if entry_date:
             cursor.execute(
-                "SELECT * FROM daily_task_entries WHERE entry_date = ? ORDER BY created_at",
-                (entry_date,),
+                "SELECT * FROM daily_task_entries WHERE user_id = ? AND entry_date = ? ORDER BY created_at",
+                (user_id, entry_date),
             )
         else:
-            cursor.execute("SELECT * FROM daily_task_entries ORDER BY entry_date, created_at")
+            cursor.execute("SELECT * FROM daily_task_entries WHERE user_id = ? ORDER BY entry_date, created_at", (user_id,))
         return [_row_to_response(row) for row in cursor.fetchall()]
 
 
-def delete_entry(entry_id: str) -> bool:
+def delete_entry(entry_id: str, user_id: str) -> bool:
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM daily_task_entries WHERE entry_id = ?", (entry_id,))
+        cursor.execute("DELETE FROM daily_task_entries WHERE entry_id = ? AND user_id = ?", (entry_id, user_id))
         conn.commit()
         return cursor.rowcount > 0
 
 
-def sync_entries_from_tasks(entry_date: Optional[str] = None) -> List[DailyTaskEntryResponse]:
+def sync_entries_from_tasks(user_id: str, entry_date: Optional[str] = None) -> List[DailyTaskEntryResponse]:
     target_date = (
         datetime.strptime(entry_date, "%Y-%m-%d").date()
         if entry_date
@@ -122,11 +123,11 @@ def sync_entries_from_tasks(entry_date: Optional[str] = None) -> List[DailyTaskE
 
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM tasks")
+        cursor.execute("SELECT * FROM tasks WHERE user_id = ?", (user_id,))
         task_rows = cursor.fetchall()
 
         cursor.execute(
-            "SELECT * FROM daily_task_entries WHERE entry_date = ?", (date_key,)
+            "SELECT * FROM daily_task_entries WHERE user_id = ? AND entry_date = ?", (user_id, date_key)
         )
         existing = cursor.fetchall()
 
@@ -161,21 +162,22 @@ def sync_entries_from_tasks(entry_date: Optional[str] = None) -> List[DailyTaskE
                     UPDATE daily_task_entries
                     SET expected_minutes = ?, actual_minutes = ?,
                         completion_percentage = ?, difficulty = ?
-                    WHERE entry_id = ?
+                    WHERE entry_id = ? AND user_id = ?
                     """,
-                    (expected, actual, completion, difficulty, existing_derived["entry_id"]),
+                    (expected, actual, completion, difficulty, existing_derived["entry_id"], user_id),
                 )
             else:
                 entry_id = f"entry_{uuid.uuid4().hex[:10]}"
                 cursor.execute(
                     """
                     INSERT INTO daily_task_entries (
-                        entry_id, task_id, entry_date, expected_minutes, actual_minutes,
+                        entry_id, user_id, task_id, entry_date, expected_minutes, actual_minutes,
                         completion_percentage, difficulty, parent_task_id, source, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 'derived', ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 'derived', ?)
                     """,
                     (
                         entry_id,
+                        user_id,
                         task_id,
                         date_key,
                         expected,
@@ -187,4 +189,4 @@ def sync_entries_from_tasks(entry_date: Optional[str] = None) -> List[DailyTaskE
                 )
         conn.commit()
 
-    return list_entries(date_key)
+    return list_entries(user_id, date_key)

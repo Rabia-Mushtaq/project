@@ -2,15 +2,19 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cognivoice/data/models/stress_log_model.dart';
+import 'package:cognivoice/data/models/user_model.dart';
+import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
 import 'package:cognivoice/data/repositories/productivity_repository.dart';
 import 'package:cognivoice/data/repositories/stress_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
+import 'package:cognivoice/data/services/token_storage.dart';
 import 'package:cognivoice/features/analytics/controllers/analytics_controller.dart';
 import 'package:cognivoice/features/analytics/views/analytics_view.dart';
 import 'package:cognivoice/features/analytics/views/history_view.dart';
+import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:cognivoice/features/dashboard/views/dashboard_view.dart';
@@ -128,6 +132,8 @@ void main() {
 
 Widget _buildApp(Widget screen) {
   final apiService = ApiService();
+  final authRepo = _FakeAuthRepository();
+  final authController = AuthController(authRepo)..restoreSession();
   final taskRepo = TaskRepository(apiService: apiService);
   final stressRepo = StressRepository();
   final prodRepo = ProductivityRepository();
@@ -137,11 +143,13 @@ Widget _buildApp(Widget screen) {
   return MultiProvider(
     providers: [
       Provider<ApiService>.value(value: apiService),
+      Provider<AuthRepository>.value(value: authRepo),
       Provider<TaskRepository>.value(value: taskRepo),
       Provider<StressRepository>.value(value: stressRepo),
       Provider<ProductivityRepository>.value(value: prodRepo),
       Provider<FeedbackRepository>.value(value: feedbackRepo),
       Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
+      ChangeNotifierProvider<AuthController>.value(value: authController),
       ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
       ChangeNotifierProvider(
         create: (context) =>
@@ -225,3 +233,15 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
     );
   }
 }
+
+class _FakeAuthRepository extends AuthRepository {
+  _FakeAuthRepository() : super(apiService: ApiService(), tokenStorage: TokenStorage(memory: {'cognivoice_access_token': 'test'}));
+  @override
+  Future<bool> hasToken() async => true;
+  @override
+  Future<UserModel> me() async => UserModel(userId: '1', email: 'test@cognivoice.app', fullName: 'Test User', role: 'user', isActive: true, createdAt: '2026-01-01T00:00:00Z');
+  @override
+  Future<void> logout() async {}
+}
+
+

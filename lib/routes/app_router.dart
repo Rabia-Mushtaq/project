@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../data/models/stress_log_model.dart';
 import '../data/models/task_model.dart';
 import '../features/analytics/views/analytics_view.dart';
 import '../features/analytics/views/history_view.dart';
+import '../features/auth/controllers/auth_controller.dart';
+import '../features/auth/views/login_view.dart';
+import '../features/auth/views/register_view.dart';
 import '../features/dashboard/views/dashboard_view.dart';
 import '../features/interventions/views/breathing_exercise_view.dart';
 import '../features/interventions/views/recommendations_view.dart';
@@ -23,57 +27,74 @@ import '../features/tasks/views/tasks_view.dart';
 import 'app_routes.dart';
 
 class AppRouter {
+  static const _publicRoutes = {
+    AppRoutes.splash, AppRoutes.onboarding, AppRoutes.welcome, AppRoutes.login, AppRoutes.register,
+    AppRoutes.privacyPolicy, AppRoutes.termsConditions,
+  };
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    switch (settings.name) {
+    return MaterialPageRoute(builder: (context) {
+      final auth = context.read<AuthController>();
+      final name = settings.name ?? AppRoutes.splash;
+      final isPublic = _publicRoutes.contains(name);
+      if (auth.status == AuthStatus.unknown) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      if (!isPublic && !auth.isAuthenticated) {
+        return const LoginView();
+      }
+      if ((name == AppRoutes.login || name == AppRoutes.register || name == AppRoutes.welcome) && auth.isAuthenticated) {
+        return const MainShellView();
+      }
+      switch (name) {
       case AppRoutes.splash:
-        return MaterialPageRoute(builder: (_) => const SplashView());
+        return const SplashView();
       case AppRoutes.onboarding:
-        return MaterialPageRoute(builder: (_) => const OnboardingView());
+        return const OnboardingView();
       case AppRoutes.welcome:
-        return MaterialPageRoute(builder: (_) => const WelcomeView());
+        return const WelcomeView();
+      case AppRoutes.login:
+        return const LoginView();
+      case AppRoutes.register:
+        return const RegisterView();
       case AppRoutes.mainShell:
-        return MaterialPageRoute(builder: (_) => const MainShellView());
+        return const MainShellView();
       case AppRoutes.dashboard:
-        return MaterialPageRoute(builder: (_) => const DashboardView());
+        return const DashboardView();
       case AppRoutes.voiceRecording:
-        return MaterialPageRoute(builder: (_) => const VoiceRecordingView());
+        return const VoiceRecordingView();
       case AppRoutes.pss4Survey:
-        return MaterialPageRoute(builder: (_) => const Pss4SurveyView());
+        return const Pss4SurveyView();
       case AppRoutes.assessmentResult:
         final log = settings.arguments as StressLogModel?;
-        return MaterialPageRoute(builder: (_) => AssessmentResultView(log: log));
+        return AssessmentResultView(log: log);
       case AppRoutes.tasks:
-        return MaterialPageRoute(builder: (_) => const TasksView());
+        return const TasksView();
       case AppRoutes.taskDetail:
-        final task = settings.arguments as TaskModel?;
-        return MaterialPageRoute(builder: (_) => TaskDetailView(task: task));
       case AppRoutes.focusTimer:
         final task = settings.arguments as TaskModel?;
-        return MaterialPageRoute(builder: (_) => TaskDetailView(task: task));
+        return TaskDetailView(task: task);
       case AppRoutes.analytics:
-        return MaterialPageRoute(builder: (_) => const AnalyticsView());
+        return const AnalyticsView();
       case AppRoutes.history:
-        return MaterialPageRoute(builder: (_) => const HistoryView());
+        return const HistoryView();
       case AppRoutes.recommendations:
-        return MaterialPageRoute(builder: (_) => const RecommendationsView());
+        return const RecommendationsView();
       case AppRoutes.breathingExercise:
-        return MaterialPageRoute(builder: (_) => const BreathingExerciseView());
+        return const BreathingExerciseView();
       case AppRoutes.profile:
-        return MaterialPageRoute(builder: (_) => const ProfileView());
+        return const ProfileView();
       case AppRoutes.feedback:
-        return MaterialPageRoute(builder: (_) => const FeedbackView());
+        return const FeedbackView();
       case AppRoutes.settings:
-        return MaterialPageRoute(builder: (_) => const SettingsView());
+        return const SettingsView();
       case AppRoutes.privacyPolicy:
-        return MaterialPageRoute(builder: (_) => const PrivacyPolicyView());
+        return const PrivacyPolicyView();
       case AppRoutes.termsConditions:
-        return MaterialPageRoute(builder: (_) => const TermsConditionsView());
+        return const TermsConditionsView();
       default:
-        return MaterialPageRoute(
-          builder: (_) => Scaffold(
-            body: Center(child: Text('No route defined for ${settings.name}')),
-          ),
-        );
-    }
+        return Scaffold(body: Center(child: Text('No route: $name')));
+      }
+    });
   }
 }

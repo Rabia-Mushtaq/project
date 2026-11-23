@@ -1,27 +1,22 @@
 import '../models/feedback_model.dart';
+import '../services/api_service.dart';
 
 class FeedbackRepository {
-  final List<FeedbackModel> _feedbacks = [
-    FeedbackModel(
-      feedId: 'fb_001',
-      rating: 5,
-      description: 'Accurately detected vocal tension when I was rushing between classes.',
-      accuracyMatch: true,
-      category: 'Prediction Accuracy',
-      createdAt: DateTime.now().subtract(const Duration(days: 2)),
-    ),
-    FeedbackModel(
-      feedId: 'fb_002',
-      rating: 4,
-      description: 'The 4-7-8 breathing circle animation was very calming and effective.',
-      accuracyMatch: true,
-      category: 'Coping Interventions',
-      createdAt: DateTime.now().subtract(const Duration(days: 4)),
-    ),
-  ];
+  final List<FeedbackModel> _feedbacks = [];
+  final ApiService? _apiService;
+
+  FeedbackRepository({ApiService? apiService}) : _apiService = apiService; // ignore: prefer_initializing_formals
 
   Future<List<FeedbackModel>> getFeedbacks() async {
-    await Future.delayed(const Duration(milliseconds: 200));
+    final api = _apiService;
+    if (api != null) {
+      try {
+        final data = await api.getFeedback();
+        _feedbacks
+          ..clear()
+          ..addAll(data.map(_fromApi));
+      } catch (_) {}
+    }
     return List<FeedbackModel>.from(_feedbacks);
   }
 
@@ -31,8 +26,7 @@ class FeedbackRepository {
     required bool accuracyMatch,
     required String category,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    final newFb = FeedbackModel(
+    final local = FeedbackModel(
       feedId: 'fb_${DateTime.now().millisecondsSinceEpoch}',
       rating: rating,
       description: description,
@@ -40,7 +34,29 @@ class FeedbackRepository {
       category: category,
       createdAt: DateTime.now(),
     );
-    _feedbacks.insert(0, newFb);
-    return newFb;
+    final api = _apiService;
+    if (api != null) {
+      try {
+        final saved = _fromApi(await api.createFeedback({
+          'rating': rating,
+          'description': description,
+          'accuracy_match': accuracyMatch,
+          'category': category,
+        }));
+        _feedbacks.insert(0, saved);
+        return saved;
+      } catch (_) {}
+    }
+    _feedbacks.insert(0, local);
+    return local;
   }
+
+  FeedbackModel _fromApi(Map<String, dynamic> json) => FeedbackModel(
+        feedId: json['feed_id'] as String,
+        rating: json['rating'] as int,
+        description: json['description'] as String? ?? '',
+        accuracyMatch: json['accuracy_match'] as bool? ?? false,
+        category: json['category'] as String? ?? 'General',
+        createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+      );
 }

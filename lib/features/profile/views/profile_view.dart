@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../routes/app_routes.dart';
+import '../../auth/controllers/auth_controller.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/profile_controller.dart';
 
@@ -56,24 +57,19 @@ class ProfileView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppDimensions.md),
-                    Text(
-                      'Unabia Sahar',
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Lead Researcher (BSCS)',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.primaryLight),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'ID: Cosc232101011',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'unabia.sahar@kfueit.edu.pk',
-                      style: theme.textTheme.bodySmall,
+                    Consumer<AuthController>(
+                      builder: (context, auth, child) {
+                        final user = auth.user;
+                        return Column(
+                          children: [
+                            Text(user?.fullName ?? 'CogniVoice User', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            Text(user?.role ?? 'user', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.primaryLight)),
+                            const SizedBox(height: 4),
+                            Text(user?.email ?? '', style: theme.textTheme.bodySmall),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),

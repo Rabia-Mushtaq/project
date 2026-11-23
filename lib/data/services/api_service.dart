@@ -4,11 +4,65 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/api_constants.dart';
 import '../models/task_model.dart';
+import 'token_storage.dart';
 
 class ApiService {
   final http.Client _client;
+  final TokenStorage _tokenStorage;
 
-  ApiService({http.Client? client}) : _client = client ?? http.Client();
+  ApiService({http.Client? client, TokenStorage? tokenStorage})
+      : _client = client ?? http.Client(),
+        _tokenStorage = tokenStorage ?? TokenStorage();
+
+  Future<Map<String, String>> _headers({bool json = false, bool auth = true}) async {
+    final headers = <String, String>{};
+    if (json) headers['Content-Type'] = 'application/json';
+    if (auth) {
+      final token = await _tokenStorage.getAccessToken();
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+    }
+    return headers;
+  }
+
+  Future<http.Response> _authedGet(Uri uri) async {
+    var res = await _client.get(uri, headers: await _headers()).timeout(const Duration(seconds: 8));
+    if (res.statusCode == 401 && await _refreshToken()) {
+      res = await _client.get(uri, headers: await _headers()).timeout(const Duration(seconds: 8));
+    }
+    return res;
+  }
+
+  Future<http.Response> _authedSend(Future<http.Response> Function(Map<String, String> headers) send) async {
+    var res = await send(await _headers(json: true)).timeout(const Duration(seconds: 8));
+    if (res.statusCode == 401 && await _refreshToken()) {
+      res = await send(await _headers(json: true)).timeout(const Duration(seconds: 8));
+    }
+    return res;
+  }
+
+  Future<bool> _refreshToken() async {
+    final refresh = await _tokenStorage.getRefreshToken();
+    if (refresh == null || refresh.isEmpty) return false;
+    try {
+      final res = await _client
+          .post(ApiConstants.authRefreshUri,
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({'refresh_token': refresh}))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        await _tokenStorage.saveTokens(
+          accessToken: data['access_token'] as String,
+          refreshToken: refresh,
+        );
+        return true;
+      }
+    } catch (_) {}
+    await _tokenStorage.clear();
+    return false;
+  }
 
   Future<bool> isBackendAvailable() async {
     try {
@@ -19,31 +73,82 @@ class ApiService {
     }
   }
 
-  // --- Task Operations ---
+  // --- Auth ---
+  Future<Map<String, dynamic>> register({
+    required String email,
+    required String password,
+    required String fullName,
+    String role = 'user',
+    String? studentId,
+  }) async {
+    final res = await _client
+        .post(ApiConstants.authRegisterUri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'email': email,
+              'password': password,
+              'full_name': fullName,
+              'role': role,
+              'student_id': studentId,
+            }))
+        .timeout(const Duration(seconds: 8));
+    if (res.statusCode == 201) return jsonDecode(res.body) as Map<String, dynamic>;
+    throw Exception(_err(res, 'Registration failed'));
+  }
 
+  Future<Map<String, dynamic>> login({required String email, required String password}) async {
+    final res = await _client
+        .post(ApiConstants.authLoginUri,
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: {'username': email, 'password': password})
+        .timeout(const Duration(seconds: 8));
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      await _tokenStorage.saveTokens(
+        accessToken: data['access_token'] as String,
+        refreshToken: data['refresh_token'] as String,
+      );
+      return data;
+    }
+    throw Exception(_err(res, 'Login failed'));
+  }
+
+  Future<Map<String, dynamic>> me() async {
+    final res = await _authedGet(ApiConstants.authMeUri);
+    if (res.statusCode == 200) return jsonDecode(res.body) as Map<String, dynamic>;
+    throw Exception(_err(res, 'Failed to load user'));
+  }
+
+  Future<void> logout() async {
+    final refresh = await _tokenStorage.getRefreshToken();
+    try {
+      if (refresh != null) {
+        await _client.post(ApiConstants.authLogoutUri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'refresh_token': refresh}));
+      }
+    } catch (_) {}
+    await _tokenStorage.clear();
+  }
+
+  // --- Task Operations ---
   Future<List<TaskModel>> getTasks({String? status, String? priority}) async {
     final queryParams = <String, String>{};
     if (status != null && status.isNotEmpty) queryParams['status'] = status;
     if (priority != null && priority.isNotEmpty) queryParams['priority'] = priority;
-
     final uri = ApiConstants.tasksUri.replace(queryParameters: queryParams.isEmpty ? null : queryParams);
-    final response = await _client.get(uri).timeout(const Duration(seconds: 5));
-
+    final response = await _authedGet(uri);
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
       return data.map((json) => TaskModel.fromJson(json as Map<String, dynamic>)).toList();
-    } else {
-      throw Exception('Failed to load tasks from backend (${response.statusCode}): ${response.body}');
     }
+    throw Exception(_err(response, 'Failed to load tasks'));
   }
 
   Future<TaskModel> getTask(String taskId) async {
-    final response = await _client.get(ApiConstants.taskUri(taskId)).timeout(const Duration(seconds: 5));
-    if (response.statusCode == 200) {
-      return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-    } else {
-      throw Exception('Failed to get task $taskId (${response.statusCode})');
-    }
+    final response = await _authedGet(ApiConstants.taskUri(taskId));
+    if (response.statusCode == 200) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    throw Exception(_err(response, 'Failed to get task'));
   }
 
   Future<TaskModel> createTask({
@@ -55,149 +160,120 @@ class ApiService {
     int estimatedMinutes = 60,
   }) async {
     final body = jsonEncode({
-      'title': title,
-      'description': description,
-      'priority': priority,
-      'due_date': dueDate?.toIso8601String(),
-      'difficulty_weight': difficultyWeight,
+      'title': title, 'description': description, 'priority': priority,
+      'due_date': dueDate?.toIso8601String(), 'difficulty_weight': difficultyWeight,
       'estimated_minutes': estimatedMinutes,
     });
-
-    final response = await _client.post(
-      ApiConstants.tasksUri,
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    ).timeout(const Duration(seconds: 5));
-
-    if (response.statusCode == 201) {
-      return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-    } else {
-      throw Exception('Failed to create task on backend (${response.statusCode}): ${response.body}');
-    }
+    final response = await _authedSend((h) => _client.post(ApiConstants.tasksUri, headers: h, body: body));
+    if (response.statusCode == 201) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    throw Exception(_err(response, 'Failed to create task'));
   }
 
   Future<TaskModel> updateTask(TaskModel task) async {
     final body = jsonEncode({
-      'title': task.title,
-      'description': task.description,
-      'priority': task.priority,
-      'status': task.isCompleted ? 'completed' : 'pending',
-      'due_date': task.dueDate?.toIso8601String(),
-      'elapsed_seconds': task.elapsedSeconds,
-      'difficulty_weight': task.difficultyWeight,
+      'title': task.title, 'description': task.description, 'priority': task.priority,
+      'status': task.isCompleted ? 'completed' : 'pending', 'due_date': task.dueDate?.toIso8601String(),
+      'elapsed_seconds': task.elapsedSeconds, 'difficulty_weight': task.difficultyWeight,
       'timer_started_at': task.timerStartedAt?.toUtc().toIso8601String(),
-      'velocity_score': task.velocityScore,
-      'estimated_minutes': task.estimatedMinutes,
+      'velocity_score': task.velocityScore, 'estimated_minutes': task.estimatedMinutes,
     });
-
-    final response = await _client.put(
-      ApiConstants.taskUri(task.taskId),
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    ).timeout(const Duration(seconds: 5));
-
-    if (response.statusCode == 200) {
-      return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-    } else {
-      throw Exception('Failed to update task ${task.taskId} (${response.statusCode}): ${response.body}');
-    }
+    final response = await _authedSend((h) => _client.put(ApiConstants.taskUri(task.taskId), headers: h, body: body));
+    if (response.statusCode == 200) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    throw Exception(_err(response, 'Failed to update task'));
   }
 
   Future<void> deleteTask(String taskId) async {
-    final response = await _client.delete(ApiConstants.taskUri(taskId)).timeout(const Duration(seconds: 5));
-    if (response.statusCode != 200) {
-      throw Exception('Failed to delete task $taskId (${response.statusCode})');
+    var response = await _client.delete(ApiConstants.taskUri(taskId), headers: await _headers()).timeout(const Duration(seconds: 8));
+    if (response.statusCode == 401 && await _refreshToken()) {
+      response = await _client.delete(ApiConstants.taskUri(taskId), headers: await _headers()).timeout(const Duration(seconds: 8));
     }
+    if (response.statusCode != 200) throw Exception(_err(response, 'Failed to delete task'));
   }
 
   Future<TaskModel> toggleComplete(String taskId) async {
-    final response = await _client.patch(
-      ApiConstants.taskCompleteUri(taskId),
-    ).timeout(const Duration(seconds: 5));
-
-    if (response.statusCode == 200) {
-      return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-    } else {
-      throw Exception('Failed to toggle task completion (${response.statusCode})');
-    }
+    final response = await _authedSend((h) => _client.patch(ApiConstants.taskCompleteUri(taskId), headers: h));
+    if (response.statusCode == 200) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    throw Exception(_err(response, 'Failed to toggle task'));
   }
 
   Future<TaskModel> saveTimerState({
-    required String taskId,
-    required int elapsedSeconds,
-    DateTime? timerStartedAt,
-    double? velocityScore,
-    bool complete = false,
+    required String taskId, required int elapsedSeconds, DateTime? timerStartedAt, double? velocityScore, bool complete = false,
   }) async {
     final body = jsonEncode({
-      'elapsed_seconds': elapsedSeconds,
-      'timer_started_at': timerStartedAt?.toUtc().toIso8601String(),
-      'velocity_score': velocityScore,
-      'complete': complete,
+      'elapsed_seconds': elapsedSeconds, 'timer_started_at': timerStartedAt?.toUtc().toIso8601String(),
+      'velocity_score': velocityScore, 'complete': complete,
     });
-
-    final response = await _client.post(
-      ApiConstants.taskTimerUri(taskId),
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    ).timeout(const Duration(seconds: 5));
-
-    if (response.statusCode == 200) {
-      return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-    } else {
-      throw Exception('Failed to save timer state (${response.statusCode}): ${response.body}');
-    }
+    final response = await _authedSend((h) => _client.post(ApiConstants.taskTimerUri(taskId), headers: h, body: body));
+    if (response.statusCode == 200) return TaskModel.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    throw Exception(_err(response, 'Failed to save timer'));
   }
 
-  // --- Dashboard Operations ---
-
   Future<Map<String, dynamic>> getDashboard() async {
-    final response = await _client.get(ApiConstants.dashboardUri).timeout(const Duration(seconds: 5));
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
-    } else {
-      throw Exception('Failed to fetch dashboard stats (${response.statusCode}): ${response.body}');
-    }
+    final response = await _authedGet(ApiConstants.dashboardUri);
+    if (response.statusCode == 200) return jsonDecode(response.body) as Map<String, dynamic>;
+    throw Exception(_err(response, 'Failed to fetch dashboard'));
+  }
+
+  // --- Stress Logs / Feedback ---
+  Future<List<Map<String, dynamic>>> getStressLogs() async {
+    final res = await _authedGet(ApiConstants.stressLogsUri);
+    if (res.statusCode == 200) return (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
+    throw Exception(_err(res, 'Failed to load stress logs'));
+  }
+
+  Future<Map<String, dynamic>> createStressLog(Map<String, dynamic> body) async {
+    final res = await _authedSend((h) => _client.post(ApiConstants.stressLogsUri, headers: h, body: jsonEncode(body)));
+    if (res.statusCode == 201) return jsonDecode(res.body) as Map<String, dynamic>;
+    throw Exception(_err(res, 'Failed to save stress log'));
+  }
+
+  Future<List<Map<String, dynamic>>> getFeedback() async {
+    final res = await _authedGet(ApiConstants.feedbackUri);
+    if (res.statusCode == 200) return (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
+    throw Exception(_err(res, 'Failed to load feedback'));
+  }
+
+  Future<Map<String, dynamic>> createFeedback(Map<String, dynamic> body) async {
+    final res = await _authedSend((h) => _client.post(ApiConstants.feedbackUri, headers: h, body: jsonEncode(body)));
+    if (res.statusCode == 201) return jsonDecode(res.body) as Map<String, dynamic>;
+    throw Exception(_err(res, 'Failed to submit feedback'));
   }
 
   // --- Stress Prediction (Audio Upload) ---
-
   Future<Map<String, dynamic>> predictStress({
-    String? audioFilePath,
-    Uint8List? audioBytes,
-    String filename = 'audio_sample.wav',
+    String? audioFilePath, Uint8List? audioBytes, String filename = 'audio_sample.wav',
   }) async {
-    final request = http.MultipartRequest('POST', ApiConstants.predictStressUri);
-
-    if (audioFilePath != null && audioFilePath.isNotEmpty) {
-      final file = File(audioFilePath);
-      if (!await file.exists()) {
-        throw Exception('Audio file not found at $audioFilePath');
+    Future<http.StreamedResponse> send() async {
+      final request = http.MultipartRequest('POST', ApiConstants.predictStressUri);
+      final token = await _tokenStorage.getAccessToken();
+      if (token != null) request.headers['Authorization'] = 'Bearer $token';
+      if (audioFilePath != null && audioFilePath.isNotEmpty) {
+        final file = File(audioFilePath);
+        if (!await file.exists()) throw Exception('Audio file not found at $audioFilePath');
+        request.files.add(http.MultipartFile.fromBytes('file', await file.readAsBytes(), filename: filename));
+      } else if (audioBytes != null && audioBytes.isNotEmpty) {
+        request.files.add(http.MultipartFile.fromBytes('file', audioBytes, filename: filename));
+      } else {
+        throw Exception('No audio source provided for stress prediction');
       }
-      final bytes = await file.readAsBytes();
-      request.files.add(http.MultipartFile.fromBytes(
-        'file',
-        bytes,
-        filename: filename,
-      ));
-    } else if (audioBytes != null && audioBytes.isNotEmpty) {
-      request.files.add(http.MultipartFile.fromBytes(
-        'file',
-        audioBytes,
-        filename: filename,
-      ));
-    } else {
-      throw Exception('No audio source provided for stress prediction');
+      return request.send().timeout(const Duration(seconds: 30));
     }
 
-    final streamedResponse = await request.send().timeout(const Duration(seconds: 30));
-    final response = await http.Response.fromStream(streamedResponse);
-
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
-    } else {
-      throw Exception('Stress prediction failed (${response.statusCode}): ${response.body}');
+    var streamed = await send();
+    var response = await http.Response.fromStream(streamed);
+    if (response.statusCode == 401 && await _refreshToken()) {
+      streamed = await send();
+      response = await http.Response.fromStream(streamed);
     }
+    if (response.statusCode == 200) return jsonDecode(response.body) as Map<String, dynamic>;
+    throw Exception(_err(response, 'Stress prediction failed'));
+  }
+
+  String _err(http.Response res, String fallback) {
+    try {
+      final data = jsonDecode(res.body);
+      if (data is Map && data['detail'] != null) return data['detail'].toString();
+    } catch (_) {}
+    return '$fallback (${res.statusCode})';
   }
 }
-

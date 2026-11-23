@@ -10,8 +10,38 @@ def init_db():
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
         cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                user_id TEXT PRIMARY KEY,
+                email TEXT UNIQUE NOT NULL,
+                full_name TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                student_id TEXT,
+                is_active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS refresh_tokens (
+                token_id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                token_hash TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                revoked_at TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(user_id)
+            )
+        """)
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens(user_id)"
+        )
+
+        cursor.execute("""
             CREATE TABLE IF NOT EXISTS tasks (
                 task_id TEXT PRIMARY KEY,
+                user_id TEXT,
                 title TEXT NOT NULL,
                 description TEXT DEFAULT '',
                 priority TEXT NOT NULL DEFAULT 'Medium',
@@ -23,24 +53,33 @@ def init_db():
                 difficulty_weight INTEGER DEFAULT 2,
                 timer_started_at TEXT,
                 velocity_score REAL DEFAULT 0,
-                estimated_minutes INTEGER DEFAULT 60
+                estimated_minutes INTEGER DEFAULT 60,
+                updated_at TEXT
             )
         """)
 
-        # Guarded migration for databases created before timer tracking existed.
-        existing_columns = {
+        # Guarded migrations for existing databases.
+        task_columns = {
             row[1] for row in cursor.execute("PRAGMA table_info(tasks)").fetchall()
         }
-        if "timer_started_at" not in existing_columns:
+        if "timer_started_at" not in task_columns:
             cursor.execute("ALTER TABLE tasks ADD COLUMN timer_started_at TEXT")
-        if "velocity_score" not in existing_columns:
+        if "velocity_score" not in task_columns:
             cursor.execute("ALTER TABLE tasks ADD COLUMN velocity_score REAL DEFAULT 0")
-        if "estimated_minutes" not in existing_columns:
+        if "estimated_minutes" not in task_columns:
             cursor.execute("ALTER TABLE tasks ADD COLUMN estimated_minutes INTEGER DEFAULT 60")
+        if "user_id" not in task_columns:
+            cursor.execute("ALTER TABLE tasks ADD COLUMN user_id TEXT")
+        if "updated_at" not in task_columns:
+            cursor.execute("ALTER TABLE tasks ADD COLUMN updated_at TEXT")
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id)"
+        )
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS daily_task_entries (
                 entry_id TEXT PRIMARY KEY,
+                user_id TEXT,
                 task_id TEXT,
                 entry_date TEXT NOT NULL,
                 expected_minutes REAL NOT NULL,
@@ -52,9 +91,65 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
+        daily_columns = {
+            row[1] for row in cursor.execute("PRAGMA table_info(daily_task_entries)").fetchall()
+        }
+        if "user_id" not in daily_columns:
+            cursor.execute("ALTER TABLE daily_task_entries ADD COLUMN user_id TEXT")
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_daily_entries_date ON daily_task_entries(entry_date)"
         )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_daily_entries_user_id ON daily_task_entries(user_id)"
+        )
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS stress_logs (
+                stress_id TEXT PRIMARY KEY,
+                user_id TEXT,
+                stress_label TEXT NOT NULL,
+                confidence_score REAL NOT NULL,
+                recorded_at TEXT NOT NULL,
+                model_name TEXT,
+                audio_duration_seconds REAL,
+                jitter_val REAL,
+                shimmer_val REAL,
+                pitch_f0 REAL,
+                transcript TEXT,
+                pss4_score INTEGER,
+                task_id TEXT,
+                task_title TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        stress_columns = {
+            row[1] for row in cursor.execute("PRAGMA table_info(stress_logs)").fetchall()
+        }
+        if "user_id" not in stress_columns:
+            cursor.execute("ALTER TABLE stress_logs ADD COLUMN user_id TEXT")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_stress_logs_recorded_at ON stress_logs(recorded_at DESC)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_stress_logs_user_id ON stress_logs(user_id)")
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS feedbacks (
+                feed_id TEXT PRIMARY KEY,
+                user_id TEXT,
+                rating INTEGER NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                accuracy_match INTEGER NOT NULL DEFAULT 0,
+                category TEXT NOT NULL DEFAULT 'General',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        feedback_columns = {
+            row[1] for row in cursor.execute("PRAGMA table_info(feedbacks)").fetchall()
+        }
+        if "user_id" not in feedback_columns:
+            cursor.execute("ALTER TABLE feedbacks ADD COLUMN user_id TEXT")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedbacks_created_at ON feedbacks(created_at DESC)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedbacks_user_id ON feedbacks(user_id)")
 
         conn.commit()
     _db_initialized = True

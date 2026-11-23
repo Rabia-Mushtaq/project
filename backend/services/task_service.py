@@ -23,28 +23,28 @@ def _row_to_response(row) -> TaskResponse:
         estimated_minutes=est,
     )
 
-def create_task(task_in: TaskCreate) -> TaskResponse:
+def create_task(task_in: TaskCreate, user_id: str) -> TaskResponse:
     task_id = f"task_{uuid.uuid4().hex[:10]}"
     created_at = datetime.now(timezone.utc).isoformat()
     priority = task_in.priority if task_in.priority in ["Low", "Medium", "High"] else "Medium"
     estimated_minutes = task_in.estimated_minutes if task_in.estimated_minutes is not None else 60
-    
+
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
-            INSERT INTO tasks (task_id, title, description, priority, status, due_date, created_at, elapsed_seconds, difficulty_weight, estimated_minutes)
-            VALUES (?, ?, ?, ?, 'pending', ?, ?, 0, ?, ?)
+            INSERT INTO tasks (task_id, user_id, title, description, priority, status, due_date, created_at, elapsed_seconds, difficulty_weight, estimated_minutes, updated_at)
+            VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, 0, ?, ?, ?)
             """,
-            (task_id, task_in.title, task_in.description or "", priority, task_in.due_date, created_at, task_in.difficulty_weight or 2, estimated_minutes)
+            (task_id, user_id, task_in.title, task_in.description or "", priority, task_in.due_date, created_at, task_in.difficulty_weight or 2, estimated_minutes, created_at)
         )
         conn.commit()
 
-    return get_task_by_id(task_id)
+    return get_task_by_id(task_id, user_id)
 
-def get_tasks(status: Optional[str] = None, priority: Optional[str] = None) -> List[TaskResponse]:
-    query = "SELECT * FROM tasks WHERE 1=1"
-    params = []
+def get_tasks(user_id: str, status: Optional[str] = None, priority: Optional[str] = None) -> List[TaskResponse]:
+    query = "SELECT * FROM tasks WHERE user_id = ?"
+    params = [user_id]
 
     if status and status.lower() != "all":
         query += " AND status = ?"
@@ -62,17 +62,17 @@ def get_tasks(status: Optional[str] = None, priority: Optional[str] = None) -> L
         rows = cursor.fetchall()
         return [_row_to_response(row) for row in rows]
 
-def get_task_by_id(task_id: str) -> Optional[TaskResponse]:
+def get_task_by_id(task_id: str, user_id: str) -> Optional[TaskResponse]:
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,))
+        cursor.execute("SELECT * FROM tasks WHERE task_id = ? AND user_id = ?", (task_id, user_id))
         row = cursor.fetchone()
         if not row:
             return None
         return _row_to_response(row)
 
-def update_task(task_id: str, task_in: TaskUpdate) -> Optional[TaskResponse]:
-    existing = get_task_by_id(task_id)
+def update_task(task_id: str, task_in: TaskUpdate, user_id: str) -> Optional[TaskResponse]:
+    existing = get_task_by_id(task_id, user_id)
     if not existing:
         return None
 
@@ -123,45 +123,48 @@ def update_task(task_id: str, task_in: TaskUpdate) -> Optional[TaskResponse]:
     if not updates:
         return existing
 
-    params.append(task_id)
-    sql = f"UPDATE tasks SET {', '.join(updates)} WHERE task_id = ?"
+    updates.append("updated_at = ?")
+    params.append(datetime.now(timezone.utc).isoformat())
+    params.extend([task_id, user_id])
+    sql = f"UPDATE tasks SET {', '.join(updates)} WHERE task_id = ? AND user_id = ?"
 
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(sql, params)
         conn.commit()
 
-    return get_task_by_id(task_id)
+    return get_task_by_id(task_id, user_id)
 
-def delete_task(task_id: str) -> bool:
+def delete_task(task_id: str, user_id: str) -> bool:
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM tasks WHERE task_id = ?", (task_id,))
+        cursor.execute("DELETE FROM tasks WHERE task_id = ? AND user_id = ?", (task_id, user_id))
         conn.commit()
         return cursor.rowcount > 0
 
-def toggle_complete_task(task_id: str) -> Optional[TaskResponse]:
-    existing = get_task_by_id(task_id)
+def toggle_complete_task(task_id: str, user_id: str) -> Optional[TaskResponse]:
+    existing = get_task_by_id(task_id, user_id)
     if not existing:
         return None
 
     new_status = "pending" if existing.status == "completed" else "completed"
     completed_at = datetime.now(timezone.utc).isoformat() if new_status == "completed" else None
+    now = datetime.now(timezone.utc).isoformat()
 
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "UPDATE tasks SET status = ?, completed_at = ? WHERE task_id = ?",
-            (new_status, completed_at, task_id)
+            "UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? WHERE task_id = ? AND user_id = ?",
+            (new_status, completed_at, now, task_id, user_id)
         )
         conn.commit()
 
-    return get_task_by_id(task_id)
+    return get_task_by_id(task_id, user_id)
 
 
-def update_timer_state(task_id: str, timer_in: TimerUpdate) -> Optional[TaskResponse]:
+def update_timer_state(task_id: str, timer_in: TimerUpdate, user_id: str) -> Optional[TaskResponse]:
     """Persists timer progress and optionally completes the task."""
-    existing = get_task_by_id(task_id)
+    existing = get_task_by_id(task_id, user_id)
     if not existing:
         return None
 
@@ -169,8 +172,9 @@ def update_timer_state(task_id: str, timer_in: TimerUpdate) -> Optional[TaskResp
         "elapsed_seconds = ?",
         "timer_started_at = ?",
         "velocity_score = ?",
+        "updated_at = ?",
     ]
-    params = [timer_in.elapsed_seconds, timer_in.timer_started_at, timer_in.velocity_score]
+    params = [timer_in.elapsed_seconds, timer_in.timer_started_at, timer_in.velocity_score, datetime.now(timezone.utc).isoformat()]
 
     if timer_in.complete:
         updates.append("status = ?")
@@ -179,13 +183,13 @@ def update_timer_state(task_id: str, timer_in: TimerUpdate) -> Optional[TaskResp
             updates.append("completed_at = ?")
             params.append(datetime.now(timezone.utc).isoformat())
 
-    params.append(task_id)
-    sql = f"UPDATE tasks SET {', '.join(updates)} WHERE task_id = ?"
+    params.extend([task_id, user_id])
+    sql = f"UPDATE tasks SET {', '.join(updates)} WHERE task_id = ? AND user_id = ?"
 
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(sql, params)
         conn.commit()
 
-    return get_task_by_id(task_id)
+    return get_task_by_id(task_id, user_id)
 

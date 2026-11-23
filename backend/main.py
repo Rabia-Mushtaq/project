@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import CORS_ORIGINS
 from backend.database import init_db
 from backend.services.stress_model import get_classifier
-from backend.routers import tasks, stress, dashboard, daily_entries
+from backend.routers import auth, daily_entries, dashboard, feedback, stress, stress_logs, tasks
 
 logging.basicConfig(
     level=logging.INFO,
@@ -50,8 +50,11 @@ app.add_middleware(
 )
 
 # Register routers
+app.include_router(auth.router)
 app.include_router(tasks.router)
 app.include_router(stress.router)
+app.include_router(stress_logs.router)
+app.include_router(feedback.router)
 app.include_router(dashboard.router)
 app.include_router(daily_entries.router)
 

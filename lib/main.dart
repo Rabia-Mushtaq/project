@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'data/repositories/auth_repository.dart';
 import 'data/repositories/daily_plan_repository.dart';
 import 'data/repositories/feedback_repository.dart';
 import 'data/repositories/productivity_repository.dart';
@@ -10,6 +11,7 @@ import 'data/repositories/stress_repository.dart';
 import 'data/repositories/task_repository.dart';
 import 'data/services/api_service.dart';
 import 'features/analytics/controllers/analytics_controller.dart';
+import 'features/auth/controllers/auth_controller.dart';
 import 'features/dashboard/controllers/daily_plan_controller.dart';
 import 'features/dashboard/controllers/dashboard_controller.dart';
 import 'features/profile/controllers/profile_controller.dart';
@@ -24,34 +26,30 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Instantiate API service
   final apiService = ApiService();
-
-  // Instantiate repositories with backend integration
+  final authRepo = AuthRepository(apiService: apiService);
   final taskRepo = TaskRepository(apiService: apiService);
-  final stressRepo = StressRepository();
+  final stressRepo = StressRepository(apiService: apiService);
   final prodRepo = ProductivityRepository();
-  final feedbackRepo = FeedbackRepository();
+  final feedbackRepo = FeedbackRepository(apiService: apiService);
   final dailyPlanRepo = DailyPlanRepository();
+  final authController = AuthController(authRepo);
+  await authController.restoreSession();
 
   runApp(
     MultiProvider(
       providers: [
-        // Services & Repositories
         Provider<ApiService>.value(value: apiService),
+        Provider<AuthRepository>.value(value: authRepo),
         Provider<TaskRepository>.value(value: taskRepo),
         Provider<StressRepository>.value(value: stressRepo),
         Provider<ProductivityRepository>.value(value: prodRepo),
         Provider<FeedbackRepository>.value(value: feedbackRepo),
         Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
-
-        // Controllers
+        ChangeNotifierProvider<AuthController>.value(value: authController),
         ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
         ChangeNotifierProvider(
-          create: (context) => DailyPlanController(
-            dailyPlanRepo,
-            context.read<TaskController>(),
-          ),
+          create: (context) => DailyPlanController(dailyPlanRepo, context.read<TaskController>()),
         ),
         ChangeNotifierProvider(
           create: (context) => StressAssessmentController(
@@ -69,10 +67,7 @@ void main() async {
             dailyPlanController: context.read<DailyPlanController>(),
           ),
         ),
-        ChangeNotifierProvider(
-          create: (_) =>
-              AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo),
-        ),
+        ChangeNotifierProvider(create: (_) => AnalyticsController(stressRepo: stressRepo, prodRepo: prodRepo)),
         ChangeNotifierProvider(create: (_) => ProfileController(feedbackRepo)),
       ],
       child: const CogniVoiceApp(),

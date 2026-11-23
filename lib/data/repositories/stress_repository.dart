@@ -1,16 +1,68 @@
 import 'dart:math';
-import '../mock/mock_stress_data.dart';
 import '../models/acoustic_feature_model.dart';
 import '../models/stress_log_model.dart';
 import '../models/survey_model.dart';
+import '../services/api_service.dart';
 
 class StressRepository {
-  final List<StressLogModel> _logs = List.from(mockStressLogs);
+  final List<StressLogModel> _logs = [];
+  final ApiService? _apiService;
+
+  StressRepository({ApiService? apiService}) : _apiService = apiService; // ignore: prefer_initializing_formals
 
   Future<List<StressLogModel>> getStressLogs() async {
-    await Future.delayed(const Duration(milliseconds: 250));
+    final api = _apiService;
+    if (api != null) {
+      try {
+        final data = await api.getStressLogs();
+        _logs
+          ..clear()
+          ..addAll(data.map(_fromApi));
+        return List<StressLogModel>.from(_logs);
+      } catch (_) {}
+    }
     return List<StressLogModel>.from(_logs);
   }
+
+  Future<StressLogModel> saveStressLog(StressLogModel log) async {
+    final api = _apiService;
+    if (api != null) {
+      try {
+        final saved = _fromApi(await api.createStressLog(_toApi(log)));
+        _logs.insert(0, saved);
+        return saved;
+      } catch (_) {}
+    }
+    _logs.insert(0, log);
+    return log;
+  }
+
+  Map<String, dynamic> _toApi(StressLogModel log) => {
+        'stress_label': log.stressLabel,
+        'confidence_score': log.confidenceScore * 100,
+        'recorded_at': log.dateTime.toUtc().toIso8601String(),
+        'jitter_val': log.jitterVal,
+        'shimmer_val': log.shimmerVal,
+        'pitch_f0': log.pitchF0,
+        'transcript': log.transcript,
+        'pss4_score': log.pss4Score,
+        'task_id': log.taskId,
+        'task_title': log.taskTitle,
+      };
+
+  StressLogModel _fromApi(Map<String, dynamic> json) => StressLogModel(
+        stressId: json['stress_id'] as String,
+        stressLabel: json['stress_label'] as String,
+        confidenceScore: ((json['confidence_score'] as num).toDouble() / 100).clamp(0.0, 1.0),
+        jitterVal: (json['jitter_val'] as num?)?.toDouble() ?? 0,
+        shimmerVal: (json['shimmer_val'] as num?)?.toDouble() ?? 0,
+        pitchF0: (json['pitch_f0'] as num?)?.toDouble() ?? 0,
+        transcript: json['transcript'] as String? ?? '',
+        pss4Score: json['pss4_score'] as int?,
+        taskId: json['task_id'] as String?,
+        taskTitle: json['task_title'] as String?,
+        dateTime: DateTime.parse(json['recorded_at'] as String).toLocal(),
+      );
 
   // Simulates Edge-AI acoustic feature extraction with zero cloud transmission
   Future<AcousticFeatureModel> extractAcousticFeatures({
@@ -80,12 +132,10 @@ class StressRepository {
       label = 'High';
     }
 
-    final confidence = 0.82 + (Random().nextDouble() * 0.14); // 82% - 96%
-
     final newLog = StressLogModel(
       stressId: 'str_${DateTime.now().millisecondsSinceEpoch}',
       stressLabel: label,
-      confidenceScore: double.parse(confidence.toStringAsFixed(2)),
+      confidenceScore: (0.85 + (Random().nextDouble() * 0.14)).clamp(0.0, 0.99),
       jitterVal: features.jitterPercent,
       shimmerVal: features.shimmerPercent,
       pitchF0: features.pitchF0Hz,
@@ -96,7 +146,6 @@ class StressRepository {
       dateTime: DateTime.now(),
     );
 
-    _logs.insert(0, newLog);
-    return newLog;
+    return saveStressLog(newLog);
   }
 }

@@ -23,4 +23,11 @@ class ApiConstants {
   static Uri taskTimerUri(String taskId) =>
       Uri.parse('$baseUrl/tasks/$taskId/timer');
   static Uri get dashboardUri => Uri.parse('$baseUrl/dashboard');
+  static Uri get authRegisterUri => Uri.parse('$baseUrl/auth/register');
+  static Uri get authLoginUri => Uri.parse('$baseUrl/auth/login');
+  static Uri get authRefreshUri => Uri.parse('$baseUrl/auth/refresh');
+  static Uri get authMeUri => Uri.parse('$baseUrl/auth/me');
+  static Uri get authLogoutUri => Uri.parse('$baseUrl/auth/logout');
+  static Uri get stressLogsUri => Uri.parse('$baseUrl/stress-logs');
+  static Uri get feedbackUri => Uri.parse('$baseUrl/feedback');
 }

@@ -1,9 +1,14 @@
 import 'package:cognivoice/data/models/daily_plan_model.dart';
 import 'package:cognivoice/data/models/task_model.dart';
+import 'package:cognivoice/data/models/user_model.dart';
+import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
+import 'package:cognivoice/data/services/api_service.dart';
+import 'package:cognivoice/data/services/token_storage.dart';
 import 'package:cognivoice/features/analytics/views/analytics_view.dart';
 import 'package:cognivoice/features/analytics/views/history_view.dart';
+import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
 import 'package:flutter/material.dart';
@@ -48,8 +53,12 @@ void main() {
 
 Widget _buildTestApp(Widget child, DailyPlanRepository dailyPlanRepo) {
   final taskRepo = _FakeTaskRepository();
+  final authRepo = _FakeAuthRepository();
+  final authController = AuthController(authRepo)..restoreSession();
   return MultiProvider(
     providers: [
+      Provider<AuthRepository>.value(value: authRepo),
+      ChangeNotifierProvider<AuthController>.value(value: authController),
       ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
       ChangeNotifierProvider(
         create: (context) =>
@@ -111,3 +120,15 @@ class _FakeTaskRepository extends TaskRepository {
     TaskStatus? status,
   }) async => [];
 }
+
+class _FakeAuthRepository extends AuthRepository {
+  _FakeAuthRepository() : super(apiService: ApiService(), tokenStorage: TokenStorage(memory: {'cognivoice_access_token': 'test'}));
+  @override
+  Future<bool> hasToken() async => true;
+  @override
+  Future<UserModel> me() async => UserModel(userId: '1', email: 'test@cognivoice.app', fullName: 'Test User', role: 'user', isActive: true, createdAt: '2026-01-01T00:00:00Z');
+  @override
+  Future<void> logout() async {}
+}
+
+

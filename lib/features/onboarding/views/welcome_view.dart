@@ -73,13 +73,25 @@ class WelcomeView extends StatelessWidget {
               const Spacer(flex: 3),
 
               CustomButton(
-                label: 'Open CogniVoice',
-                icon: Icons.arrow_forward_rounded,
-                onPressed: () {
-                  Navigator.pushReplacementNamed(context, AppRoutes.mainShell);
-                },
+                label: 'Sign In',
+                icon: Icons.login_rounded,
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.login),
               ),
-
+              const SizedBox(height: AppDimensions.md),
+              CustomButton(
+                label: 'Create Account',
+                icon: Icons.person_add_alt_1_rounded,
+                variant: ButtonVariant.outlined,
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
+              ),
+              const SizedBox(height: AppDimensions.md),
+              Text(
+                'Your account keeps your tasks, stress logs, and feedback private.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                ),
+              ),
               const Spacer(flex: 1),
             ],
           ),

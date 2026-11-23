@@ -1,12 +1,17 @@
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from backend.models.stress_schemas import StressPredictionResponse
+from backend.models.user_schemas import UserResponse
+from backend.services import auth_service
 from backend.services.audio_processor import process_audio_bytes
 from backend.services.stress_model import get_classifier
 
 router = APIRouter(tags=["AI Stress Prediction"])
 
 @router.post("/predict-stress", response_model=StressPredictionResponse)
-async def predict_stress(file: UploadFile = File(...)):
+async def predict_stress(
+    file: UploadFile = File(...),
+    current_user: UserResponse = Depends(auth_service.get_current_user),
+):
     """
     Accepts recorded audio uploaded from Flutter, processes it through
     the HuBERT-based AI stress prediction model (best_head.pt / best_head.pk),

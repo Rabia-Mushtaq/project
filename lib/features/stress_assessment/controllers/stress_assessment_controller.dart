@@ -270,7 +270,8 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       dateTime: DateTime.now(),
     );
 
-    _latestResult = newLog;
+    final saved = await _repo.saveStressLog(newLog);
+    _latestResult = saved;
     safeNotifyListeners();
 
     final dailyPlan = dailyPlanController;
@@ -283,7 +284,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
         confidence: _predictedConfidenceScore ?? 85.0,
       );
     }
-    return newLog;
+    return saved;
   }
 
   void reset() {

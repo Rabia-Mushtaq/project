@@ -46,10 +46,11 @@ def _is_same_local_day(value, target_date) -> bool:
     return parsed is not None and parsed.date() == target_date
 
 
-def _get_daily_task_metrics(cursor) -> Tuple[int, int, int, int]:
+def _get_daily_task_metrics(cursor, user_id: str) -> Tuple[int, int, int, int]:
     target_date = datetime.now().astimezone().date()
     cursor.execute(
-        "SELECT status, created_at, due_date, completed_at, elapsed_seconds FROM tasks"
+        "SELECT status, created_at, due_date, completed_at, elapsed_seconds FROM tasks WHERE user_id = ?",
+        (user_id,),
     )
     rows = cursor.fetchall()
 
@@ -143,23 +144,23 @@ def compute_productivity_formula(
     )
 
 
-def get_dashboard_statistics() -> DashboardResponse:
+def get_dashboard_statistics(user_id: str) -> DashboardResponse:
     with get_db_connection() as conn:
         cursor = conn.cursor()
 
-        cursor.execute("SELECT COUNT(*) FROM tasks")
+        cursor.execute("SELECT COUNT(*) FROM tasks WHERE user_id = ?", (user_id,))
         total_tasks = cursor.fetchone()[0] or 0
 
-        cursor.execute("SELECT COUNT(*) FROM tasks WHERE status = 'completed'")
+        cursor.execute("SELECT COUNT(*) FROM tasks WHERE user_id = ? AND status = 'completed'", (user_id,))
         completed_tasks = cursor.fetchone()[0] or 0
 
-        cursor.execute("SELECT COUNT(*) FROM tasks WHERE status = 'pending'")
+        cursor.execute("SELECT COUNT(*) FROM tasks WHERE user_id = ? AND status = 'pending'", (user_id,))
         pending_tasks = cursor.fetchone()[0] or 0
 
-        cursor.execute("SELECT status, COUNT(*) FROM tasks GROUP BY status")
+        cursor.execute("SELECT status, COUNT(*) FROM tasks WHERE user_id = ? GROUP BY status", (user_id,))
         status_dist = {row[0]: row[1] for row in cursor.fetchall()}
 
-        cursor.execute("SELECT priority, COUNT(*) FROM tasks GROUP BY priority")
+        cursor.execute("SELECT priority, COUNT(*) FROM tasks WHERE user_id = ? GROUP BY priority", (user_id,))
         priority_dist = {row[0]: row[1] for row in cursor.fetchall()}
 
         completion_percentage = 0.0
@@ -171,10 +172,10 @@ def get_dashboard_statistics() -> DashboardResponse:
             daily_completed_tasks,
             daily_total_elapsed,
             daily_completed_elapsed,
-        ) = _get_daily_task_metrics(cursor)
+        ) = _get_daily_task_metrics(cursor, user_id)
 
     today_key = datetime.now().astimezone().date().isoformat()
-    entries = sync_entries_from_tasks(today_key)
+    entries = sync_entries_from_tasks(user_id, today_key)
 
     parent_task_ids = {entry.parent_task_id for entry in entries if entry.parent_task_id}
     formula_entries = [

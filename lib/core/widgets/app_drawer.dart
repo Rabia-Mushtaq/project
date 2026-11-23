@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_dimensions.dart';
 import '../constants/app_strings.dart';
+import '../../features/auth/controllers/auth_controller.dart';
 import '../../features/stress_assessment/controllers/stress_assessment_controller.dart';
 import '../../routes/app_routes.dart';
 
@@ -69,13 +70,13 @@ class AppDrawer extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          'Local Research Mode',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.textTheme.bodySmall?.color?.withValues(
-                              alpha: 0.75,
+                        Consumer<AuthController>(
+                          builder: (context, auth, child) => Text(
+                            auth.user?.email ?? 'Signed in',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.75),
                             ),
                           ),
                         ),
@@ -174,6 +175,20 @@ class AppDrawer extends StatelessWidget {
                     onTap: () {
                       Navigator.pop(context);
                       Navigator.pushNamed(context, AppRoutes.settings);
+                    },
+                  ),
+                  const Divider(height: 24),
+                  _DrawerItem(
+                    icon: Icons.logout_rounded,
+                    activeIcon: Icons.logout_rounded,
+                    title: 'Sign Out',
+                    isSelected: false,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await context.read<AuthController>().logout();
+                      if (context.mounted) {
+                        Navigator.pushNamedAndRemoveUntil(context, AppRoutes.welcome, (_) => false);
+                      }
                     },
                   ),
                 ],

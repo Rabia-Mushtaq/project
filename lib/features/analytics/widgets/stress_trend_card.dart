@@ -102,29 +102,51 @@ class StressTrendCard extends StatelessWidget {
                 SizedBox(
                   height: 132,
                   width: double.infinity,
-                  child: CustomPaint(
-                    painter: MetricTrendPainter(
-                      values: recent
-                          .map((metric) => metric.stressValue)
-                          .toList(),
-                      color: accent,
-                      gridColor: gridColor,
-                    ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildYAxisLabels(theme, isDark),
+                      const SizedBox(width: AppDimensions.xs),
+                      Expanded(
+                        child: CustomPaint(
+                          painter: MetricTrendPainter(
+                            values: recent
+                                .map((metric) => metric.stressValue)
+                                .toList(),
+                            color: accent,
+                            gridColor: gridColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppDimensions.xs),
-                _buildDateLabels(theme, recent, isDark),
-                const SizedBox(height: AppDimensions.xs),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Low', style: theme.textTheme.labelSmall),
-                    Text('Medium', style: theme.textTheme.labelSmall),
-                    Text('High', style: theme.textTheme.labelSmall),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.only(left: 44),
+                  child: _buildDateLabels(theme, recent, isDark),
                 ),
               ],
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildYAxisLabels(ThemeData theme, bool isDark) {
+    final style = theme.textTheme.labelSmall?.copyWith(
+      fontSize: 9,
+      color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+    );
+    return SizedBox(
+      width: 40,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text('High', style: style),
+          Text('Medium', style: style),
+          Text('Low', style: style),
         ],
       ),
     );
@@ -144,7 +166,7 @@ class StressTrendCard extends StatelessWidget {
         children: metrics.map((metric) {
           return Expanded(
             child: Text(
-              DateFormat('MM/dd').format(metric.date),
+              DateFormat('E').format(metric.date),
               textAlign: TextAlign.center,
               style: style,
             ),
@@ -159,7 +181,7 @@ class StressTrendCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: indexes.map((index) {
         return Text(
-          DateFormat('MM/dd').format(metrics[index].date),
+          DateFormat('E').format(metrics[index].date),
           style: style,
         );
       }).toList(),

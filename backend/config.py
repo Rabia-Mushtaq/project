@@ -31,5 +31,14 @@ HUBERT_BACKBONE_NAME = os.getenv("HUBERT_BACKBONE_NAME", "facebook/hubert-base-l
 # Server configuration
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", 8000))
-CORS_ORIGINS = ["*"]
+CORS_ORIGINS = os.getenv(
+    "COGNIVOICE_CORS_ORIGINS",
+    "http://localhost:3000,http://localhost:8000,http://10.0.2.2:8000",
+).split(",")
+
+# Auth configuration
+SECRET_KEY = os.getenv("COGNIVOICE_SECRET_KEY", "change-this-in-production-cognivoice-fyp-secret")
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("COGNIVOICE_ACCESS_TOKEN_MINUTES", "30"))
+REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("COGNIVOICE_REFRESH_TOKEN_DAYS", "7"))
 

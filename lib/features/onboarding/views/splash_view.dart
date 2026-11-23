@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../routes/app_routes.dart';
-
+import '../../auth/controllers/auth_controller.dart';
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
@@ -33,11 +35,11 @@ class _SplashViewState extends State<SplashView>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Automatically navigate to the onboarding screens after a short delay
     Future.delayed(const Duration(milliseconds: 2200), () {
-      if (mounted) {
-        Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
-      }
+      if (!mounted) return;
+      final auth = context.read<AuthController>();
+      final route = auth.isAuthenticated ? AppRoutes.mainShell : AppRoutes.onboarding;
+      Navigator.pushReplacementNamed(context, route);
     });
   }
 
