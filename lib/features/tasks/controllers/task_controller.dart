@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/utils/safe_notifier.dart';
 import '../../../data/models/task_model.dart';
 import '../../../data/repositories/task_repository.dart';
@@ -18,7 +20,16 @@ class TaskController extends ChangeNotifier with SafeNotifier {
   List<TaskModel> get tasks => _tasks;
 
   List<TaskModel> get pendingTasks => _tasks.where((t) => t.isPending).toList();
-  List<TaskModel> get completedTasks => _tasks.where((t) => t.isCompleted).toList();
+  List<TaskModel> get todayPendingTasks {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return _tasks
+        .where((task) => task.isPending && task.isDueOn(today))
+        .toList();
+  }
+
+  List<TaskModel> get completedTasks =>
+      _tasks.where((t) => t.isCompleted).toList();
 
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
@@ -26,7 +37,8 @@ class TaskController extends ChangeNotifier with SafeNotifier {
   String _priorityFilter = 'All'; // All, Low, Medium, High
   String get priorityFilter => _priorityFilter;
 
-  TaskStatus? _statusFilter; // null means All, TaskStatus.todo, TaskStatus.completed
+  TaskStatus?
+  _statusFilter; // null means All, TaskStatus.todo, TaskStatus.completed
   TaskStatus? get statusFilter => _statusFilter;
 
   // Focus Timer state
@@ -91,8 +103,12 @@ class TaskController extends ChangeNotifier with SafeNotifier {
     int? estimatedMinutes,
   }) async {
     TaskDifficulty diff = TaskDifficulty.medium;
-    if (priority.toLowerCase() == 'low' || priority.toLowerCase() == 'easy') diff = TaskDifficulty.low;
-    if (priority.toLowerCase() == 'high' || priority.toLowerCase() == 'hard') diff = TaskDifficulty.high;
+    if (priority.toLowerCase() == 'low' || priority.toLowerCase() == 'easy') {
+      diff = TaskDifficulty.low;
+    }
+    if (priority.toLowerCase() == 'high' || priority.toLowerCase() == 'hard') {
+      diff = TaskDifficulty.high;
+    }
 
     final created = await _repo.addTask(
       title: title,
@@ -170,7 +186,10 @@ class TaskController extends ChangeNotifier with SafeNotifier {
 
   int _elapsedWithSegment() {
     if (_segmentStart == null) return _baseElapsed;
-    final running = DateTime.now().toUtc().difference(_segmentStart!.toUtc()).inSeconds;
+    final running = DateTime.now()
+        .toUtc()
+        .difference(_segmentStart!.toUtc())
+        .inSeconds;
     return _baseElapsed + (running > 0 ? running : 0);
   }
 

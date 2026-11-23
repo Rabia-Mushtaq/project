@@ -8,7 +8,6 @@ import '../../../data/models/daily_plan_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../analytics/widgets/productivity_trend_card.dart';
 import '../../analytics/widgets/stress_trend_card.dart';
-import '../../auth/controllers/auth_controller.dart';
 import '../../tasks/controllers/task_controller.dart';
 import '../controllers/daily_plan_controller.dart';
 import '../controllers/dashboard_controller.dart';
@@ -27,10 +26,8 @@ class DashboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final auth = context.watch<AuthController>();
     final dashboard = context.watch<DashboardController>();
     final dailyPlan = context.watch<DailyPlanController>();
-    final user = auth.currentUser;
     final weeklyMetrics = _weeklyMetrics(dailyPlan.metrics);
 
     return Scaffold(
@@ -80,7 +77,7 @@ class DashboardView extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              '${AppStrings.greetingMorning} ${user?.userName.split(' ').first ?? 'Researcher'}',
+              '${AppStrings.greetingMorning} Researcher',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),

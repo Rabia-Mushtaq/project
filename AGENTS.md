@@ -237,4 +237,27 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Extended `test/pss4_scoring_test.dart` and `test/responsive_audit_test.dart` to verify the question-specific labels on the rendered survey.
   - Updated `README.md` PSS-4 scoring description.
   - Verification: `flutter analyze` 0 issues; `flutter test` 40/40 passed.
+- **Phase 26 Daily Plan Task Date Filter (Completed)**:
+  - The Create today's plan sheet now lists only pending tasks whose due date is the current local day. Future, undated, and completed tasks are hidden.
+  - Added `TaskModel.isDueOn` and `TaskController.todayPendingTasks` so the daily plan sheet and `DailyPlanController.availableTasks` share the same filter.
+  - Updated the daily plan helper text and empty state to make the today-only scope clear.
+  - Wrapped daily plan task tiles in `Material` so checkbox ink effects render correctly inside the rounded surface.
+  - Added a widget test covering today pending, future pending, undated pending, and today completed tasks.
+  - Updated `README.md` daily plan behavior.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 41/41 passed.
+- **Phase 27 Stress Predictor Prompt Removal (Completed)**:
+  - Removed the scripted `Voice Recording Prompt` card and its reading instructions from `voice_recording_view.dart`.
+  - The screen now shows only the question `How are you feeling today?` through the new `AppStrings.todayFeelingQuestion` constant.
+  - Extended the disclaimer gate widget test to assert the question is visible and the old prompt copy is absent.
+  - Updated `README.md` audio recording steps.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 41/41 passed.
+- **Phase 28 Mock Authentication Removal (Completed)**:
+  - Removed the mock auth implementation: `AuthController`, `AuthRepository`, `UserModel`, `mock_users.dart`, login, register, and OTP forgot-password screens.
+  - Removed auth routes and provider wiring from `main.dart`, `app_routes.dart`, and `app_router.dart`.
+  - Simplified the welcome screen to a single local entry action that opens the main shell; no sign-in, registration, or guest-session mock state.
+  - Replaced auth-dependent UI with local static researcher/guest-safe labels in dashboard, drawer, and profile; removed the profile sign-out action.
+  - Moved splash, onboarding, and welcome views to `lib/features/onboarding/views/` and deleted `lib/features/auth/`.
+  - Updated tests to remove auth providers and assertions; kept onboarding/welcome coverage for the local flow.
+  - Updated `README.md` and `auth.md` to reflect guest-only local mode; `auth.md` remains a future design reference.
+  - Verification: `flutter analyze` 0 issues; `flutter test` passed.
 

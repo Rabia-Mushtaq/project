@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_dimensions.dart';
 import '../constants/app_strings.dart';
-import '../../features/auth/controllers/auth_controller.dart';
 import '../../features/stress_assessment/controllers/stress_assessment_controller.dart';
 import '../../routes/app_routes.dart';
 
@@ -22,8 +21,6 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final auth = context.watch<AuthController>();
-    final user = auth.currentUser;
 
     return Drawer(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -73,7 +70,7 @@ class AppDrawer extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          user?.userName ?? 'Guest Researcher',
+                          'Local Research Mode',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(

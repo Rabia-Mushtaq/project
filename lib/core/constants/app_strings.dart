@@ -5,7 +5,7 @@ class AppStrings {
   static const String appSubtitle =
       'Privacy-first vocal biomarkers, psychometrics & Yerkes-Dodson intelligence.';
 
-  // Auth & Onboarding
+  // Onboarding
   static const String onboardingTitle1 = 'Vocal Stress Biomarkers';
   static const String onboardingDesc1 =
       'Detect cognitive overload non-intrusively through micro-variations in pitch, shimmer, and vocal harmonics.';
@@ -20,9 +20,6 @@ class AppStrings {
 
   static const String getStarted = 'Get Started';
   static const String skip = 'Skip';
-  static const String login = 'Sign In';
-  static const String register = 'Create Account';
-  static const String forgotPassword = 'Forgot Password?';
 
   // Dashboard & Cognitive Status
   static const String greetingMorning = 'Good morning,';
@@ -40,9 +37,8 @@ class AppStrings {
   static const String focusMinutes = 'Focus Time';
   static const String tasksDone = 'Tasks Completed';
 
-  // Voice Assessment Prompts
-  static const String neutralPrompt =
-      'Please speak naturally and describe how you are feeling today, including anything that may be causing you stress. Your voice will help CogniVoice analyze your stress level.';
+  // Voice Assessment
+  static const String todayFeelingQuestion = 'How are you feeling today?';
 
   static const String micTapToRecord = 'Tap microphone to speak prompt';
   static const String recordingInProgress =

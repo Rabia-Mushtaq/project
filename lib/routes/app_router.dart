@@ -3,16 +3,13 @@ import '../data/models/stress_log_model.dart';
 import '../data/models/task_model.dart';
 import '../features/analytics/views/analytics_view.dart';
 import '../features/analytics/views/history_view.dart';
-import '../features/auth/views/forgot_password_view.dart';
-import '../features/auth/views/login_view.dart';
-import '../features/auth/views/onboarding_view.dart';
-import '../features/auth/views/register_view.dart';
-import '../features/auth/views/splash_view.dart';
-import '../features/auth/views/welcome_view.dart';
 import '../features/dashboard/views/dashboard_view.dart';
 import '../features/interventions/views/breathing_exercise_view.dart';
 import '../features/interventions/views/recommendations_view.dart';
 import '../features/navigation/views/main_shell_view.dart';
+import '../features/onboarding/views/onboarding_view.dart';
+import '../features/onboarding/views/splash_view.dart';
+import '../features/onboarding/views/welcome_view.dart';
 import '../features/profile/views/feedback_view.dart';
 import '../features/profile/views/privacy_policy_view.dart';
 import '../features/profile/views/profile_view.dart';
@@ -34,12 +31,6 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const OnboardingView());
       case AppRoutes.welcome:
         return MaterialPageRoute(builder: (_) => const WelcomeView());
-      case AppRoutes.login:
-        return MaterialPageRoute(builder: (_) => const LoginView());
-      case AppRoutes.register:
-        return MaterialPageRoute(builder: (_) => const RegisterView());
-      case AppRoutes.forgotPassword:
-        return MaterialPageRoute(builder: (_) => const ForgotPasswordView());
       case AppRoutes.mainShell:
         return MaterialPageRoute(builder: (_) => const MainShellView());
       case AppRoutes.dashboard:

@@ -4,7 +4,7 @@
 
 This document defines the recommended login and signup architecture for CogniVoice. It is a design specification, not yet an implemented feature.
 
-The current project only has a client-side mock authentication UI. Login ignores the password, registration discards the password, OTP reset is simulated, no tokens are issued, and the backend has no user model or protected endpoints.
+Mock authentication has been removed from the Flutter app. The current app uses local guest-only access with no login, registration, OTP, tokens, backend user model, or protected endpoints. Implement the architecture below before treating the app as secure or multi-user.
 
 ## Decision
 
@@ -310,7 +310,7 @@ Do not use a shared global guest account.
 
 ## Final recommendation
 
-Implement authentication in the backend first, then connect Flutter. Keep the current Provider structure and `http` client, but replace the mock repository with real API calls. The target design is:
+If authentication is added later, implement it in the backend first, then connect Flutter. Keep the current Provider structure and `http` client, but add a real auth repository rather than a mock. Until then, CogniVoice should be treated as local guest-only.
 
 ```text
 FastAPI owns identity.

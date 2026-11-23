@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:cognivoice/app.dart';
-import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
 import 'package:cognivoice/data/repositories/productivity_repository.dart';
@@ -12,7 +11,6 @@ import 'package:cognivoice/data/repositories/stress_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
 import 'package:cognivoice/features/analytics/controllers/analytics_controller.dart';
-import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:cognivoice/features/profile/controllers/profile_controller.dart';
@@ -26,7 +24,6 @@ void main() {
 
   testWidgets('CogniVoice app smoke test', (WidgetTester tester) async {
     final apiService = ApiService();
-    final authRepo = AuthRepository();
     final taskRepo = TaskRepository(apiService: apiService);
     final stressRepo = StressRepository();
     final prodRepo = ProductivityRepository();
@@ -37,13 +34,11 @@ void main() {
       MultiProvider(
         providers: [
           Provider<ApiService>.value(value: apiService),
-          Provider<AuthRepository>.value(value: authRepo),
           Provider<TaskRepository>.value(value: taskRepo),
           Provider<StressRepository>.value(value: stressRepo),
           Provider<ProductivityRepository>.value(value: prodRepo),
           Provider<FeedbackRepository>.value(value: feedbackRepo),
           Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
-          ChangeNotifierProvider(create: (_) => AuthController(authRepo)),
           ChangeNotifierProvider(create: (_) => TaskController(taskRepo)),
           ChangeNotifierProvider(
             create: (context) => DailyPlanController(

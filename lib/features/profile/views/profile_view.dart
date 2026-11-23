@@ -4,7 +4,6 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../routes/app_routes.dart';
-import '../../auth/controllers/auth_controller.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/profile_controller.dart';
 
@@ -16,10 +15,8 @@ class ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final auth = context.watch<AuthController>();
     final profile = context.watch<ProfileController>();
     final dashboard = context.watch<DashboardController>();
-    final user = auth.currentUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -60,24 +57,22 @@ class ProfileView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.md),
                     Text(
-                      user?.userName ?? 'Unabia Sahar',
+                      'Unabia Sahar',
                       style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      user?.role ?? 'Lead Researcher (BSCS)',
+                      'Lead Researcher (BSCS)',
                       style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.primaryLight),
                     ),
-                    if (user?.studentId != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        'ID: ${user!.studentId}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+                    const SizedBox(height: 2),
+                    Text(
+                      'ID: Cosc232101011',
+                      style: theme.textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                      user?.email ?? 'unabia.sahar@kfueit.edu.pk',
+                      'unabia.sahar@kfueit.edu.pk',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -148,23 +143,6 @@ class ProfileView extends StatelessWidget {
                       subtitle: 'Dark mode, data retention, and FYP details',
                       onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
                     ),
-                    const Divider(height: 1),
-                    _MenuTile(
-                      icon: Icons.logout_rounded,
-                      title: 'Sign Out',
-                      subtitle: 'End current researcher session',
-                      iconColor: AppColors.error,
-                      onTap: () async {
-                        await auth.logout();
-                        if (context.mounted) {
-                          Navigator.pushNamedAndRemoveUntil(
-                            context,
-                            AppRoutes.login,
-                            (r) => false,
-                          );
-                        }
-                      },
-                    ),
                   ],
                 ),
               ),
@@ -182,14 +160,12 @@ class _MenuTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final Color? iconColor;
 
   const _MenuTile({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.iconColor,
   });
 
   @override
@@ -201,10 +177,10 @@ class _MenuTile extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: (iconColor ?? AppColors.primary).withValues(alpha: 0.12),
+            color: AppColors.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
           ),
-          child: Icon(icon, color: iconColor ?? AppColors.primaryLight, size: 20),
+          child: Icon(icon, color: AppColors.primaryLight, size: 20),
         ),
         title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontSize: 14)),
         subtitle: Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(fontSize: 12)),

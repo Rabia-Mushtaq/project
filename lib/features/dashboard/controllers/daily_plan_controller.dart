@@ -64,7 +64,7 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
 
   List<TaskModel> get availableTasks {
     final selected = _state.taskIds.toSet();
-    return _taskController.pendingTasks
+    return _taskController.todayPendingTasks
         .where((task) => !selected.contains(task.taskId))
         .toList();
   }

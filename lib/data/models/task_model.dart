@@ -37,11 +37,19 @@ class TaskModel {
     this.velocityScore = 0.0,
     int? estimatedMinutes,
     required this.createdAt,
-  })  : priority = priority ?? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium')),
-        estimatedMinutes = estimatedMinutes ??
-            TaskTimeConfig.defaultMinutesFor(
-              priority ?? (difficulty == TaskDifficulty.low ? 'Low' : (difficulty == TaskDifficulty.high ? 'High' : 'Medium')),
-            );
+  }) : priority =
+           priority ??
+           (difficulty == TaskDifficulty.low
+               ? 'Low'
+               : (difficulty == TaskDifficulty.high ? 'High' : 'Medium')),
+       estimatedMinutes =
+           estimatedMinutes ??
+           TaskTimeConfig.defaultMinutesFor(
+             priority ??
+                 (difficulty == TaskDifficulty.low
+                     ? 'Low'
+                     : (difficulty == TaskDifficulty.high ? 'High' : 'Medium')),
+           );
 
   String get difficultyLabel => priority;
 
@@ -59,6 +67,12 @@ class TaskModel {
 
   bool get isCompleted => status == TaskStatus.completed;
   bool get isPending => status != TaskStatus.completed;
+
+  bool isDueOn(DateTime day) {
+    final due = dueDate?.toLocal();
+    if (due == null) return false;
+    return due.year == day.year && due.month == day.month && due.day == day.day;
+  }
 
   bool get isTimerRunning => timerStartedAt != null;
 
@@ -97,7 +111,9 @@ class TaskModel {
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       completedAt: completedAt ?? this.completedAt,
-      timerStartedAt: clearTimerStartedAt ? null : (timerStartedAt ?? this.timerStartedAt),
+      timerStartedAt: clearTimerStartedAt
+          ? null
+          : (timerStartedAt ?? this.timerStartedAt),
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       velocityScore: velocityScore ?? this.velocityScore,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
@@ -154,7 +170,11 @@ class TaskModel {
       );
     }
 
-    final priorityStr = rawPriority ?? (diff == TaskDifficulty.low ? 'Low' : (diff == TaskDifficulty.high ? 'High' : 'Medium'));
+    final priorityStr =
+        rawPriority ??
+        (diff == TaskDifficulty.low
+            ? 'Low'
+            : (diff == TaskDifficulty.high ? 'High' : 'Medium'));
 
     DateTime? parsedDue;
     if (json['due_date'] != null) {
@@ -165,11 +185,14 @@ class TaskModel {
 
     final rawTaskId = (json['task_id'] ?? json['taskId'] ?? '') as String;
 
-    final rawTimerStartedAt = json['timer_started_at'] ?? json['timerStartedAt'];
+    final rawTimerStartedAt =
+        json['timer_started_at'] ?? json['timerStartedAt'];
     final rawElapsed = json['elapsed_seconds'] ?? json['elapsedSeconds'];
     final rawVelocity = json['velocity_score'] ?? json['velocityScore'];
     final rawEstimated = json['estimated_minutes'] ?? json['estimatedMinutes'];
-    final int estimatedMinutes = (rawEstimated as num?)?.toInt() ?? TaskTimeConfig.defaultMinutesFor(priorityStr);
+    final int estimatedMinutes =
+        (rawEstimated as num?)?.toInt() ??
+        TaskTimeConfig.defaultMinutesFor(priorityStr);
 
     return TaskModel(
       taskId: rawTaskId,
@@ -179,16 +202,27 @@ class TaskModel {
       priority: priorityStr,
       status: parsedStatus,
       dueDate: parsedDue,
-      startTime: json['startTime'] != null ? DateTime.tryParse(json['startTime'] as String) : null,
-      endTime: json['endTime'] != null ? DateTime.tryParse(json['endTime'] as String) : null,
-      completedAt: json['completed_at'] != null ? DateTime.tryParse(json['completed_at'] as String) : null,
-      timerStartedAt: rawTimerStartedAt != null ? DateTime.tryParse(rawTimerStartedAt as String) : null,
+      startTime: json['startTime'] != null
+          ? DateTime.tryParse(json['startTime'] as String)
+          : null,
+      endTime: json['endTime'] != null
+          ? DateTime.tryParse(json['endTime'] as String)
+          : null,
+      completedAt: json['completed_at'] != null
+          ? DateTime.tryParse(json['completed_at'] as String)
+          : null,
+      timerStartedAt: rawTimerStartedAt != null
+          ? DateTime.tryParse(rawTimerStartedAt as String)
+          : null,
       elapsedSeconds: (rawElapsed as num?)?.toInt() ?? 0,
       velocityScore: (rawVelocity as num?)?.toDouble() ?? 0.0,
       estimatedMinutes: estimatedMinutes,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String) ?? DateTime.now()
-          : (json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now() : DateTime.now()),
+          : (json['createdAt'] != null
+                ? DateTime.tryParse(json['createdAt'] as String) ??
+                      DateTime.now()
+                : DateTime.now()),
     );
   }
 }

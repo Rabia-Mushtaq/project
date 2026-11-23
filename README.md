@@ -22,7 +22,7 @@ The project consists of two clean, decoupled components:
    - Modern Material 3 UI with light as the default theme and optional dark mode.
    - Clean, professional Splash Screen auto-navigating to Onboarding.
    - Step-by-step Onboarding flow with Next, Back, and Skip navigation, introducing voice stress analysis, psychometric questionnaires, and task productivity.
-   - Welcome Screen with Sign In, Create Account (Register), and Continue as Guest mode. Current auth is a UI-only mock, and the target architecture is documented in [auth.md](auth.md).
+   - Welcome Screen with a single local entry action that opens CogniVoice. Mock login, registration, and OTP flows have been removed; [auth.md](auth.md) now documents future authentication as a design-only reference.
    - Pre-recording Voice Stress Analysis Disclaimer & Protocol Gate ensuring quiet environment, alert state (10+ min post-wake), and non-clinical guidance.
    - Real-time audio recording with microphone permission handling, duration timer, waveform, and action controls.
    - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback.
@@ -144,14 +144,14 @@ flutter test
 
 ### 2. Splash Screen
 - Launch the application.
-- The branded CogniVoice logo with pulsating glow, typography, and progress indicator appears immediately.
-- After ~2.4 seconds, it automatically transitions to the main app dashboard.
+- The branded CogniVoice logo with pulsating glow appears immediately.
+- After ~2.2 seconds, it automatically transitions to onboarding, then the welcome screen, and then the main app dashboard.
 
 ### 3. Audio Recording & AI Stress Prediction
 - Open the drawer and select **Voice Analysis**, or use **Check stress** on the dashboard. Both open the **Stress Predictor** screen directly.
 - The assessment protocol dialog appears first. Accept it to continue, or choose **Cancel** to review the guidelines later.
-- Read the simple prompt shown on screen: "I feel calm and ready to work today."
-- Tap **Start Recording** (or the microphone button) and speak for 3-8 seconds.
+- There is no scripted reading prompt. The screen only asks: "How are you feeling today?"
+- Tap **Start Recording** (or the microphone button) and speak naturally for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
 - The audio is sent to `POST /predict-stress` on the Python backend.
 - The backend processes the audio, passes features to `best_head.pt`, and returns the predicted stress label and confidence score.
@@ -178,7 +178,7 @@ flutter test
 
 ### 6. Daily Plan and Weekly History
 - Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
-- The plan sheet lets you pick existing pending tasks and add a new task due today.
+- The plan sheet lists only pending tasks due today; future, undated, and completed tasks are hidden. You can also add a new task due today.
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
 - Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
 - The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.

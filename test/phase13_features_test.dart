@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:cognivoice/core/constants/task_time_config.dart';
 import 'package:cognivoice/core/widgets/app_drawer.dart';
 import 'package:cognivoice/data/models/task_model.dart';
-import 'package:cognivoice/data/repositories/auth_repository.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/feedback_repository.dart';
 import 'package:cognivoice/data/repositories/productivity_repository.dart';
@@ -14,11 +13,10 @@ import 'package:cognivoice/data/repositories/stress_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
 import 'package:cognivoice/features/analytics/controllers/analytics_controller.dart';
-import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
-import 'package:cognivoice/features/auth/views/onboarding_view.dart';
-import 'package:cognivoice/features/auth/views/welcome_view.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/dashboard_controller.dart';
+import 'package:cognivoice/features/onboarding/views/onboarding_view.dart';
+import 'package:cognivoice/features/onboarding/views/welcome_view.dart';
 import 'package:cognivoice/features/profile/controllers/profile_controller.dart';
 import 'package:cognivoice/features/stress_assessment/controllers/stress_assessment_controller.dart';
 import 'package:cognivoice/features/stress_assessment/views/voice_recording_view.dart';
@@ -60,11 +58,9 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
 
 Widget _wrapWithProviders(
   Widget child, {
-  AuthRepository? authRepo,
   TaskRepository? taskRepo,
 }) {
   final apiService = ApiService();
-  final aRepo = authRepo ?? AuthRepository();
   final tRepo = taskRepo ?? TaskRepository(apiService: apiService);
   final stressRepo = StressRepository();
   final prodRepo = ProductivityRepository();
@@ -74,13 +70,11 @@ Widget _wrapWithProviders(
   return MultiProvider(
     providers: [
       Provider<ApiService>.value(value: apiService),
-      Provider<AuthRepository>.value(value: aRepo),
       Provider<TaskRepository>.value(value: tRepo),
       Provider<StressRepository>.value(value: stressRepo),
       Provider<ProductivityRepository>.value(value: prodRepo),
       Provider<FeedbackRepository>.value(value: feedbackRepo),
       Provider<DailyPlanRepository>.value(value: dailyPlanRepo),
-      ChangeNotifierProvider(create: (_) => AuthController(aRepo)),
       ChangeNotifierProvider(create: (_) => TaskController(tRepo)),
       ChangeNotifierProvider(
         create: (ctx) =>
@@ -148,27 +142,20 @@ void main() {
     });
   });
 
-  group('Welcome & Guest Mode Flow', () {
+  group('Welcome Flow', () {
     testWidgets(
-      'WelcomeView displays Sign In, Register, and Continue as Guest',
+      'WelcomeView opens CogniVoice without auth options',
       (tester) async {
         await tester.pumpWidget(_wrapWithProviders(const WelcomeView()));
         await tester.pumpAndSettle();
 
         expect(find.textContaining('CogniVoice'), findsWidgets);
-        expect(find.text('Sign In'), findsOneWidget);
-        expect(find.text('Create Account'), findsOneWidget);
-        expect(find.text('Continue as Guest'), findsOneWidget);
+        expect(find.text('Open CogniVoice'), findsOneWidget);
+        expect(find.text('Sign In'), findsNothing);
+        expect(find.text('Create Account'), findsNothing);
+        expect(find.text('Continue as Guest'), findsNothing);
       },
     );
-
-    test('AuthRepository continueAsGuest creates a guest session', () async {
-      final repo = AuthRepository();
-      final guest = await repo.continueAsGuest();
-      expect(guest.role, equals('Guest Mode'));
-      expect(guest.userName, equals('Guest User'));
-      expect(repo.currentUser?.role, equals('Guest Mode'));
-    });
   });
 
   group('Onboarding Navigation Flow', () {
@@ -247,6 +234,13 @@ void main() {
         // Dialog is dismissed and verified badge appears
         expect(find.text('Assessment Protocol'), findsNothing);
         expect(find.text('Protocol Verified (Quiet & Alert)'), findsOneWidget);
+        expect(find.text('How are you feeling today?'), findsOneWidget);
+        expect(find.text('Voice Recording Prompt'), findsNothing);
+        expect(find.textContaining('Please speak naturally'), findsNothing);
+        expect(
+          find.textContaining('Speak naturally for 3-8 seconds'),
+          findsNothing,
+        );
         expect(find.text('Start Recording'), findsOneWidget);
         expect(find.text('Stop Recording'), findsOneWidget);
         expect(find.text('Submit Audio'), findsOneWidget);

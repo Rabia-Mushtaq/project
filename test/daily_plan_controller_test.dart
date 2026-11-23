@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cognivoice/data/models/daily_plan_model.dart';
+import 'package:cognivoice/data/models/task_model.dart';
 import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
+import 'package:cognivoice/features/dashboard/views/daily_plan_sheet.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -66,6 +69,80 @@ void main() {
     controller.dispose();
     taskController.dispose();
   });
+
+  testWidgets('DailyPlanSheet lists only pending tasks due today', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final taskRepo = _SeededTaskRepository([
+      _task('today_pending', dueDate: today.add(const Duration(hours: 9))),
+      _task('future_pending', dueDate: today.add(const Duration(days: 1))),
+      _task('undated_pending'),
+      _task(
+        'today_completed',
+        dueDate: today.add(const Duration(hours: 10)),
+        status: TaskStatus.completed,
+      ),
+    ]);
+    final taskController = TaskController(taskRepo);
+    await taskController.loadTasks();
+    final dailyPlanController = DailyPlanController(
+      _InMemoryDailyPlanRepository(),
+      taskController,
+    );
+    await dailyPlanController.load();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DailyPlanSheet(
+            dailyPlan: dailyPlanController,
+            taskController: taskController,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('today_pending'), findsOneWidget);
+    expect(find.text('future_pending'), findsNothing);
+    expect(find.text('undated_pending'), findsNothing);
+    expect(find.text('today_completed'), findsNothing);
+
+    dailyPlanController.dispose();
+    taskController.dispose();
+  });
+}
+
+TaskModel _task(
+  String id, {
+  DateTime? dueDate,
+  TaskStatus status = TaskStatus.todo,
+}) {
+  return TaskModel(
+    taskId: id,
+    title: id,
+    description: '',
+    difficulty: TaskDifficulty.medium,
+    status: status,
+    dueDate: dueDate,
+    createdAt: DateTime.now(),
+  );
+}
+
+class _SeededTaskRepository extends TaskRepository {
+  final List<TaskModel> seededTasks;
+
+  _SeededTaskRepository(this.seededTasks);
+
+  @override
+  Future<List<TaskModel>> getTasks({
+    String? query,
+    TaskDifficulty? difficulty,
+    String? priority,
+    TaskStatus? status,
+  }) async => seededTasks;
 }
 
 class _InMemoryDailyPlanRepository extends DailyPlanRepository {

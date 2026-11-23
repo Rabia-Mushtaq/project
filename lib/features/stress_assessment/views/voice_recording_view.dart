@@ -96,12 +96,6 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                   ),
                   _disclaimerItem(
                     ctx,
-                    '2',
-                    'Fully Awake and Alert',
-                    'Ensure you are fully awake, alert, and active before speaking.',
-                  ),
-                  _disclaimerItem(
-                    ctx,
                     '3',
                     'Wake-Up Delay',
                     'If you have just woken up, wait at least 10 minutes before recording.',
@@ -110,13 +104,13 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                     ctx,
                     '4',
                     'Voice Tone Reliability',
-                    'Voice tone when drowsy, tired, or newly awake can cause false stress predictions.',
+                    'Voice tone when drowsy, or newly awake can cause false stress predictions.',
                   ),
                   _disclaimerItem(
                     ctx,
                     '5',
                     'Postpone if sleepy',
-                    'Postpone the assessment if you are feeling very sleepy or tired.',
+                    'Postpone the assessment if you are feeling very sleepy.',
                   ),
                   _disclaimerItem(
                     ctx,
@@ -413,57 +407,11 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                 const SizedBox(height: AppDimensions.md),
               ],
 
-              // Reading prompt card
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Voice Recording Prompt',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                        ),
-                        const SizedBox(width: AppDimensions.sm),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'Stress Predictor',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primaryLight,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppDimensions.sm),
-                    Text(
-                      '"${AppStrings.neutralPrompt}"',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontStyle: FontStyle.italic,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: AppDimensions.sm),
-                    Text(
-                      'Speak naturally for 3-8 seconds. The audio is sent to the Stress Predictor.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+              Text(
+                AppStrings.todayFeelingQuestion,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),

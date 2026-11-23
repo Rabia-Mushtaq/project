@@ -111,9 +111,9 @@ All 15 Functional Requirements (FR-01 to FR-15) from the FYP document are mapped
   - Slide 1: "Vocal Biomarkers" (Measure cognitive load non-intrusively via speech harmonics).
   - Slide 2: "100% Privacy-First" (All signal processing stays on device; raw audio is immediately erased).
   - Slide 3: "Yerkes-Dodson Flow State" (Balance stress and velocity to achieve peak focus without burnout).
-- [ ] **3. Login Screen**: Email and password input with show/hide toggle, "Remember Me" checkbox, mock social login buttons, validation, and demo pre-fill buttons for quick testing.
-- [ ] **4. Registration Screen**: Full name, university/organization email, role selector (Student, Researcher, Professional), password strength indicator, and terms agreement.
-- [ ] **5. Forgot Password & OTP Verification Screen**: Email reset request with simulated 60-second OTP countdown and password reset confirmation.
+- [x] **3. Login Screen**: Removed. Mock auth is no longer included.
+- [x] **4. Registration Screen**: Removed. Mock auth is no longer included.
+- [x] **5. Forgot Password & OTP Verification Screen**: Removed. Mock auth is no longer included.
 
 ### Phase B: Main Shell & Home Dashboard (FR-08, FR-09, FR-12, FR-15)
 - [ ] **6. Main Navigation Shell**: Modern bottom navigation bar with active indicators, haptic feedback, and badges:
@@ -291,26 +291,23 @@ lib/
 │   │   ├── recommendation_model.dart  # Coping interventions & breathing exercises
 │   │   └── feedback_model.dart        # User app & prediction rating
 │   ├── mock/
-│   │   ├── mock_users.dart            # FYP students and supervisor personas
+│   │   ├── (removed mock_users.dart)  # Mock auth removed
 │   │   ├── mock_tasks.dart            # 10 realistic domain tasks
 │   │   ├── mock_stress_data.dart      # Historical stress logs & acoustic vectors
 │   │   ├── mock_productivity_data.dart# Productivity logs & Yerkes-Dodson points
 │   │   └── mock_recommendations.dart  # 6 verified coping exercises
 │   └── repositories/
-│       ├── auth_repository.dart       # In-memory authentication repository
+│       ├── (mock auth removed)
 │       ├── task_repository.dart       # Task CRUD & velocity tracking repository
 │       ├── stress_repository.dart     # Voice analysis & stress logging repository
 │       ├── productivity_repository.dart# Yerkes-Dodson & productivity repository
 │       └── feedback_repository.dart   # User feedback repository
 │
 ├── features/
-│   ├── auth/
-│   │   ├── controllers/auth_controller.dart
+│   ├── onboarding/
 │   │   ├── views/splash_view.dart
 │   │   ├── views/onboarding_view.dart
-│   │   ├── views/login_view.dart
-│   │   ├── views/register_view.dart
-│   │   └── views/forgot_password_view.dart
+│   │   └── views/welcome_view.dart
 │   ├── navigation/
 │   │   └── views/main_shell_view.dart # 4-tab bottom navigation shell
 │   ├── dashboard/

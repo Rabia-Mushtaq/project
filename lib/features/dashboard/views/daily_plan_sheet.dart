@@ -43,7 +43,7 @@ class _DailyPlanSheetState extends State<DailyPlanSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final pending = widget.taskController.pendingTasks;
+    final pending = widget.taskController.todayPendingTasks;
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(
@@ -85,7 +85,7 @@ class _DailyPlanSheetState extends State<DailyPlanSheet> {
           ),
           const SizedBox(height: AppDimensions.xs),
           Text(
-            'Select existing pending tasks or add a new task for today.',
+            'Select pending tasks due today or add a new task for today.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: isDark
                   ? AppColors.darkTextSecondary
@@ -122,7 +122,7 @@ class _DailyPlanSheetState extends State<DailyPlanSheet> {
                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
               ),
               child: Text(
-                'No pending tasks yet. Add a new task below.',
+                'No pending tasks due today. Add a new task below.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
@@ -132,17 +132,23 @@ class _DailyPlanSheetState extends State<DailyPlanSheet> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: pending.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.xs),
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppDimensions.xs),
               itemBuilder: (context, index) {
                 final task = pending[index];
-                return Container(
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                return Material(
+                  color: isDark
+                      ? AppColors.darkSurface
+                      : AppColors.lightSurface,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    side: BorderSide(
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.lightBorder,
                     ),
                   ),
+                  clipBehavior: Clip.antiAlias,
                   child: CheckboxListTile(
                     value: _selected.contains(task.taskId),
                     onChanged: (checked) {
@@ -264,8 +270,7 @@ class _DailyPlanSheetState extends State<DailyPlanSheet> {
     await widget.dailyPlan.savePlan(_selected.toList());
     if (!mounted) return;
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Today's plan saved.")),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text("Today's plan saved.")));
   }
 }

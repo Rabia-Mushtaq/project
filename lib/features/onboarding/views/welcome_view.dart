@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../routes/app_routes.dart';
-import '../controllers/auth_controller.dart';
 
 class WelcomeView extends StatelessWidget {
   const WelcomeView({super.key});
@@ -14,7 +12,6 @@ class WelcomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final auth = context.watch<AuthController>();
 
     return Scaffold(
       body: SafeArea(
@@ -75,44 +72,12 @@ class WelcomeView extends StatelessWidget {
 
               const Spacer(flex: 3),
 
-              // Authentication Options
               CustomButton(
-                label: 'Sign In',
-                icon: Icons.login_rounded,
+                label: 'Open CogniVoice',
+                icon: Icons.arrow_forward_rounded,
                 onPressed: () {
-                  Navigator.pushNamed(context, AppRoutes.login);
+                  Navigator.pushReplacementNamed(context, AppRoutes.mainShell);
                 },
-              ),
-              const SizedBox(height: AppDimensions.md),
-
-              CustomButton(
-                label: 'Create Account',
-                icon: Icons.person_add_outlined,
-                variant: ButtonVariant.outlined,
-                onPressed: () {
-                  Navigator.pushNamed(context, AppRoutes.register);
-                },
-              ),
-              const SizedBox(height: AppDimensions.lg),
-
-              // Continue as Guest Option
-              TextButton.icon(
-                onPressed: auth.isLoading
-                    ? null
-                    : () async {
-                        await context.read<AuthController>().continueAsGuest();
-                        if (context.mounted) {
-                          Navigator.pushReplacementNamed(context, AppRoutes.mainShell);
-                        }
-                      },
-                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                label: const Text(
-                  'Continue as Guest',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ),
 
               const Spacer(flex: 1),
