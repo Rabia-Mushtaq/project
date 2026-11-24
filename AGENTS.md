@@ -111,7 +111,7 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - `DailyPlanState` stores today's stress check, PSS-4 completion, plan creation, selected task IDs, and a rolling 30-day metric history in `cognivoice_daily_plan.json`.
   - `DashboardStatusCard` now shows Stress Label, AI Confidence, Productivity, and Today Score with `---` when data is unavailable, plus a link that opens the Analytics tab.
   - Added three horizontally scrollable setup cards: Check stress, Fill questionnaire, and Create today plan. Once all three are complete, they are replaced by `DailyPlanCard`.
-  - `DailyPlanSheet` allows selecting pending tasks, creating a new task due today, and saving the selected IDs as the daily plan.
+  - `TodayPlanView` (`/today-plan`) opens as a new screen from the dashboard setup card/card edit action. It lists pending tasks from previous dates and today (no future/undated/completed), has no add-task form, shows a **Go to Task Manager** button when empty, and disables **Save today plan** when no eligible tasks exist.
   - `TaskController.addTask` now returns the created `TaskModel` so newly created tasks can be selected immediately in the daily plan.
   - `StressAssessmentController.finalizeAssessment` records AI stress label and confidence; `Pss4SurveyView` records questionnaire completion; `DashboardController.refresh` records the daily productivity snapshot.
   - `AnalyticsView` now includes `StressTrendCard` and `ProductivityTrendCard` backed by the local metric history, while keeping the existing Yerkes-Dodson curve.
@@ -251,6 +251,13 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Extended the disclaimer gate widget test to assert the question is visible and the old prompt copy is absent.
   - Updated `README.md` audio recording steps.
   - Verification: `flutter analyze` 0 issues; `flutter test` 41/41 passed.
+- **Phase 29 Today Plan Screen (Completed)**:
+  - Replaced the daily plan bottom sheet with a dedicated `TodayPlanView` screen (`/today-plan`, `AppRoutes.todayPlan`).
+  - The screen lists pending tasks from previous dates and today only; future, undated, and completed tasks are excluded. The add-task form was removed.
+  - Empty state shows a **Go to Task Manager** button; **Save today plan** is disabled when no eligible tasks exist.
+  - Added `TaskController.previousAndTodayPendingTasks` and updated `DailyPlanController.availableTasks` to use it.
+  - Updated dashboard setup/card edit actions to navigate to the new screen, removed `daily_plan_sheet.dart`, and updated tests/README.
+  - Verification: `flutter analyze` 0 issues, `flutter test` passed.
 - **Phase 28 Mock Authentication Removal (Completed)**:
   - Removed the mock auth implementation: `AuthController`, `AuthRepository`, `UserModel`, `mock_users.dart`, login, register, and OTP forgot-password screens.
   - Removed auth routes and provider wiring from `main.dart`, `app_routes.dart`, and `app_router.dart`.

@@ -8,10 +8,10 @@ import '../../../data/models/daily_plan_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../analytics/widgets/productivity_trend_card.dart';
 import '../../analytics/widgets/stress_trend_card.dart';
-import '../../tasks/controllers/task_controller.dart';
+
 import '../controllers/daily_plan_controller.dart';
 import '../controllers/dashboard_controller.dart';
-import '../views/daily_plan_sheet.dart';
+
 import '../widgets/daily_plan_card.dart';
 import '../widgets/daily_setup_cards.dart';
 import '../widgets/dashboard_status_card.dart';
@@ -121,13 +121,12 @@ class DashboardView extends StatelessWidget {
               if (dailyPlan.setupComplete)
                 DailyPlanCard(
                   dailyPlan: dailyPlan,
-                  onEditPlan: () => _openDailyPlanSheet(context, dailyPlan),
+                  onEditPlan: () => _openTodayPlan(context),
                 )
               else
                 DailySetupCards(
                   dailyPlan: dailyPlan,
-                  onOpenPlanSheet: () =>
-                      _openDailyPlanSheet(context, dailyPlan),
+                  onOpenPlanSheet: () => _openTodayPlan(context),
                 ),
               const SizedBox(height: AppDimensions.lg),
               Card(
@@ -195,16 +194,7 @@ class DashboardView extends StatelessWidget {
     }).toList();
   }
 
-  Future<void> _openDailyPlanSheet(
-    BuildContext context,
-    DailyPlanController dailyPlan,
-  ) async {
-    final taskController = context.read<TaskController>();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) =>
-          DailyPlanSheet(dailyPlan: dailyPlan, taskController: taskController),
-    );
+  void _openTodayPlan(BuildContext context) {
+    Navigator.pushNamed(context, AppRoutes.todayPlan);
   }
 }

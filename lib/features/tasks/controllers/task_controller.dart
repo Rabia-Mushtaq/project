@@ -26,6 +26,17 @@ class TaskController extends ChangeNotifier with SafeNotifier {
         .toList();
   }
 
+  List<TaskModel> get previousAndTodayPendingTasks {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return _tasks.where((task) {
+      if (!task.isPending || task.dueDate == null) return false;
+      final due = task.dueDate!.toLocal();
+      final dueDay = DateTime(due.year, due.month, due.day);
+      return !dueDay.isAfter(today);
+    }).toList();
+  }
+
   List<TaskModel> get completedTasks =>
       _tasks.where((t) => t.isCompleted).toList();
 

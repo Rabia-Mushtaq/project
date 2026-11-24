@@ -6,6 +6,7 @@ class AppRoutes {
   static const String register = '/register';
   static const String mainShell = '/main';
   static const String dashboard = '/dashboard';
+  static const String todayPlan = '/today-plan';
   static const String voiceRecording = '/voice-recording';
   static const String pss4Survey = '/pss4-survey';
   static const String assessmentResult = '/assessment-result';

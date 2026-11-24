@@ -7,10 +7,12 @@ import 'package:cognivoice/data/repositories/daily_plan_repository.dart';
 import 'package:cognivoice/data/repositories/task_repository.dart';
 import 'package:cognivoice/data/services/api_service.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
-import 'package:cognivoice/features/dashboard/views/daily_plan_sheet.dart';
+import 'package:cognivoice/features/dashboard/views/today_plan_view.dart';
+import 'package:cognivoice/routes/app_routes.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   setUpAll(() {
@@ -70,13 +72,14 @@ void main() {
     taskController.dispose();
   });
 
-  testWidgets('DailyPlanSheet lists only pending tasks due today', (
+  testWidgets('TodayPlanView shows previous and today pending tasks', (
     tester,
   ) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final taskRepo = _SeededTaskRepository([
       _task('today_pending', dueDate: today.add(const Duration(hours: 9))),
+      _task('previous_pending', dueDate: today.subtract(const Duration(days: 1))),
       _task('future_pending', dueDate: today.add(const Duration(days: 1))),
       _task('undated_pending'),
       _task(
@@ -95,20 +98,77 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: DailyPlanSheet(
-            dailyPlan: dailyPlanController,
-            taskController: taskController,
-          ),
+        routes: {
+          AppRoutes.tasks: (_) => const Scaffold(body: Text('Tasks Screen')),
+        },
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<TaskController>.value(value: taskController),
+            ChangeNotifierProvider<DailyPlanController>.value(
+              value: dailyPlanController,
+            ),
+          ],
+          child: const TodayPlanView(),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('today_pending'), findsOneWidget);
+    expect(find.text('previous_pending'), findsOneWidget);
     expect(find.text('future_pending'), findsNothing);
     expect(find.text('undated_pending'), findsNothing);
     expect(find.text('today_completed'), findsNothing);
+    expect(find.text('Add a new task for today'), findsNothing);
+
+    dailyPlanController.dispose();
+    taskController.dispose();
+  });
+
+  testWidgets('TodayPlanView shows empty state and disables save', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final taskRepo = _SeededTaskRepository([
+      _task('future_pending', dueDate: today.add(const Duration(days: 1))),
+    ]);
+    final taskController = TaskController(taskRepo);
+    await taskController.loadTasks();
+    final dailyPlanController = DailyPlanController(
+      _InMemoryDailyPlanRepository(),
+      taskController,
+    );
+    await dailyPlanController.load();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        routes: {
+          AppRoutes.tasks: (_) => const Scaffold(body: Text('Tasks Screen')),
+        },
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<TaskController>.value(value: taskController),
+            ChangeNotifierProvider<DailyPlanController>.value(
+              value: dailyPlanController,
+            ),
+          ],
+          child: const TodayPlanView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Go to Task Manager'), findsOneWidget);
+    expect(find.text('Add a new task for today'), findsNothing);
+    final saveButton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Save today plan'),
+    );
+    expect(saveButton.onPressed, isNull);
+
+    await tester.tap(find.text('Go to Task Manager'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tasks Screen'), findsOneWidget);
 
     dailyPlanController.dispose();
     taskController.dispose();

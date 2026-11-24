@@ -8,6 +8,7 @@ import '../features/auth/controllers/auth_controller.dart';
 import '../features/auth/views/login_view.dart';
 import '../features/auth/views/register_view.dart';
 import '../features/dashboard/views/dashboard_view.dart';
+import '../features/dashboard/views/today_plan_view.dart';
 import '../features/interventions/views/breathing_exercise_view.dart';
 import '../features/interventions/views/recommendations_view.dart';
 import '../features/navigation/views/main_shell_view.dart';
@@ -61,6 +62,8 @@ class AppRouter {
         return const MainShellView();
       case AppRoutes.dashboard:
         return const DashboardView();
+      case AppRoutes.todayPlan:
+        return const TodayPlanView();
       case AppRoutes.voiceRecording:
         return const VoiceRecordingView();
       case AppRoutes.pss4Survey:

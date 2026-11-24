@@ -175,7 +175,8 @@ flutter test
 
 ### 6. Daily Plan and Weekly History
 - Complete the three setup cards: **Check stress**, **Fill questionnaire**, and **Create today plan**.
-- The plan sheet lists only pending tasks due today; future, undated, and completed tasks are hidden. You can also add a new task due today.
+- Tapping **Create today plan** opens a new screen that lists pending tasks from previous dates and today; future, undated, and completed tasks are hidden. There is no add-task form on this screen.
+- If no tasks exist for today or previous pending dates, the screen shows a **Go to Task Manager** button and the **Save today plan** button is disabled (gray).
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
 - Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
 - The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
