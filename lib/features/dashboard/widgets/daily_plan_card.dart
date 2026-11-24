@@ -145,14 +145,15 @@ class _PlanTaskTile extends StatelessWidget {
     final taskController = context.read<TaskController>();
     final priorityColor = _priorityColor(task.priority);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+    return Material(
+      color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
-        border: Border.all(
+        side: BorderSide(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         minLeadingWidth: 24,
         contentPadding: const EdgeInsets.symmetric(

@@ -172,7 +172,7 @@ class _TaskDetailViewState extends State<TaskDetailView> {
           children: [
             Icon(Icons.stars_rounded, color: AppColors.flowState),
             SizedBox(width: 8),
-            Text('Session Recorded'),
+            Flexible(child: Text('Session Recorded')),
           ],
         ),
         content: Column(
