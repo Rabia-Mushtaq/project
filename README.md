@@ -150,24 +150,16 @@ flutter test
 - There is no scripted reading prompt. The screen only asks: "How are you feeling today?"
 - Tap **Start Recording** (or the microphone button) and speak naturally for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
-- The audio is sent to `POST /predict-stress` on the Python backend.
-- The backend processes the audio, passes features to `best_head.pt`, and returns the predicted stress label and confidence score.
-- The result card displays the real predicted stress label (e.g. Medium Stress) and confidence score percentage (e.g. 84.6%).
+- **Online required**: audio is sent to `POST /predict-stress` on the Python backend, which returns stress label and confidence.
+- **Offline**: if backend/internet is unavailable, the app shows a clear message that voice prediction requires connection; all other features (tasks, PSS-4, daily plan, dashboard local data, feedback, history) remain usable offline.
 
 ### 4. Task Management System
 - Open the drawer and select **Task Manager**, or use the **Task Manager** card on the dashboard.
-- No mock tasks are bundled. The list starts empty until tasks are created locally or synced from the backend.
-- Tap **New Task** or `+`.
-- Enter title, description, select priority (Low, Medium, High), and pick optional due date/time.
-- Tap **Save Task** to persist in the backend SQLite database.
-- Use the status tabs (`All`, `Pending`, `Completed`) and priority chips to filter tasks.
-- Check the box to toggle between pending and completed (`PATCH /tasks/{id}/complete`).
-- Tap the three dots menu on any task to **Edit** or **Delete**.
-- Tap a task card to open the task timer screen.
-- Press **Start Timer** to begin recording time, **Pause Timer** to stop accumulating, or **Stop and Record Time** to save the session (`POST /tasks/{id}/timer`).
-- When stopping, choose whether to mark the task completed or keep it pending.
-- The session popup shows only the recorded time and the task status (`Completed` or `Pending`).
-- Timers persist `timer_started_at`, `elapsed_seconds`, and `velocity_score` in SQLite, so an in-progress timer resumes after restarting the app.
+- Tasks are stored in local SQLite first and synced to backend when available. Offline creates/edits/deletes/toggles/timers are queued in sync outbox.
+- Tap **New Task** or `+`, fill details, and save. Works offline.
+- Use status tabs (`All`, `Pending`, `Completed`) and priority chips to filter.
+- Tap a task card to open timer; Start/Pause/Stop persist locally and resume after restart.
+- When stopping, choose completed or pending. Session popup shows recorded time and status.
 
 ### 5. Productivity Dashboard
 - The **Today at a Glance** card shows Stress Label, AI Confidence, Productivity, and Today Score.
@@ -180,7 +172,7 @@ flutter test
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
 - Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
 - The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
-- The graphs use the rolling 31-day metric history stored locally in `cognivoice_daily_plan.json` through `path_provider`; empty history shows a placeholder instead.
+- The graphs use rolling local metric history stored in the local SQLite daily plan state; empty history shows a placeholder.
 - Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.
 
 ### 7. Analytics and Longitudinal History

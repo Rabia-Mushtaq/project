@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
@@ -18,7 +19,7 @@ class FeedbackRepository {
   void setUserId(String? userId) { _userId = userId ?? ''; }
 
   Future<List<FeedbackModel>> getFeedbacks() async {
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     final db = await _db.db;
     final rows = await db.query('feedbacks', where: 'user_id = ? AND deleted_at IS NULL', whereArgs: [_userId], orderBy: 'created_at DESC');
     return rows.map(_fromRow).toList();
@@ -35,7 +36,7 @@ class FeedbackRepository {
       await txn.insert('feedbacks', _toRow(feedback, pending: true), conflictAlgorithm: ConflictAlgorithm.replace);
       await _db.enqueueOutbox(txn, userId: _userId, entityType: 'feedback', entityId: feedback.feedId, operation: 'upsert', payload: _toApi(feedback));
     });
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return feedback;
   }
 

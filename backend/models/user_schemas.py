@@ -1,6 +1,3 @@
-from datetime import datetime
-from typing import Optional
-
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -9,7 +6,6 @@ class UserRegister(BaseModel):
     password: str = Field(min_length=8)
     full_name: str = Field(min_length=1)
     role: str = Field(default="user")
-    student_id: Optional[str] = None
 
 
 class UserLogin(BaseModel):
@@ -22,7 +18,6 @@ class UserResponse(BaseModel):
     email: EmailStr
     full_name: str
     role: str
-    student_id: Optional[str] = None
     is_active: bool
     created_at: str
 

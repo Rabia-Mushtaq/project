@@ -2,9 +2,7 @@
 
 ## Status
 
-This document defines the recommended login and signup architecture for CogniVoice. It is a design specification, not yet an implemented feature.
-
-Mock authentication has been removed from the Flutter app. The current app uses local guest-only access with no login, registration, OTP, tokens, backend user model, or protected endpoints. Implement the architecture below before treating the app as secure or multi-user.
+This document defines the authentication architecture for CogniVoice. Core JWT auth is implemented (login/register, secure token storage, guarded routes, protected backend endpoints). **Offline extension implemented:** restore-session-only. Previously signed-in users can continue offline using a cached user profile; login/register require backend; voice stress prediction requires backend.
 
 ## Decision
 
@@ -67,7 +65,7 @@ Add a `users` table in `backend/database.py`:
 | `full_name` | `TEXT NOT NULL` | Display name |
 | `password_hash` | `TEXT NOT NULL` | Argon2id or bcrypt hash |
 | `role` | `TEXT NOT NULL DEFAULT 'user'` | `user`, `researcher`, or `admin` |
-| `student_id` | `TEXT` | Optional, for student accounts |
+| `updated_at` | `TEXT` | ISO timestamp |
 | `is_active` | `INTEGER NOT NULL DEFAULT 1` | Allows disabling accounts |
 | `created_at` | `TEXT NOT NULL` | ISO timestamp |
 | `updated_at` | `TEXT` | ISO timestamp |

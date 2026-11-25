@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -21,7 +22,7 @@ class StressRepository {
   void setUserId(String? userId) { _userId = userId ?? ''; }
 
   Future<List<StressLogModel>> getStressLogs() async {
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     final db = await _db.db;
     final rows = await db.query('stress_logs', where: 'user_id = ? AND deleted_at IS NULL', whereArgs: [_userId], orderBy: 'recorded_at DESC');
     return rows.map(_fromRow).toList();
@@ -36,7 +37,7 @@ class StressRepository {
       await txn.insert('stress_logs', _toRow(toSave, pending: true), conflictAlgorithm: ConflictAlgorithm.replace);
       await _db.enqueueOutbox(txn, userId: _userId, entityType: 'stress_log', entityId: toSave.stressId, operation: 'upsert', payload: _toApi(toSave));
     });
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return toSave;
   }
 

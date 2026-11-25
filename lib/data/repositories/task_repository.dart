@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
@@ -19,7 +20,7 @@ class TaskRepository {
   void setUserId(String? userId) { _userId = userId ?? ''; }
 
   Future<List<TaskModel>> getTasks({String? query, TaskDifficulty? difficulty, String? priority, TaskStatus? status}) async {
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     final db = await _db.db;
     final rows = await db.query('tasks', where: 'user_id = ? AND deleted_at IS NULL', whereArgs: [_userId], orderBy: 'created_at DESC');
     var result = rows.map(_fromRow).toList();
@@ -46,14 +47,14 @@ class TaskRepository {
       status: TaskStatus.todo, dueDate: dueDate, estimatedMinutes: minutes, createdAt: now, updatedAt: now,
     );
     await _upsertLocal(task, pending: true);
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return task;
   }
 
   Future<TaskModel> updateTask(TaskModel updated) async {
     final task = updated.copyWith(updatedAt: DateTime.now().toUtc());
     await _upsertLocal(task, pending: true);
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return task;
   }
 
@@ -67,7 +68,7 @@ class TaskRepository {
       await txn.update('tasks', {'deleted_at': now, 'updated_at': now, 'sync_status': 'pending'}, where: 'task_id = ? AND user_id = ?', whereArgs: [taskId, _userId]);
       await _db.enqueueOutbox(txn, userId: _userId, entityType: 'task', entityId: taskId, operation: 'upsert', payload: _toApi(task));
     });
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
   }
 
   Future<TaskModel> toggleComplete(String taskId) async {
@@ -78,14 +79,14 @@ class TaskRepository {
     final newStatus = cur.status == TaskStatus.completed ? TaskStatus.todo : TaskStatus.completed;
     final updated = cur.copyWith(status: newStatus, completedAt: newStatus == TaskStatus.completed ? DateTime.now().toUtc() : null, endTime: newStatus == TaskStatus.completed ? DateTime.now() : null, updatedAt: DateTime.now().toUtc());
     await _upsertLocal(updated, pending: true);
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return updated;
   }
 
   Future<TaskModel> saveTimerState(TaskModel task, {required bool complete}) async {
     final updated = task.copyWith(status: complete ? TaskStatus.completed : task.status, completedAt: complete ? DateTime.now().toUtc() : task.completedAt, updatedAt: DateTime.now().toUtc());
     await _upsertLocal(updated, pending: true);
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return updated;
   }
 

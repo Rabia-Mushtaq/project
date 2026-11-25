@@ -3,7 +3,6 @@ class UserModel {
   final String email;
   final String fullName;
   final String role;
-  final String? studentId;
   final bool isActive;
   final String createdAt;
 
@@ -12,7 +11,6 @@ class UserModel {
     required this.email,
     required this.fullName,
     required this.role,
-    this.studentId,
     required this.isActive,
     required this.createdAt,
   });
@@ -22,8 +20,16 @@ class UserModel {
         email: json['email'] as String,
         fullName: json['full_name'] as String,
         role: json['role'] as String? ?? 'user',
-        studentId: json['student_id'] as String?,
         isActive: json['is_active'] as bool? ?? true,
         createdAt: json['created_at'] as String? ?? '',
       );
+
+  Map<String, dynamic> toJson() => {
+        'user_id': userId,
+        'email': email,
+        'full_name': fullName,
+        'role': role,
+        'is_active': isActive,
+        'created_at': createdAt,
+      };
 }

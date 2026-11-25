@@ -15,20 +15,31 @@ class AuthRepository {
     required String password,
     required String fullName,
     String role = 'user',
-    String? studentId,
   }) async {
     final data = await _api.register(
-      email: email, password: password, fullName: fullName, role: role, studentId: studentId,
+      email: email, password: password, fullName: fullName, role: role,
     );
     return UserModel.fromJson(data);
   }
 
   Future<UserModel> login({required String email, required String password}) async {
     final data = await _api.login(email: email, password: password);
-    return UserModel.fromJson(data['user'] as Map<String, dynamic>);
+    final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
+    await _tokenStorage.saveCachedUser(user);
+    return user;
   }
 
-  Future<UserModel> me() async => UserModel.fromJson(await _api.me());
+  Future<UserModel> me() async {
+    final user = UserModel.fromJson(await _api.me());
+    await _tokenStorage.saveCachedUser(user);
+    return user;
+  }
+
+  Future<UserModel?> getCachedUser() => _tokenStorage.getCachedUser();
+
+  Future<void> saveCachedUser(UserModel user) => _tokenStorage.saveCachedUser(user);
+
+  Future<void> clearCachedUser() => _tokenStorage.clearCachedUser();
 
   Future<void> logout() => _api.logout();
 

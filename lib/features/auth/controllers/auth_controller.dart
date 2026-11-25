@@ -6,6 +6,7 @@ import '../../../data/repositories/daily_plan_repository.dart';
 import '../../../data/repositories/feedback_repository.dart';
 import '../../../data/repositories/stress_repository.dart';
 import '../../../data/repositories/task_repository.dart';
+import '../../../data/services/api_service.dart';
 import '../../../data/services/local_db_service.dart';
 import '../../../data/services/sync_service.dart';
 
@@ -22,6 +23,7 @@ class AuthController extends ChangeNotifier with SafeNotifier {
   UserModel? _user;
   String? _errorMessage;
   bool _isLoading = false;
+  bool _isOfflineSession = false;
 
   AuthController(this._repo, {TaskRepository? taskRepository, StressRepository? stressRepository, FeedbackRepository? feedbackRepository, DailyPlanRepository? dailyPlanRepository, SyncService? syncService})
       : _taskRepo = taskRepository, _stressRepo = stressRepository, _feedbackRepo = feedbackRepository, _dailyPlanRepo = dailyPlanRepository, _syncService = syncService; // ignore: prefer_initializing_formals
@@ -31,6 +33,7 @@ class AuthController extends ChangeNotifier with SafeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoading => _isLoading;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
+  bool get isOfflineSession => _isOfflineSession;
 
   Future<void> restoreSession() async {
     _isLoading = true;
@@ -39,14 +42,41 @@ class AuthController extends ChangeNotifier with SafeNotifier {
       if (!await _repo.hasToken()) {
         _status = AuthStatus.unauthenticated;
         _user = null;
+        _isOfflineSession = false;
       } else {
-        _user = await _repo.me();
-        _status = AuthStatus.authenticated;
-        _bindUser(_user!.userId);
+        try {
+          _user = await _repo.me();
+          _status = AuthStatus.authenticated;
+          _isOfflineSession = false;
+          _errorMessage = null;
+          _bindUser(_user!.userId);
+        } catch (e) {
+          if (_isAuthFailure(e)) {
+            await _repo.logout();
+            await _repo.clearCachedUser();
+            _status = AuthStatus.unauthenticated;
+            _user = null;
+            _isOfflineSession = false;
+          } else {
+            final cached = await _repo.getCachedUser();
+            if (cached != null) {
+              _user = cached;
+              _status = AuthStatus.authenticated;
+              _isOfflineSession = true;
+              _errorMessage = 'Offline mode: showing locally saved data.';
+              _bindUser(cached.userId);
+            } else {
+              _status = AuthStatus.unauthenticated;
+              _user = null;
+              _isOfflineSession = false;
+            }
+          }
+        }
       }
     } catch (_) {
       _status = AuthStatus.unauthenticated;
       _user = null;
+      _isOfflineSession = false;
     } finally {
       _isLoading = false;
       safeNotifyListeners();
@@ -58,13 +88,15 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     try {
       _user = await _repo.login(email: email, password: password);
       _status = AuthStatus.authenticated;
+      _isOfflineSession = false;
       _errorMessage = null;
       _bindUser(_user!.userId);
       _setLoading(false);
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = _friendlyError(e, fallback: 'Login failed');
       _status = AuthStatus.unauthenticated;
+      _isOfflineSession = false;
       _setLoading(false);
       return false;
     }
@@ -74,16 +106,15 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     required String email,
     required String password,
     required String fullName,
-    String? studentId,
   }) async {
     _setLoading(true);
     try {
-      await _repo.register(email: email, password: password, fullName: fullName, studentId: studentId);
+      await _repo.register(email: email, password: password, fullName: fullName);
       _errorMessage = null;
       _setLoading(false);
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = _friendlyError(e, fallback: 'Registration failed');
       _setLoading(false);
       return false;
     }
@@ -91,12 +122,15 @@ class AuthController extends ChangeNotifier with SafeNotifier {
 
   Future<void> logout() async {
     await _repo.logout();
+    await _repo.clearCachedUser();
     _taskRepo?.setUserId(null);
     _stressRepo?.setUserId(null);
     _feedbackRepo?.setUserId(null);
     _dailyPlanRepo?.setUserId(null);
+    _syncService?.dispose();
     _user = null;
     _status = AuthStatus.unauthenticated;
+    _isOfflineSession = false;
     safeNotifyListeners();
   }
 
@@ -107,6 +141,19 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     _dailyPlanRepo?.setUserId(userId);
     LocalDbService.instance.clearLegacyNullUserData();
     _syncService?.start(userId);
+  }
+
+  bool _isAuthFailure(Object e) {
+    if (e is ApiException) return e.isAuthError;
+    return false;
+  }
+
+  String _friendlyError(Object e, {required String fallback}) {
+    if (e is NetworkException) {
+      return 'Backend unavailable. Check your connection and try again.';
+    }
+    final msg = e.toString().replaceFirst('Exception: ', '').trim();
+    return msg.isEmpty ? fallback : msg;
   }
 
   void clearError() {

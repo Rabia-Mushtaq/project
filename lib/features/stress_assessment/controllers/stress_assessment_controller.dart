@@ -229,8 +229,12 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       safeNotifyListeners();
     } catch (e) {
       _recordingState = RecordingState.error;
-      _errorMessage =
-          'Prediction failed: $e. Make sure Python FastAPI backend is running on localhost:8000.';
+      if (_apiService.isNetworkError(e)) {
+        _errorMessage =
+            'Voice stress analysis requires internet/backend connection. Other features work offline. Please try again when connected.';
+      } else {
+        _errorMessage = 'Prediction failed: $e';
+      }
       safeNotifyListeners();
     }
   }

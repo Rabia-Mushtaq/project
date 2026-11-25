@@ -132,9 +132,10 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
     _isLoading = true;
     safeNotifyListeners();
 
-    // 1. Check backend API for live SQLite dashboard stats
+    bool backendOk = false;
     try {
       final backendStats = await _apiService.getDashboard();
+      backendOk = true;
       _backendConnected = true;
       _totalTasks = backendStats['total_tasks'] as int? ?? 0;
       _completedTasks = backendStats['completed_tasks'] as int? ?? 0;
@@ -163,21 +164,19 @@ class DashboardController extends ChangeNotifier with SafeNotifier {
       );
     } catch (_) {
       _backendConnected = false;
-      // Fallback calculation from local tasks if backend is offline
-      _todayTasks = await taskRepo.getTasks();
-      _totalTasks = _todayTasks.length;
-      _completedTasks = _todayTasks.where((t) => t.isCompleted).length;
-      _pendingTasks = _todayTasks.where((t) => t.isPending).length;
-      _completionPercentage = _totalTasks > 0
-          ? (_completedTasks / _totalTasks * 100.0)
-          : 0.0;
     }
 
     _recentStress = await stressRepo.getStressLogs();
     _recentProductivity = await prodRepo.getProductivityLogs();
     _todayTasks = await taskRepo.getTasks();
 
-    if (!_backendConnected) {
+    if (!backendOk) {
+      _totalTasks = _todayTasks.length;
+      _completedTasks = _todayTasks.where((t) => t.isCompleted).length;
+      _pendingTasks = _todayTasks.where((t) => t.isPending).length;
+      _completionPercentage = _totalTasks > 0
+          ? (_completedTasks / _totalTasks * 100.0)
+          : 0.0;
       _applyLocalProductivity(_todayTasks);
     }
 

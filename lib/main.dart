@@ -54,6 +54,8 @@ void main() async {
       taskController.loadTasks();
       dailyPlanController.load();
       profileController.loadFeedbacks();
+      dashboardController.refresh();
+      analyticsController.loadData();
     }
   });
   await authController.restoreSession();

@@ -65,7 +65,7 @@ The codebase already has local-first pieces, but cold-start offline access is bl
 Implement restore-session-only offline access.
 
 - Add cached user profile storage in secure storage or local DB. Recommended: secure storage alongside tokens.
-- Cache minimal user fields: `user_id`, `email`, `full_name`, `role`, `student_id`.
+- Cache minimal user fields: `user_id`, `email`, `full_name`, `role`.
 - Add `UserModel.toJson()` and cache read/write/clear helpers.
 - Update `restoreSession()` flow:
   - No token: unauthenticated.

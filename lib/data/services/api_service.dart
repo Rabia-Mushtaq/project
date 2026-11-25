@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,22 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/api_constants.dart';
 import '../models/task_model.dart';
 import 'token_storage.dart';
+
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+  const ApiException(this.message, {this.statusCode});
+  bool get isAuthError => statusCode == 401 || statusCode == 403;
+  @override
+  String toString() => message;
+}
+
+class NetworkException implements Exception {
+  final String message;
+  const NetworkException([this.message = 'Network unavailable']);
+  @override
+  String toString() => message;
+}
 
 class ApiService {
   final http.Client _client;
@@ -27,19 +44,40 @@ class ApiService {
   }
 
   Future<http.Response> _authedGet(Uri uri) async {
-    var res = await _client.get(uri, headers: await _headers()).timeout(const Duration(seconds: 8));
-    if (res.statusCode == 401 && await _refreshToken()) {
-      res = await _client.get(uri, headers: await _headers()).timeout(const Duration(seconds: 8));
+    try {
+      var res = await _client.get(uri, headers: await _headers()).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 401 && await _refreshToken()) {
+        res = await _client.get(uri, headers: await _headers()).timeout(const Duration(seconds: 8));
+      }
+      return res;
+    } catch (e) {
+      _throwMapped(e, 'Request failed');
     }
-    return res;
   }
 
   Future<http.Response> _authedSend(Future<http.Response> Function(Map<String, String> headers) send) async {
-    var res = await send(await _headers(json: true)).timeout(const Duration(seconds: 8));
-    if (res.statusCode == 401 && await _refreshToken()) {
-      res = await send(await _headers(json: true)).timeout(const Duration(seconds: 8));
+    try {
+      var res = await send(await _headers(json: true)).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 401 && await _refreshToken()) {
+        res = await send(await _headers(json: true)).timeout(const Duration(seconds: 8));
+      }
+      return res;
+    } catch (e) {
+      _throwMapped(e, 'Request failed');
     }
-    return res;
+  }
+
+  bool _isNetworkError(Object e) {
+    return e is SocketException ||
+        e is TimeoutException ||
+        e is http.ClientException ||
+        e is HandshakeException;
+  }
+
+  Never _throwMapped(Object e, String fallback) {
+    if (e is ApiException || e is NetworkException) throw e;
+    if (_isNetworkError(e)) throw const NetworkException();
+    throw ApiException(fallback);
   }
 
   Future<bool> _refreshToken() async {
@@ -59,9 +97,15 @@ class ApiService {
         );
         return true;
       }
-    } catch (_) {}
-    await _tokenStorage.clear();
-    return false;
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        await _tokenStorage.clear();
+      }
+      return false;
+    } catch (e) {
+      if (_isNetworkError(e)) return false;
+      await _tokenStorage.clear();
+      return false;
+    }
   }
 
   Future<bool> isBackendAvailable() async {
@@ -79,44 +123,50 @@ class ApiService {
     required String password,
     required String fullName,
     String role = 'user',
-    String? studentId,
   }) async {
-    final res = await _client
-        .post(ApiConstants.authRegisterUri,
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'email': email,
-              'password': password,
-              'full_name': fullName,
-              'role': role,
-              'student_id': studentId,
-            }))
-        .timeout(const Duration(seconds: 8));
-    if (res.statusCode == 201) return jsonDecode(res.body) as Map<String, dynamic>;
-    throw Exception(_err(res, 'Registration failed'));
+    try {
+      final res = await _client
+          .post(ApiConstants.authRegisterUri,
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'email': email,
+                'password': password,
+                'full_name': fullName,
+                'role': role,
+              }))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 201) return jsonDecode(res.body) as Map<String, dynamic>;
+      throw ApiException(_err(res, 'Registration failed'), statusCode: res.statusCode);
+    } catch (e) {
+      _throwMapped(e, 'Registration failed');
+    }
   }
 
   Future<Map<String, dynamic>> login({required String email, required String password}) async {
-    final res = await _client
-        .post(ApiConstants.authLoginUri,
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: {'username': email, 'password': password})
-        .timeout(const Duration(seconds: 8));
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-      await _tokenStorage.saveTokens(
-        accessToken: data['access_token'] as String,
-        refreshToken: data['refresh_token'] as String,
-      );
-      return data;
+    try {
+      final res = await _client
+          .post(ApiConstants.authLoginUri,
+              headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+              body: {'username': email, 'password': password})
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        await _tokenStorage.saveTokens(
+          accessToken: data['access_token'] as String,
+          refreshToken: data['refresh_token'] as String,
+        );
+        return data;
+      }
+      throw ApiException(_err(res, 'Login failed'), statusCode: res.statusCode);
+    } catch (e) {
+      _throwMapped(e, 'Login failed');
     }
-    throw Exception(_err(res, 'Login failed'));
   }
 
   Future<Map<String, dynamic>> me() async {
     final res = await _authedGet(ApiConstants.authMeUri);
     if (res.statusCode == 200) return jsonDecode(res.body) as Map<String, dynamic>;
-    throw Exception(_err(res, 'Failed to load user'));
+    throw ApiException(_err(res, 'Failed to load user'), statusCode: res.statusCode);
   }
 
   Future<void> logout() async {
@@ -281,24 +331,28 @@ class ApiService {
       if (token != null) request.headers['Authorization'] = 'Bearer $token';
       if (audioFilePath != null && audioFilePath.isNotEmpty) {
         final file = File(audioFilePath);
-        if (!await file.exists()) throw Exception('Audio file not found at $audioFilePath');
+        if (!await file.exists()) throw const ApiException('Audio file not found');
         request.files.add(http.MultipartFile.fromBytes('file', await file.readAsBytes(), filename: filename));
       } else if (audioBytes != null && audioBytes.isNotEmpty) {
         request.files.add(http.MultipartFile.fromBytes('file', audioBytes, filename: filename));
       } else {
-        throw Exception('No audio source provided for stress prediction');
+        throw const ApiException('No audio source provided for stress prediction');
       }
       return request.send().timeout(const Duration(seconds: 30));
     }
 
-    var streamed = await send();
-    var response = await http.Response.fromStream(streamed);
-    if (response.statusCode == 401 && await _refreshToken()) {
-      streamed = await send();
-      response = await http.Response.fromStream(streamed);
+    try {
+      var streamed = await send();
+      var response = await http.Response.fromStream(streamed);
+      if (response.statusCode == 401 && await _refreshToken()) {
+        streamed = await send();
+        response = await http.Response.fromStream(streamed);
+      }
+      if (response.statusCode == 200) return jsonDecode(response.body) as Map<String, dynamic>;
+      throw ApiException(_err(response, 'Stress prediction failed'), statusCode: response.statusCode);
+    } catch (e) {
+      _throwMapped(e, 'Stress prediction failed');
     }
-    if (response.statusCode == 200) return jsonDecode(response.body) as Map<String, dynamic>;
-    throw Exception(_err(response, 'Stress prediction failed'));
   }
 
   String _err(http.Response res, String fallback) {
@@ -308,4 +362,7 @@ class ApiService {
     } catch (_) {}
     return '$fallback (${res.statusCode})';
   }
+
+  bool isNetworkError(Object e) => e is NetworkException || _isNetworkError(e);
+  bool isAuthError(Object e) => e is ApiException && e.isAuthError;
 }

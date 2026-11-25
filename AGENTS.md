@@ -267,4 +267,16 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Updated tests to remove auth providers and assertions; kept onboarding/welcome coverage for the local flow.
   - Updated `README.md` and `auth.md` to reflect guest-only local mode; `auth.md` remains a future design reference.
   - Verification: `flutter analyze` 0 issues; `flutter test` passed.
+- **Phase 30 Offline Mode (Completed)**:
+  - Restore-session-only offline access: cached user profile in secure storage; `restoreSession()` uses cached user on network failure, keeps tokens, binds user ID and starts sync. Login/register remain backend-required.
+  - API/network error classification added (`NetworkException`, `ApiException.isAuthError`); refresh network failure no longer clears tokens.
+  - Local-first repos: tasks/stress/feedback/daily plan read local SQLite and sync in background (`unawaited`) to avoid 8s offline blocking; writes queue outbox.
+  - `main.dart` reloads dashboard/analytics/profile after auth bind; `ProfileController` persists theme via `shared_preferences`; `ProductivityRepository` persists logs locally.
+  - Voice prediction remains online-only with clear offline error message; other features work offline.
+  - Docs updated (`README.md`, `auth.md`, `offline.md`). Verification: `flutter analyze` 0 issues; targeted tests passed.
+- **Phase 31 Clean DB Baseline (Completed)**:
+  - Removed all `student_id`/`studentId` occurrences from active Flutter/backend code and docs (`UserModel`, auth schemas/service, `auth.md`, `offline.md`, `FRONTEND_PLAN.md`).
+  - Rewrote `backend/database.py` as clean canonical schema with `PRAGMA user_version` migration scaffold (`SCHEMA_VERSION=1`, `MIGRATIONS` list) and no ad-hoc column-rebuild migrations.
+  - Deleted disposable `backend/cognivoice.db`; fresh init recreates schema version 1 with all expected tables and no `student_id` column.
+  - Verification: `python -m compileall -q backend` passed; DB init smoke test passed; `flutter analyze` 0 issues.
 

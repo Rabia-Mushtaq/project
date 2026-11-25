@@ -40,7 +40,6 @@ def _row_to_user(row) -> UserResponse:
         email=row["email"],
         full_name=row["full_name"],
         role=row["role"],
-        student_id=row["student_id"],
         is_active=bool(row["is_active"]),
         created_at=row["created_at"],
     )
@@ -75,10 +74,10 @@ def register_user(payload: UserRegister) -> UserResponse:
         cur = conn.cursor()
         cur.execute(
             """
-            INSERT INTO users (user_id, email, full_name, password_hash, role, student_id, is_active, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+            INSERT INTO users (user_id, email, full_name, password_hash, role, is_active, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, 1, ?, ?)
             """,
-            (user_id, email, payload.full_name.strip(), password_hash, role, payload.student_id, now, now),
+            (user_id, email, payload.full_name.strip(), password_hash, role, now, now),
         )
         conn.commit()
     user = get_user_by_id(user_id)

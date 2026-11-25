@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:intl/intl.dart';
@@ -25,11 +26,10 @@ class DailyPlanRepository {
   Future<DailyPlanState> load() async {
     final todayKey = _todayKey();
     if (_userId.isEmpty) return DailyPlanState.today();
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     final db = await _db.db;
     final rows = await db.query('daily_plans', where: 'user_id = ? AND date = ? AND deleted_at IS NULL', whereArgs: [_userId, todayKey], limit: 1);
     if (rows.isNotEmpty) return _fromRow(rows.first);
-    // Carry forward metrics from most recent local plan if same day missing
     final prev = await db.query('daily_plans', where: 'user_id = ? AND deleted_at IS NULL', whereArgs: [_userId], orderBy: 'date DESC', limit: 1);
     final state = prev.isNotEmpty ? _fromRow(prev.first).forDate(todayKey) : DailyPlanState.today();
     await _upsertLocal(state, pending: true);
@@ -39,7 +39,7 @@ class DailyPlanRepository {
   Future<DailyPlanState> save(DailyPlanState state) async {
     if (_userId.isEmpty) return state;
     await _upsertLocal(state, pending: true);
-    await sync(_userId);
+    if (_userId.isNotEmpty) unawaited(sync(_userId));
     return state;
   }
 

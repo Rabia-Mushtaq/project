@@ -206,7 +206,7 @@ Following the project's Entity Relationship Diagram (Fig 4.2) and Class Diagram 
 
 | Model Name | Key Properties | Mock Count | Authentic Sample Content |
 |---|---|---|---|
-| `UserModel` | `userId`, `userName`, `email`, `role`, `studentId`, `avatarUrl`, `createdAt` | 3 profiles | Unabia Sahar (`Cosc232101011`), Rabia Mushtaq (`Cosc232101037`), Dr. Ahmed (Supervisor) |
+| `UserModel` | `userId`, `userName`, `email`, `role`, `avatarUrl`, `createdAt` | 3 profiles | Unabia Sahar, Rabia Mushtaq, Dr. Ahmed (Supervisor) |
 | `TaskModel` | `taskId`, `title`, `description`, `difficulty` (Low/Med/High), `startTime`, `endTime`, `elapsedSeconds`, `status`, `velocityScore` | 10 tasks | "Prepare ML Model Optimization Paper", "Implement Audio Noise Filter", "Complete Chapter 4 UML" |
 | `AcousticFeatureModel` | `featureId`, `jitterPercent`, `shimmerPercent`, `pitchF0Hz`, `mfccList`, `energy`, `noiseFloor` | 10 vectors | Jitter: 1.14%, Shimmer: 3.42%, F0: 178 Hz, 13 MFCC coefficients |
 | `SurveyModel` | `surveyId`, `q1Score`, `q2Score`, `q3Score`, `q4Score`, `totalScore`, `interpretedLevel`, `timestamp` | 8 surveys | PSS-4 responses with total score 7/16 (Moderate Stress) |

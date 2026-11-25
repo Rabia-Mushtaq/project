@@ -17,13 +17,12 @@ class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _studentId = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
 
   @override
   void dispose() {
-    _name.dispose(); _email.dispose(); _studentId.dispose(); _password.dispose();
+    _name.dispose(); _email.dispose(); _password.dispose();
     super.dispose();
   }
 
@@ -34,7 +33,6 @@ class _RegisterViewState extends State<RegisterView> {
       email: _email.text.trim(),
       password: _password.text,
       fullName: _name.text.trim(),
-      studentId: _studentId.text.trim().isEmpty ? null : _studentId.text.trim(),
     );
     if (!mounted) return;
     if (ok) {
@@ -62,8 +60,6 @@ class _RegisterViewState extends State<RegisterView> {
                 CustomTextField(label: 'Full Name', controller: _name, validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name' : null),
                 const SizedBox(height: AppDimensions.base),
                 CustomTextField(label: 'Email', controller: _email, keyboardType: TextInputType.emailAddress, validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null),
-                const SizedBox(height: AppDimensions.base),
-                CustomTextField(label: 'Student ID (optional)', controller: _studentId),
                 const SizedBox(height: AppDimensions.base),
                 TextFormField(
                   controller: _password, obscureText: _obscure,
