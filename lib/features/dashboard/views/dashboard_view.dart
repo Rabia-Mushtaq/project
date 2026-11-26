@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../data/models/daily_plan_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../analytics/widgets/productivity_trend_card.dart';
 import '../../analytics/widgets/stress_trend_card.dart';
@@ -28,7 +27,8 @@ class DashboardView extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final dashboard = context.watch<DashboardController>();
     final dailyPlan = context.watch<DailyPlanController>();
-    final weeklyMetrics = _weeklyMetrics(dailyPlan.metrics);
+    final weeklyMetrics = dailyPlan.weeklyMetrics;
+    final weeklyDates = dailyPlan.weeklyDates;
 
     return Scaffold(
       appBar: AppBar(
@@ -170,28 +170,18 @@ class DashboardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.sm),
-              StressTrendCard(metrics: weeklyMetrics),
+              StressTrendCard(metrics: weeklyMetrics, dates: weeklyDates),
               const SizedBox(height: AppDimensions.md),
-              ProductivityTrendCard(metrics: weeklyMetrics),
+              ProductivityTrendCard(
+                metrics: weeklyMetrics,
+                dates: weeklyDates,
+              ),
               const SizedBox(height: AppDimensions.xxl),
             ],
           ),
         ),
       ),
     );
-  }
-
-  List<DailyMetric> _weeklyMetrics(List<DailyMetric> metrics) {
-    final cutoff = DateTime.now().subtract(const Duration(days: 6));
-    final start = DateTime(cutoff.year, cutoff.month, cutoff.day);
-    return metrics.where((metric) {
-      final date = DateTime(
-        metric.date.year,
-        metric.date.month,
-        metric.date.day,
-      );
-      return !date.isBefore(start);
-    }).toList();
   }
 
   void _openTodayPlan(BuildContext context) {

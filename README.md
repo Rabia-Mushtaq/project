@@ -9,6 +9,10 @@ Final Year Project (FYP) Mobile Application in Flutter with Python FastAPI Backe
 
 CogniVoice is an AI-powered system that measures cognitive stress and tracks productivity by analyzing paralinguistic vocal biomarkers using HuBERT Base and a custom classification head (`best_head.pt`). It integrates validated PSS-4 psychometric surveys, SQLite persistent task management, and Yerkes-Dodson Law productivity curves.
 
+Database tables, schemas, queries, and persistence behavior are documented in [database.md](database.md).
+
+Development strategy, tools, coding structure, user interface, and deployment notes are documented in [devnimplement.md](devnimplement.md).
+
 ---
 
 ## System Architecture
@@ -150,6 +154,7 @@ flutter test
 - There is no scripted reading prompt. The screen only asks: "How are you feeling today?"
 - Tap **Start Recording** (or the microphone button) and speak naturally for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
+- The voice result is saved immediately and opens **Voice Analysis Result** with the AI label, confidence, and coping guidance. PSS-4 is separate and does not create a stress log.
 - **Online required**: audio is sent to `POST /predict-stress` on the Python backend, which returns stress label and confidence.
 - **Offline**: if backend/internet is unavailable, the app shows a clear message that voice prediction requires connection; all other features (tasks, PSS-4, daily plan, dashboard local data, feedback, history) remain usable offline.
 
@@ -171,13 +176,13 @@ flutter test
 - If no tasks exist for today or previous pending dates, the screen shows a **Go to Task Manager** button and the **Save today plan** button is disabled (gray).
 - After all three steps are complete, the cards are replaced by **Today's Plan**, with checkboxes, progress, and an edit action.
 - Directly below Today's Plan, a **Task Manager** shortcut opens the Task Manager tab before the Weekly History section.
-- The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores from the last 7 days.
-- The graphs use rolling local metric history stored in the local SQLite daily plan state; empty history shows a placeholder.
+- The **Weekly History** section then shows two graphs: **Stress Trend** for AI stress predictions and **Productivity Trend** for daily productivity scores across the current 7 calendar days.
+- Graphs use shared date ranges from `DailyPlanController`. Missing days stay as visible gaps, and the latest check for a day replaces earlier checks on that day.
 - Stress and productivity are shown as separate timelines. The dashboard does not claim a stress-productivity correlation.
 
 ### 7. Analytics and Longitudinal History
-- The Analytics tab first shows the recent 7-day Stress Trend and Productivity Trend cards.
-- The **Monthly Graphs** section adds **Monthly Stress Graph** and **Monthly Productivity Graph** cards for the current calendar month, with sparse date labels so a full month stays readable on small screens.
+- The Analytics tab first shows Stress Trend and Productivity Trend cards for the current 7 calendar days.
+- The **Monthly Graphs** section adds **Monthly Stress Graph** and **Monthly Productivity Graph** cards for the current calendar month up to today. Sparse day-number labels keep a full month readable on small screens.
 - Open **View Longitudinal History Timeline** or the history icon to see two day-wise tabs.
 - **Stress by Day** lists each day's stress label, record time, and AI confidence.
 - **Productivity by Day** lists each day's productivity score, label, and completed task count with a progress bar.

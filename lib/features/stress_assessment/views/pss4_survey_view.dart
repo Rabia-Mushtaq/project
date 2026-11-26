@@ -10,6 +10,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../data/models/survey_model.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/stress_assessment_controller.dart';
+import 'assessment_result_view.dart';
 import '../../dashboard/controllers/daily_plan_controller.dart';
 
 class Pss4SurveyView extends StatelessWidget {
@@ -182,15 +183,13 @@ class Pss4SurveyView extends StatelessWidget {
                 icon: Icons.analytics_outlined,
                 onPressed: () async {
                   final dailyPlan = context.read<DailyPlanController>();
-                  final result = await ctrl.finalizeAssessment();
-                  await dailyPlan.markQuestionnaireDone(
-                    score: result.pss4Score,
-                  );
+                  final score = ctrl.pss4TotalScore;
+                  await dailyPlan.markQuestionnaireDone(score: score);
                   if (context.mounted) {
                     Navigator.pushReplacementNamed(
                       context,
                       AppRoutes.assessmentResult,
-                      arguments: result,
+                      arguments: AssessmentResultArgs(pss4Score: score),
                     );
                   }
                 },

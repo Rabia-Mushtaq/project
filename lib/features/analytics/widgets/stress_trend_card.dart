@@ -10,7 +10,8 @@ import 'metric_trend_painter.dart';
 
 class StressTrendCard extends StatelessWidget {
   final List<DailyMetric> metrics;
-  final int maxPoints;
+  final List<DateTime>? dates;
+  final bool useDayNumbers;
   final String title;
   final String subtitle;
   final String emptyMessage;
@@ -18,7 +19,8 @@ class StressTrendCard extends StatelessWidget {
   const StressTrendCard({
     super.key,
     required this.metrics,
-    this.maxPoints = 7,
+    this.dates,
+    this.useDayNumbers = false,
     this.title = 'Stress Graph',
     this.subtitle = 'AI stress level across recent checks',
     this.emptyMessage = 'No AI stress checks recorded yet. Complete a voice assessment to start the trend.',
@@ -28,14 +30,21 @@ class StressTrendCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final points = metrics
-        .where((metric) => metric.stressValue != null)
-        .toList();
-    final limit = maxPoints < 1 ? 1 : maxPoints;
-    final recent = points.length > limit
-        ? points.sublist(points.length - limit)
-        : points;
-    final latest = recent.isEmpty ? null : recent.last;
+    final displayDates = dates ??
+        metrics
+            .map((metric) => DateTime(
+                  metric.date.year,
+                  metric.date.month,
+                  metric.date.day,
+                ))
+            .toList();
+    final byDate = <String, DailyMetric>{
+      for (final metric in metrics) _dateKey(metric.date): metric,
+    };
+    final slots = displayDates.map((date) => byDate[_dateKey(date)]).toList();
+    final values = slots.map((metric) => metric?.stressValue).toList();
+    final available = slots.whereType<DailyMetric>().toList();
+    final latest = available.isEmpty ? null : available.last;
     final accent = _colorForLabel(latest?.stressLabel);
     final gridColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
@@ -71,7 +80,7 @@ class StressTrendCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppDimensions.base),
-          if (recent.isEmpty)
+          if (available.isEmpty)
             EmptyChartPlaceholder(
               message: emptyMessage,
               icon: Icons.graphic_eq_outlined,
@@ -110,9 +119,7 @@ class StressTrendCard extends StatelessWidget {
                       Expanded(
                         child: CustomPaint(
                           painter: MetricTrendPainter(
-                            values: recent
-                                .map((metric) => metric.stressValue)
-                                .toList(),
+                            values: values,
                             color: accent,
                             gridColor: gridColor,
                           ),
@@ -124,7 +131,12 @@ class StressTrendCard extends StatelessWidget {
                 const SizedBox(height: AppDimensions.xs),
                 Padding(
                   padding: const EdgeInsets.only(left: 44),
-                  child: _buildDateLabels(theme, recent, isDark),
+                  child: _buildDateLabels(
+                    theme,
+                    displayDates,
+                    isDark,
+                    useDayNumbers,
+                  ),
                 ),
               ],
             ),
@@ -132,6 +144,9 @@ class StressTrendCard extends StatelessWidget {
       ),
     );
   }
+
+  String _dateKey(DateTime date) =>
+      DateFormat('yyyy-MM-dd').format(DateTime(date.year, date.month, date.day));
 
   Widget _buildYAxisLabels(ThemeData theme, bool isDark) {
     final style = theme.textTheme.labelSmall?.copyWith(
@@ -154,19 +169,36 @@ class StressTrendCard extends StatelessWidget {
 
   Widget _buildDateLabels(
     ThemeData theme,
-    List<DailyMetric> metrics,
+    List<DateTime> dates,
     bool isDark,
+    bool showDayNumbers,
   ) {
     final style = theme.textTheme.labelSmall?.copyWith(
       fontSize: 9,
       color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
     );
-    if (metrics.length <= 7) {
+    if (dates.isEmpty) return const SizedBox.shrink();
+
+    if (showDayNumbers) {
+      final indexes = <int>{0, dates.length ~/ 2, dates.length - 1}.toList()
+        ..sort();
       return Row(
-        children: metrics.map((metric) {
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: indexes.map((index) {
+          return Text(
+            DateFormat('d').format(dates[index]),
+            style: style,
+          );
+        }).toList(),
+      );
+    }
+
+    if (dates.length <= 7) {
+      return Row(
+        children: dates.map((date) {
           return Expanded(
             child: Text(
-              DateFormat('E').format(metric.date),
+              DateFormat('E').format(date),
               textAlign: TextAlign.center,
               style: style,
             ),
@@ -175,13 +207,13 @@ class StressTrendCard extends StatelessWidget {
       );
     }
 
-    final indexes = <int>{0, metrics.length ~/ 2, metrics.length - 1}.toList()
+    final indexes = <int>{0, dates.length ~/ 2, dates.length - 1}.toList()
       ..sort();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: indexes.map((index) {
         return Text(
-          DateFormat('E').format(metrics[index].date),
+          DateFormat('E').format(dates[index]),
           style: style,
         );
       }).toList(),

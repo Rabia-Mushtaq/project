@@ -35,11 +35,16 @@ class MetricTrendPainter extends CustomPainter {
       );
     }
 
-    final points = <Offset>[];
+    final paths = <Path>[];
+    final dots = <Offset>[];
     final span = maxValue - minValue;
+    Path? activePath;
     for (var i = 0; i < values.length; i++) {
       final value = values[i];
-      if (value == null) continue;
+      if (value == null) {
+        activePath = null;
+        continue;
+      }
       final normalized = span == 0
           ? 0.0
           : ((value.clamp(minValue, maxValue) - minValue) / span);
@@ -47,10 +52,16 @@ class MetricTrendPainter extends CustomPainter {
           ? inset + chartWidth / 2
           : inset + chartWidth * i / (values.length - 1);
       final y = inset + chartHeight * (1 - normalized);
-      points.add(Offset(x, y));
+      final point = Offset(x, y);
+      dots.add(point);
+      if (activePath == null) {
+        activePath = Path()..moveTo(point.dx, point.dy);
+        paths.add(activePath);
+      }
+      activePath.lineTo(point.dx, point.dy);
     }
 
-    if (points.isEmpty) return;
+    if (dots.isEmpty) return;
 
     final linePaint = Paint()
       ..color = color
@@ -59,11 +70,7 @@ class MetricTrendPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    if (points.length > 1) {
-      final path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (var i = 1; i < points.length; i++) {
-        path.lineTo(points[i].dx, points[i].dy);
-      }
+    for (final path in paths) {
       canvas.drawPath(path, linePaint);
     }
 
@@ -75,7 +82,7 @@ class MetricTrendPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
-    for (final point in points) {
+    for (final point in dots) {
       canvas.drawCircle(point, 4.5, dotBorder);
       canvas.drawCircle(point, 3.5, dotPaint);
     }

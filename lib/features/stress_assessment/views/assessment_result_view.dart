@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -12,32 +13,49 @@ import '../../../routes/app_routes.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/stress_assessment_controller.dart';
 
+class AssessmentResultArgs {
+  final StressLogModel? log;
+  final int? pss4Score;
+
+  const AssessmentResultArgs({this.log, this.pss4Score});
+}
+
 class AssessmentResultView extends StatelessWidget {
   final StressLogModel? log;
+  final int? pss4Score;
 
-  const AssessmentResultView({super.key, this.log});
+  const AssessmentResultView({super.key, this.log, this.pss4Score});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ctrl = context.watch<StressAssessmentController>();
     final result = log ?? ctrl.latestResult;
+    final questionnaireScore = pss4Score ?? result?.pss4Score;
 
-    if (result == null) {
+    if (result == null && questionnaireScore == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Assessment Result')),
         body: const Center(child: Text('No assessment data available.')),
       );
     }
 
-    final pss4Score = result.pss4Score ?? ctrl.pss4TotalScore;
-    final interpretation = SurveyModel.calculateInterpretation(pss4Score);
-    final percentage = SurveyModel.calculatePercentage(pss4Score);
-    final stateColor = _stateColor(interpretation);
+    final isVoiceResult = result != null && result.pss4Score == null;
+    final score = questionnaireScore ?? 0;
+    final interpretation = SurveyModel.calculateInterpretation(score);
+    final percentage = SurveyModel.calculatePercentage(score);
+    final stateColor = isVoiceResult
+        ? _stateColor(result.stressLabel)
+        : _stateColor(interpretation);
+    final confidence = result == null
+        ? null
+        : (result.confidenceScore * 100).clamp(0.0, 100.0).toDouble();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Questionnaire Result'),
+        title: Text(
+          isVoiceResult ? 'Voice Analysis Result' : 'Questionnaire Result',
+        ),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
@@ -63,34 +81,70 @@ class AssessmentResultView extends StatelessWidget {
                   ],
                 ),
                 child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$pss4Score/16',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          color: stateColor,
+                  child: isVoiceResult
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Text(
+                                result.stressLabel,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: stateColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              confidence == null
+                                  ? 'Confidence ---'
+                                  : 'Confidence ${confidence.toStringAsFixed(1)}%',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: stateColor,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$score/16',
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w800,
+                                color: stateColor,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${percentage.toStringAsFixed(1)}%',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: stateColor,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${percentage.toStringAsFixed(1)}%',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: stateColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
-              StatusBadge(label: interpretation, color: stateColor),
+              StatusBadge(
+                label: isVoiceResult ? result.stressLabel : interpretation,
+                color: stateColor,
+              ),
               const SizedBox(height: AppDimensions.sm),
               Text(
-                'PSS-4 questionnaire result',
+                isVoiceResult
+                    ? 'AI voice stress prediction'
+                    : 'PSS-4 questionnaire result',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: AppDimensions.xl),
@@ -99,18 +153,40 @@ class AssessmentResultView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Questionnaire Summary',
+                      isVoiceResult
+                          ? 'Voice Result Summary'
+                          : 'Questionnaire Summary',
                       style: theme.textTheme.titleSmall,
                     ),
-                    const SizedBox(height: AppDimensions.md),
-                    _ResultRow(label: 'Score', value: '$pss4Score/16'),
                     const Divider(height: 16),
-                    _ResultRow(
-                      label: 'Percentage',
-                      value: '${percentage.toStringAsFixed(1)}%',
-                    ),
-                    const Divider(height: 16),
-                    _ResultRow(label: 'Result', value: interpretation),
+                    if (isVoiceResult) ...[
+                      _ResultRow(
+                        label: 'AI label',
+                        value: result.stressLabel,
+                      ),
+                      const Divider(height: 16),
+                      _ResultRow(
+                        label: 'Confidence',
+                        value: confidence == null
+                            ? '---'
+                            : '${confidence.toStringAsFixed(1)}%',
+                      ),
+                      const Divider(height: 16),
+                      _ResultRow(
+                        label: 'Recorded',
+                        value: DateFormat('MMM d, yyyy HH:mm')
+                            .format(result.dateTime.toLocal()),
+                      ),
+                    ] else ...[
+                      _ResultRow(label: 'Score', value: '$score/16'),
+                      const Divider(height: 16),
+                      _ResultRow(
+                        label: 'Percentage',
+                        value: '${percentage.toStringAsFixed(1)}%',
+                      ),
+                      const Divider(height: 16),
+                      _ResultRow(label: 'Result', value: interpretation),
+                    ],
                   ],
                 ),
               ),
@@ -125,7 +201,7 @@ class AssessmentResultView extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.spa_outlined,
-                          color: AppColors.primaryLight,
+                          color: AppColors.primary,
                           size: 20,
                         ),
                         const SizedBox(width: AppDimensions.sm),
@@ -143,7 +219,9 @@ class AssessmentResultView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      _copingText(interpretation),
+                      isVoiceResult
+                          ? _voiceCopingText(result.stressLabel)
+                          : _copingText(interpretation),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -179,10 +257,22 @@ class AssessmentResultView extends StatelessWidget {
     );
   }
 
-  static Color _stateColor(String interpretation) {
-    if (interpretation.contains('Low')) return AppColors.flowState;
-    if (interpretation.contains('High')) return AppColors.highStress;
+  static Color _stateColor(String label) {
+    final value = label.toLowerCase();
+    if (value.contains('low')) return AppColors.flowState;
+    if (value.contains('high')) return AppColors.highStress;
     return AppColors.moderateStress;
+  }
+
+  static String _voiceCopingText(String label) {
+    final value = label.toLowerCase();
+    if (value.contains('high')) {
+      return 'Your voice sample indicates high stress. Take a short break, reduce immediate workload if possible, and use a 4-7-8 breathing cycle to calm your body before continuing.';
+    }
+    if (value.contains('low')) {
+      return 'Your voice sample indicates low stress. Maintain this balance with regular breaks, steady pacing, and breathing exercises when you need to stay focused.';
+    }
+    return 'Your voice sample indicates moderate stress. Pause for a brief reset, organize your next task, and use slow breathing before resuming work.';
   }
 
   static String _copingText(String interpretation) {

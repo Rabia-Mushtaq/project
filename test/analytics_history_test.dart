@@ -8,6 +8,7 @@ import 'package:cognivoice/data/services/api_service.dart';
 import 'package:cognivoice/data/services/token_storage.dart';
 import 'package:cognivoice/features/analytics/views/analytics_view.dart';
 import 'package:cognivoice/features/analytics/views/history_view.dart';
+import 'package:cognivoice/features/analytics/widgets/stress_trend_card.dart';
 import 'package:cognivoice/features/auth/controllers/auth_controller.dart';
 import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
@@ -48,6 +49,53 @@ void main() {
     expect(find.text('Score: 72.5/100'), findsOneWidget);
     expect(find.text('Label: Optimal'), findsNWidgets(2));
     expect(find.text('Completed Tasks: 3'), findsOneWidget);
+  });
+
+  testWidgets('Trend card keeps empty date slots without overflow', (
+    tester,
+  ) async {
+    final dates = [
+      DateTime(2026, 1, 1),
+      DateTime(2026, 1, 2),
+      DateTime(2026, 1, 3),
+    ];
+    final metrics = [
+      DailyMetric(
+        date: dates[0],
+        stressLabel: 'Low Stress',
+        stressConfidence: 70.0,
+      ),
+      DailyMetric(
+        date: dates[2],
+        stressLabel: 'High Stress',
+        stressConfidence: 90.0,
+      ),
+    ];
+
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StressTrendCard(
+              metrics: metrics,
+              dates: dates,
+              useDayNumbers: true,
+              title: 'Gap Test',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gap Test'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.binding.setSurfaceSize(null);
   });
 }
 

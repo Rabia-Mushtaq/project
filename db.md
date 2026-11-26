@@ -1,5 +1,7 @@
 # CogniVoice Database and Offline Architecture
 
+> This file is an older architecture note. The current database tables, schemas, and queries are documented in [database.md](database.md).
+
 ## Purpose
 
 This document defines the required database and offline-working architecture for CogniVoice. It is based on the current Flutter + FastAPI + SQLite implementation and the required data scope: stress predictions, task management, and user feedback.

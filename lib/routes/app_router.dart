@@ -69,8 +69,20 @@ class AppRouter {
       case AppRoutes.pss4Survey:
         return const Pss4SurveyView();
       case AppRoutes.assessmentResult:
-        final log = settings.arguments as StressLogModel?;
-        return AssessmentResultView(log: log);
+        final args = settings.arguments;
+        if (args is AssessmentResultArgs) {
+          return AssessmentResultView(
+            log: args.log,
+            pss4Score: args.pss4Score,
+          );
+        }
+        if (args is StressLogModel) {
+          return AssessmentResultView(log: args);
+        }
+        if (args is int) {
+          return AssessmentResultView(pss4Score: args);
+        }
+        return const AssessmentResultView();
       case AppRoutes.tasks:
         return const TasksView();
       case AppRoutes.taskDetail:

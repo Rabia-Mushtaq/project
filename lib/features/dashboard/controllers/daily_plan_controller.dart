@@ -75,6 +75,42 @@ class DailyPlanController extends ChangeNotifier with SafeNotifier {
     return values;
   }
 
+  List<DailyMetric> get weeklyMetrics {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final start = today.subtract(const Duration(days: 6));
+    return metrics.where((metric) {
+      final date = DateTime(metric.date.year, metric.date.month, metric.date.day);
+      return !date.isBefore(start) && !date.isAfter(today);
+    }).toList();
+  }
+
+  List<DailyMetric> get monthlyMetrics {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month);
+    return metrics.where((metric) {
+      return !metric.date.isBefore(start) && !metric.date.isAfter(now);
+    }).toList();
+  }
+
+  List<DateTime> get weeklyDates {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return List.generate(
+      7,
+      (index) => today.subtract(Duration(days: 6 - index)),
+    );
+  }
+
+  List<DateTime> get monthlyDates {
+    final now = DateTime.now();
+    final dayCount = DateTime(now.year, now.month + 1, 0).day;
+    return List.generate(
+      dayCount,
+      (index) => DateTime(now.year, now.month, index + 1),
+    ).where((date) => !date.isAfter(now)).toList();
+  }
+
   Future<void> load() async {
     _state = await _repo.load();
     _isLoading = false;

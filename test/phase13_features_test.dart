@@ -63,7 +63,7 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
 class _FakeAuthRepository extends AuthRepository {
   _FakeAuthRepository() : super(apiService: ApiService(), tokenStorage: TokenStorage(memory: {'cognivoice_access_token': 'test'}));
   @override
-  Future<bool> hasToken() async => true;
+  Future<bool> hasToken() async => false;
   @override
   Future<UserModel> me() async => UserModel(userId: '1', email: 'test@cognivoice.app', fullName: 'Test User', role: 'user', isActive: true, createdAt: '2026-01-01T00:00:00Z');
   @override

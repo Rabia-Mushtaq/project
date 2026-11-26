@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cognivoice/data/models/feedback_model.dart';
 import 'package:cognivoice/data/models/stress_log_model.dart';
 import 'package:cognivoice/data/models/user_model.dart';
 import 'package:cognivoice/data/repositories/auth_repository.dart';
@@ -34,13 +35,10 @@ import 'package:cognivoice/features/tasks/views/tasks_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   setUpAll(() {
     HttpOverrides.global = _AuditHttpOverrides();
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
   });
 
   tearDownAll(() {
@@ -134,7 +132,7 @@ Widget _buildApp(Widget screen) {
   final taskRepo = TaskRepository(apiService: apiService);
   final stressRepo = StressRepository();
   final prodRepo = ProductivityRepository();
-  final feedbackRepo = FeedbackRepository();
+  final feedbackRepo = _FakeFeedbackRepository();
   final dailyPlanRepo = DailyPlanRepository();
 
   return MultiProvider(
@@ -234,11 +232,16 @@ class _MockHttpClientResponse extends Fake implements HttpClientResponse {
 class _FakeAuthRepository extends AuthRepository {
   _FakeAuthRepository() : super(apiService: ApiService(), tokenStorage: TokenStorage(memory: {'cognivoice_access_token': 'test'}));
   @override
-  Future<bool> hasToken() async => true;
+  Future<bool> hasToken() async => false;
   @override
   Future<UserModel> me() async => UserModel(userId: '1', email: 'test@cognivoice.app', fullName: 'Test User', role: 'user', isActive: true, createdAt: '2026-01-01T00:00:00Z');
   @override
   Future<void> logout() async {}
+}
+
+class _FakeFeedbackRepository extends FeedbackRepository {
+  @override
+  Future<List<FeedbackModel>> getFeedbacks() async => [];
 }
 
 

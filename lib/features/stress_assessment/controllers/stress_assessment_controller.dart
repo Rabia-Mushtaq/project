@@ -31,7 +31,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     this.dailyPlanController,
   }) : _apiService = apiService ?? ApiService();
 
-  AssessmentMode _mode = AssessmentMode.combined;
+  AssessmentMode _mode = AssessmentMode.voiceOnly;
   AssessmentMode get mode => _mode;
 
   void setMode(AssessmentMode m) {
@@ -225,6 +225,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
         transcript: 'Voice sample processed by the Stress Predictor.',
       );
 
+      await finalizeAssessment();
       _recordingState = RecordingState.completed;
       safeNotifyListeners();
     } catch (e) {
@@ -247,17 +248,6 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
         _extractedFeatures ??
         await _repo.extractAcousticFeatures(durationSeconds: 5);
 
-    SurveyModel? survey;
-    if (_mode != AssessmentMode.voiceOnly) {
-      survey = SurveyModel(
-        surveyId: 'srv_${DateTime.now().millisecondsSinceEpoch}',
-        answers: SurveyModel.scoreAnswers(_pss4Answers),
-        totalScore: pss4TotalScore,
-        interpretedLevel: pss4Interpretation,
-        createdAt: DateTime.now(),
-      );
-    }
-
     final newLog = StressLogModel(
       stressId: 'str_${DateTime.now().millisecondsSinceEpoch}',
       stressLabel: _predictedStressLabel ?? 'Moderate Stress',
@@ -268,7 +258,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       shimmerVal: features.shimmerPercent,
       pitchF0: features.pitchF0Hz,
       transcript: features.transcript,
-      pss4Score: survey?.totalScore,
+      pss4Score: null,
       taskId: taskId,
       taskTitle: taskTitle,
       dateTime: DateTime.now(),
@@ -280,9 +270,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
 
     final dailyPlan = dailyPlanController;
     final predictedLabel = _predictedStressLabel;
-    if (dailyPlan != null &&
-        _mode != AssessmentMode.surveyOnly &&
-        predictedLabel != null) {
+    if (dailyPlan != null && predictedLabel != null) {
       await dailyPlan.markStressChecked(
         label: predictedLabel,
         confidence: _predictedConfidenceScore ?? 85.0,
@@ -293,6 +281,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
 
   void reset() {
     _timer?.cancel();
+    _mode = AssessmentMode.voiceOnly;
     _recordingState = RecordingState.idle;
     _recordingSeconds = 0;
     _recordedFilePath = null;

@@ -279,4 +279,22 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Rewrote `backend/database.py` as clean canonical schema with `PRAGMA user_version` migration scaffold (`SCHEMA_VERSION=1`, `MIGRATIONS` list) and no ad-hoc column-rebuild migrations.
   - Deleted disposable `backend/cognivoice.db`; fresh init recreates schema version 1 with all expected tables and no `student_id` column.
   - Verification: `python -m compileall -q backend` passed; DB init smoke test passed; `flutter analyze` 0 issues.
+- **Phase 32 Database Reference Documentation (Completed)**:
+  - Added `database.md` with the current backend and Flutter local SQLite table lists, canonical schemas, indexes, runtime query patterns, endpoint mapping, data flow, conventions, and inspection queries.
+  - Documented that productivity inputs live in `daily_task_entries`, daily score snapshots live in `daily_plans.metrics_json`, and stress is not an input to the productivity formula.
+  - Added PlantUML entity relationship diagrams for the backend and Flutter local SQLite schemas.
+  - Linked `database.md` from `README.md` and marked the older `db.md` architecture note as superseded.
+  - Verification: documentation only, no application code changed.
+- **Phase 33 Stress Result Separation and Graph Date Ranges (Completed)**:
+  - Voice analysis now finalizes immediately after `POST /predict-stress`, saves a `stress_logs` entry with `pss4_score = NULL`, and marks the daily stress metric before opening the result screen.
+  - PSS-4 calculation is now separate: it only marks questionnaire completion and opens a questionnaire result using `AssessmentResultArgs(pss4Score: score)`. It never creates a stress log.
+  - `AssessmentResultView` now supports both voice logs and questionnaire scores through `AssessmentResultArgs`, with dynamic title, summary, and coping guidance. `app_router.dart` accepts `AssessmentResultArgs`, `StressLogModel`, and `int` arguments.
+  - `StressAssessmentController` defaults to `AssessmentMode.voiceOnly` and resets back to voice-only mode.
+  - Added shared `weeklyMetrics`, `monthlyMetrics`, `weeklyDates`, and `monthlyDates` getters in `DailyPlanController`.
+  - Dashboard weekly and Analytics weekly/monthly graphs now use shared calendar date ranges. Monthly graphs use day-number labels up to today. Missing days render as visible gaps, and multiple checks on the same day keep the latest value.
+  - `MetricTrendPainter` now draws disconnected line segments around missing days instead of compressing gaps.
+  - Added tests for voice finalization, PSS-4 separation, weekly/monthly scoping, latest-per-day overwrite, graph gap rendering, and updated result routing.
+  - Added `test/flutter_test_config.dart` to initialize the SQLite FFI factory for all widget tests, and replaced DB-backed auth/feedback fakes where pending timers were unnecessary.
+  - Updated `README.md` voice result and graph behavior descriptions.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 45/45 passed.
 

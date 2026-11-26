@@ -859,22 +859,17 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                 AcousticMetricsGrid(features: ctrl.extractedFeatures!),
                 const SizedBox(height: AppDimensions.lg),
                 CustomButton(
-                  label: ctrl.mode == AssessmentMode.combined
-                      ? 'Continue to PSS-4 Questionnaire'
-                      : 'Finalize & View Comprehensive Report',
+                  label: 'View Voice Analysis Result',
                   icon: Icons.arrow_forward_rounded,
                   onPressed: () async {
-                    if (ctrl.mode == AssessmentMode.combined) {
-                      Navigator.pushNamed(context, AppRoutes.pss4Survey);
-                    } else {
-                      final result = await ctrl.finalizeAssessment();
-                      if (context.mounted) {
-                        Navigator.pushReplacementNamed(
-                          context,
-                          AppRoutes.assessmentResult,
-                          arguments: result,
-                        );
-                      }
+                    final result =
+                        ctrl.latestResult ?? await ctrl.finalizeAssessment();
+                    if (context.mounted) {
+                      Navigator.pushReplacementNamed(
+                        context,
+                        AppRoutes.assessmentResult,
+                        arguments: result,
+                      );
                     }
                   },
                 ),

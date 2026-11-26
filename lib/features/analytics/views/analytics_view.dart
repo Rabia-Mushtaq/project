@@ -17,11 +17,10 @@ class AnalyticsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dailyPlan = context.watch<DailyPlanController>();
-    final now = DateTime.now();
-    final monthStart = DateTime(now.year, now.month);
-    final monthlyMetrics = dailyPlan.metrics.where((metric) {
-      return !metric.date.isBefore(monthStart) && !metric.date.isAfter(now);
-    }).toList();
+    final weeklyMetrics = dailyPlan.weeklyMetrics;
+    final weeklyDates = dailyPlan.weeklyDates;
+    final monthlyMetrics = dailyPlan.monthlyMetrics;
+    final monthlyDates = dailyPlan.monthlyDates;
 
     return Scaffold(
       appBar: AppBar(
@@ -52,13 +51,23 @@ class AnalyticsView extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.xs),
               Text(
-                'Review daily stress predictions and productivity scores.',
+                'Review the last 7 days and current month.',
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: AppDimensions.lg),
-              StressTrendCard(metrics: dailyPlan.metrics),
+              StressTrendCard(
+                metrics: weeklyMetrics,
+                dates: weeklyDates,
+                title: 'Weekly Stress Graph',
+                subtitle: 'AI stress level for the current 7 days',
+              ),
               const SizedBox(height: AppDimensions.md),
-              ProductivityTrendCard(metrics: dailyPlan.metrics),
+              ProductivityTrendCard(
+                metrics: weeklyMetrics,
+                dates: weeklyDates,
+                title: 'Weekly Productivity Graph',
+                subtitle: 'Productivity score for the current 7 days',
+              ),
               const SizedBox(height: AppDimensions.lg),
               Text(
                 'Monthly Graphs',
@@ -74,7 +83,8 @@ class AnalyticsView extends StatelessWidget {
               const SizedBox(height: AppDimensions.sm),
               StressTrendCard(
                 metrics: monthlyMetrics,
-                maxPoints: 31,
+                dates: monthlyDates,
+                useDayNumbers: true,
                 title: 'Monthly Stress Graph',
                 subtitle: 'AI stress labels recorded each day this month',
                 emptyMessage: 'No AI stress checks recorded this month yet.',
@@ -82,7 +92,8 @@ class AnalyticsView extends StatelessWidget {
               const SizedBox(height: AppDimensions.md),
               ProductivityTrendCard(
                 metrics: monthlyMetrics,
-                maxPoints: 31,
+                dates: monthlyDates,
+                useDayNumbers: true,
                 title: 'Monthly Productivity Graph',
                 subtitle: 'Daily productivity scores recorded this month',
                 emptyMessage: 'No productivity scores recorded this month yet.',
