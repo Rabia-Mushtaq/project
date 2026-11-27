@@ -80,6 +80,8 @@ The trained classification head checkpoint is located at `hubert_base/best_head.
 2. Whisper `tiny.en` transcribes the waveform and returns `transcript` plus `transcription_model_name`.
 3. The transcript is analyzed for text stress and returns `text_stress_label`, `text_confidence_score`, and `text_model_name`.
 
+The Whisper model is loaded lazily on first transcription through Transformers. The first successful transcription requires access to `openai/whisper-tiny.en` unless that model is already cached. If Whisper cannot load, voice prediction still works and the app shows the transcript unavailable message.
+
 The text analyzer prefers a saved model artifact from `COGNIVOICE_TEXT_STRESS_ARTIFACT_PATH`. If no artifact exists, it trains from `backend/data/text_stress_dataset.csv` when that file exists. If neither is available, it uses a keyword fallback and reports `text_model_name = keyword_fallback`. Raw audio is never stored.
 
 New `stress_logs` columns persist `text_stress_label`, `text_confidence_score`, and `text_model_name` beside the existing voice label and confidence. Daily dashboard stress continues to use only the voice result.

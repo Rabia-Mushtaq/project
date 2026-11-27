@@ -308,5 +308,12 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Added backend tests for text normalization, fallback confidence, dataset and artifact paths, DB migration, and persistence mapping. Added Flutter tests for field aliases, controller parsing, card rendering, fallback rendering, and 320x700 overflow.
   - Updated `README.md` for Whisper, text stress behavior, new dependencies, response fields, persistence, and fallback policy.
   - Verification: `python -m compileall -q backend` passed; `python -m unittest discover -s backend/tests -v` 13/13 passed; `flutter analyze` 0 issues; `flutter test` 49/49 passed.
+- **Phase 35 Whisper Transcription Fix (Completed)**:
+  - Root cause: `WHISPER_TASK` (`transcribe`) was passed as the Transformers pipeline task, so the ASR pipeline failed to load and returned an empty transcript.
+  - Added `WHISPER_PIPELINE_TASK` with default `automatic-speech-recognition`; Whisper generation task remains separate through `WHISPER_TASK`.
+  - Updated `backend/services/transcription_service.py` to use the correct ASR pipeline task, support chunked transcript output, retry without generation options when the model rejects them, and keep transcription failures non-blocking.
+  - Added `backend/tests/test_transcription_service.py` covering pipeline task configuration, Whisper generation options, chunk concatenation, and generation option retry.
+  - Updated `README.md` with the first-use Whisper model download requirement.
+  - Verification: `python -m compileall -q backend` passed; `python -m unittest discover -s backend/tests -v` 16/16 passed.
 
 
