@@ -13,6 +13,8 @@ Database tables, schemas, queries, and persistence behavior are documented in [d
 
 Development strategy, tools, coding structure, user interface, and deployment notes are documented in [devnimplement.md](devnimplement.md).
 
+Proposed system scope, stakeholder understanding, needs, functional requirements, non-functional requirements, baseline, and need to feature mapping are documented in [req_eng.md](req_eng.md).
+
 ---
 
 ## System Architecture
