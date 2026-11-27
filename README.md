@@ -28,7 +28,7 @@ The project consists of two clean, decoupled components:
    - Welcome Screen with a single local entry action that opens CogniVoice. Mock login, registration, and OTP flows have been removed; [auth.md](auth.md) now documents future authentication as a design-only reference.
    - Pre-recording Voice Stress Analysis Disclaimer & Protocol Gate ensuring quiet environment, alert state (10+ min post-wake), and non-clinical guidance.
    - Real-time audio recording with microphone permission handling, duration timer, waveform, and action controls.
-   - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback.
+   - Audio upload to backend for Stress Predictor results with confidence and cognitive feedback, plus a Whisper transcript and a separate text stress result.
    - Full task / to-do management with status tabs (All, Pending, Completed), priority filters (Low, Medium, High), and due dates.
    - Automatic Task Time Allocation based on difficulty (Easy: 30m, Medium: 60m, Hard: 120m) with manual fine-tuning (+/- 15m).
     - PSS-4 psychometric survey with question-specific option scores: questions 1 and 4 use Never 0 to Very Often 4, questions 2 and 3 use Never 4 to Very Often 0. A highlighted percentage updates in real time.
@@ -46,6 +46,8 @@ The project consists of two clean, decoupled components:
    - SQLite persistent database (`backend/cognivoice.db`) storing all task CRUD records with `estimated_minutes` time allocation and timer tracking.
    - Preloaded HuBERT classification head (`hubert_base/best_head.pt`).
    - CPU-compatible PyTorch inference with NumPy high-performance execution.
+   - Whisper `tiny.en` transcription of the same uploaded audio used for voice stress prediction.
+   - TF-IDF plus logistic regression text stress analysis, with dataset or artifact loading and a keyword fallback when the trained model is unavailable.
    - Audio preprocessing pipeline converting uploads to 16 kHz mono float32.
    - Daily productivity formula combining difficulty-adjusted completion and time efficiency.
    - Daily task entries with explicit or task-derived expected time, actual time, completion, and difficulty.
@@ -69,6 +71,19 @@ The trained classification head checkpoint is located at `hubert_base/best_head.
   - `2`: High Stress
 - **Best Validation Macro F1**: 0.7747 (Epoch 20)
 - **HuBERT-Base model accuracy**: (0.8542)
+
+## Whisper and Text Stress Integration
+
+`POST /predict-stress` reuses the same decoded 16 kHz mono waveform for three steps:
+
+1. HuBERT voice stress prediction returns `stress_label` and `confidence_score`.
+2. Whisper `tiny.en` transcribes the waveform and returns `transcript` plus `transcription_model_name`.
+3. The transcript is analyzed for text stress and returns `text_stress_label`, `text_confidence_score`, and `text_model_name`.
+
+The text analyzer prefers a saved model artifact from `COGNIVOICE_TEXT_STRESS_ARTIFACT_PATH`. If no artifact exists, it trains from `backend/data/text_stress_dataset.csv` when that file exists. If neither is available, it uses a keyword fallback and reports `text_model_name = keyword_fallback`. Raw audio is never stored.
+
+New `stress_logs` columns persist `text_stress_label`, `text_confidence_score`, and `text_model_name` beside the existing voice label and confidence. Daily dashboard stress continues to use only the voice result.
+
 ---
 
 ## Running the Python Backend
@@ -80,7 +95,7 @@ pip install -r backend/requirements.txt
 ```
 
 Required packages:
-`fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `torch`, `transformers`, `soundfile`, `scipy`, `numpy`.
+`fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `torch`, `transformers`, `soundfile`, `scipy`, `numpy`, `scikit-learn`, `pandas`, `joblib`.
 
 ### 2. Start the FastAPI Server
 
@@ -157,7 +172,8 @@ flutter test
 - Tap **Start Recording** (or the microphone button) and speak naturally for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
 - The voice result is saved immediately and opens **Voice Analysis Result** with the AI label, confidence, and coping guidance. PSS-4 is separate and does not create a stress log.
-- **Online required**: audio is sent to `POST /predict-stress` on the Python backend, which returns stress label and confidence.
+- The voice recording screen also shows **Transcribed Text** from Whisper and a separate **Text Stress Result** card with its own label and confidence. If Whisper finds no speech, the screen shows `No speech detected or transcript unavailable.`
+- **Online required**: audio is sent to `POST /predict-stress` on the Python backend, which returns voice label and confidence plus transcript and text stress fields. Text stress uses TF-IDF plus logistic regression when the dataset or artifact is available, otherwise it uses a keyword fallback and labels the result accordingly.
 - **Offline**: if backend/internet is unavailable, the app shows a clear message that voice prediction requires connection; all other features (tasks, PSS-4, daily plan, dashboard local data, feedback, history) remain usable offline.
 
 ### 4. Task Management System

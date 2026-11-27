@@ -14,6 +14,7 @@ import 'package:cognivoice/features/dashboard/controllers/daily_plan_controller.
 import 'package:cognivoice/features/dashboard/views/today_plan_view.dart';
 import 'package:cognivoice/features/stress_assessment/controllers/stress_assessment_controller.dart';
 import 'package:cognivoice/features/stress_assessment/views/pss4_survey_view.dart';
+import 'package:cognivoice/features/stress_assessment/views/voice_recording_view.dart';
 import 'package:cognivoice/routes/app_routes.dart';
 import 'package:cognivoice/features/tasks/controllers/task_controller.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,46 @@ void main() {
 
   tearDownAll(() {
     HttpOverrides.global = null;
+  });
+
+  test('StressLogModel supports text field aliases', () {
+    final base = {
+      'stress_id': 'str_1',
+      'stress_label': 'Low Stress',
+      'confidence_score': 88.0,
+      'jitter_val': 1.0,
+      'shimmer_val': 2.0,
+      'pitch_f0': 180.0,
+      'transcript': 'sample',
+      'recorded_at': '2026-01-01T00:00:00.000Z',
+    };
+    final fromSnake = StressLogModel.fromJson({
+      ...base,
+      'text_stress_label': 'Medium Stress',
+      'text_confidence_score': 73.0,
+      'text_model_name': 'keyword_fallback',
+    });
+    expect(fromSnake.textStressLabel, 'Medium Stress');
+    expect(fromSnake.textConfidenceScore, closeTo(0.73, 0.00001));
+    expect(fromSnake.textModelName, 'keyword_fallback');
+
+    final fromCamel = StressLogModel.fromJson({
+      ...base,
+      'textStressLabel': 'High Stress',
+      'textConfidenceScore': 0.64,
+      'textModelName': 'tfidf_logistic_regression',
+    });
+    expect(fromCamel.textStressLabel, 'High Stress');
+    expect(fromCamel.textConfidenceScore, closeTo(0.64, 0.00001));
+    expect(fromCamel.textModelName, 'tfidf_logistic_regression');
+
+    final json = fromCamel.toJson();
+    expect(json['text_stress_label'], 'High Stress');
+    expect(json['textStressLabel'], 'High Stress');
+    expect(json['text_confidence_score'], closeTo(0.64, 0.00001));
+    expect(json['textConfidenceScore'], closeTo(0.64, 0.00001));
+    expect(json['text_model_name'], 'tfidf_logistic_regression');
+    expect(json['textModelName'], 'tfidf_logistic_regression');
   });
 
   testWidgets('DailyPlanController tracks setup steps and trend metrics', (
@@ -264,6 +305,24 @@ void main() {
     expect(stressRepo.saved, hasLength(1));
     expect(stressRepo.saved.single.stressLabel, 'High Stress');
     expect(stressRepo.saved.single.pss4Score, isNull);
+    expect(controller.transcript, 'I feel calm and ready to work today.');
+    expect(controller.transcriptionModelName, 'whisper_base');
+    expect(controller.textStressLabel, 'Medium Stress');
+    expect(controller.textConfidenceScore, closeTo(0.73, 0.00001));
+    expect(controller.textModelName, 'tfidf_logistic_regression');
+    expect(
+      stressRepo.saved.single.transcript,
+      'I feel calm and ready to work today.',
+    );
+    expect(stressRepo.saved.single.textStressLabel, 'Medium Stress');
+    expect(
+      stressRepo.saved.single.textConfidenceScore,
+      closeTo(0.73, 0.00001),
+    );
+    expect(
+      stressRepo.saved.single.textModelName,
+      'tfidf_logistic_regression',
+    );
     expect(dailyPlan.displayStressLabel, 'High Stress');
     expect(dailyPlan.displayStressConfidence, '88.0%');
     expect(dailyPlan.metrics, hasLength(1));
@@ -271,6 +330,82 @@ void main() {
     controller.dispose();
     dailyPlan.dispose();
     taskController.dispose();
+  });
+
+  testWidgets('VoiceRecordingView shows transcript and text stress cards', (
+    tester,
+  ) async {
+    final controller = StressAssessmentController(
+      _FakeStressRepository(),
+      apiService: _FakePredictionApiService(),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StressAssessmentController>.value(
+              value: controller,
+            ),
+          ],
+          child: const VoiceRecordingView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I Understand & Continue'));
+    await tester.pumpAndSettle();
+
+    await controller.submitAudioToBackend();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transcribed Text'), findsOneWidget);
+    expect(find.text('I feel calm and ready to work today.'), findsOneWidget);
+    expect(find.text('Text Stress Result'), findsOneWidget);
+    expect(find.text('Medium Stress'), findsWidgets);
+    expect(find.textContaining('73.0%'), findsOneWidget);
+    expect(find.textContaining('Keyword fallback was used'), findsNothing);
+
+    controller.dispose();
+  });
+
+  testWidgets('VoiceRecordingView shows transcript fallback when missing', (
+    tester,
+  ) async {
+    final controller = StressAssessmentController(
+      _FakeStressRepository(),
+      apiService: _FakeTextMissingPredictionApiService(),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StressAssessmentController>.value(
+              value: controller,
+            ),
+          ],
+          child: const VoiceRecordingView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I Understand & Continue'));
+    await tester.pumpAndSettle();
+
+    await controller.submitAudioToBackend();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transcribed Text'), findsOneWidget);
+    expect(
+      find.text('No speech detected or transcript unavailable.'),
+      findsOneWidget,
+    );
+    expect(find.text('Text Stress Result'), findsOneWidget);
+    expect(find.text('---'), findsNWidgets(2));
+    expect(find.textContaining('Keyword fallback was used'), findsOneWidget);
+
+    controller.dispose();
   });
 
   testWidgets('PSS-4 calculation does not create a stress log', (tester) async {
@@ -442,7 +577,31 @@ class _FakePredictionApiService extends ApiService {
     Uint8List? audioBytes,
     String filename = 'audio_sample.wav',
   }) async {
-    return {'stress_label': 'High Stress', 'confidence_score': 88.0};
+    return {
+      'stress_label': 'High Stress',
+      'confidence_score': 88.0,
+      'transcript': 'I feel calm and ready to work today.',
+      'transcription_model_name': 'whisper_base',
+      'text_stress_label': 'Medium Stress',
+      'text_confidence_score': 73.0,
+      'text_model_name': 'tfidf_logistic_regression',
+    };
+  }
+}
+
+class _FakeTextMissingPredictionApiService extends ApiService {
+  @override
+  Future<Map<String, dynamic>> predictStress({
+    String? audioFilePath,
+    Uint8List? audioBytes,
+    String filename = 'audio_sample.wav',
+  }) async {
+    return {
+      'stress_label': 'Low Stress',
+      'confidence_score': 91.0,
+      'transcript': '',
+      'text_model_name': 'keyword_fallback',
+    };
   }
 }
 

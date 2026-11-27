@@ -18,6 +18,11 @@ def _row_to_response(row) -> StressLogResponse:
         shimmer_val=row["shimmer_val"],
         pitch_f0=row["pitch_f0"],
         transcript=row["transcript"],
+        text_stress_label=row["text_stress_label"] if "text_stress_label" in row.keys() else None,
+        text_confidence_score=(
+            row["text_confidence_score"] if "text_confidence_score" in row.keys() else None
+        ),
+        text_model_name=row["text_model_name"] if "text_model_name" in row.keys() else None,
         pss4_score=row["pss4_score"],
         task_id=row["task_id"],
         task_title=row["task_title"],
@@ -39,21 +44,26 @@ def create_stress_log(payload: StressLogCreate, user_id: str) -> StressLogRespon
             INSERT INTO stress_logs (
                 stress_id, user_id, stress_label, confidence_score, recorded_at, model_name,
                 audio_duration_seconds, jitter_val, shimmer_val, pitch_f0, transcript,
+                text_stress_label, text_confidence_score, text_model_name,
                 pss4_score, task_id, task_title, created_at, updated_at, deleted_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(stress_id) DO UPDATE SET
                 stress_label=excluded.stress_label, confidence_score=excluded.confidence_score,
                 recorded_at=excluded.recorded_at, model_name=excluded.model_name,
                 audio_duration_seconds=excluded.audio_duration_seconds, jitter_val=excluded.jitter_val,
                 shimmer_val=excluded.shimmer_val, pitch_f0=excluded.pitch_f0, transcript=excluded.transcript,
+                text_stress_label=excluded.text_stress_label,
+                text_confidence_score=excluded.text_confidence_score,
+                text_model_name=excluded.text_model_name,
                 pss4_score=excluded.pss4_score, task_id=excluded.task_id, task_title=excluded.task_title,
                 updated_at=excluded.updated_at, deleted_at=excluded.deleted_at
             """,
             (
                 stress_id, user_id, payload.stress_label, payload.confidence_score, recorded_at,
                 payload.model_name, payload.audio_duration_seconds, payload.jitter_val,
-                payload.shimmer_val, payload.pitch_f0, payload.transcript, payload.pss4_score,
-                payload.task_id, payload.task_title, now, updated_at, payload.deleted_at,
+                payload.shimmer_val, payload.pitch_f0, payload.transcript,
+                payload.text_stress_label, payload.text_confidence_score, payload.text_model_name,
+                payload.pss4_score, payload.task_id, payload.task_title, now, updated_at, payload.deleted_at,
             ),
         )
         conn.commit()

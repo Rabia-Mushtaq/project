@@ -72,11 +72,18 @@ class StressRepository {
     } catch (_) {}
   }
 
+  double? _normalizeConfidence(Object? value) {
+    if (value == null) return null;
+    final score = (value as num).toDouble();
+    return score > 1.0 ? score / 100.0 : score;
+  }
+
   Map<String, dynamic> _toRow(StressLogModel log, {required bool pending}) => {
     'stress_id': log.stressId, 'user_id': _userId, 'stress_label': log.stressLabel, 'confidence_score': log.confidenceScore,
     'recorded_at': log.dateTime.toUtc().toIso8601String(), 'model_name': log.modelName, 'audio_duration_seconds': log.audioDurationSeconds,
     'jitter_val': log.jitterVal, 'shimmer_val': log.shimmerVal, 'pitch_f0': log.pitchF0, 'transcript': log.transcript,
     'pss4_score': log.pss4Score, 'task_id': log.taskId, 'task_title': log.taskTitle,
+    'text_stress_label': log.textStressLabel, 'text_confidence_score': log.textConfidenceScore, 'text_model_name': log.textModelName,
     'created_at': log.dateTime.toUtc().toIso8601String(), 'updated_at': (log.updatedAt ?? log.dateTime).toUtc().toIso8601String(),
     'deleted_at': log.deletedAt?.toUtc().toIso8601String(), 'sync_status': pending ? 'pending' : 'synced',
   };
@@ -86,13 +93,16 @@ class StressRepository {
     'recorded_at': log.dateTime.toUtc().toIso8601String(), 'model_name': log.modelName, 'audio_duration_seconds': log.audioDurationSeconds,
     'jitter_val': log.jitterVal, 'shimmer_val': log.shimmerVal, 'pitch_f0': log.pitchF0, 'transcript': log.transcript,
     'pss4_score': log.pss4Score, 'task_id': log.taskId, 'task_title': log.taskTitle,
+    'text_stress_label': log.textStressLabel,
+    'text_confidence_score': log.textConfidenceScore == null ? null : log.textConfidenceScore! * 100,
+    'text_model_name': log.textModelName,
     'updated_at': (log.updatedAt ?? log.dateTime).toUtc().toIso8601String(), 'deleted_at': log.deletedAt?.toUtc().toIso8601String(),
   };
 
   StressLogModel _fromRow(Map<String, dynamic> r) => StressLogModel(
     stressId: r['stress_id'] as String,
     stressLabel: r['stress_label'] as String,
-    confidenceScore: ((r['confidence_score'] as num).toDouble() > 1.0 ? (r['confidence_score'] as num).toDouble() / 100.0 : (r['confidence_score'] as num).toDouble()),
+    confidenceScore: _normalizeConfidence(r['confidence_score']) ?? 0,
     jitterVal: (r['jitter_val'] as num?)?.toDouble() ?? 0,
     shimmerVal: (r['shimmer_val'] as num?)?.toDouble() ?? 0,
     pitchF0: (r['pitch_f0'] as num?)?.toDouble() ?? 0,
@@ -103,6 +113,9 @@ class StressRepository {
     dateTime: DateTime.parse(r['recorded_at'] as String).toLocal(),
     modelName: r['model_name'] as String?,
     audioDurationSeconds: (r['audio_duration_seconds'] as num?)?.toDouble(),
+    textStressLabel: r['text_stress_label'] as String?,
+    textConfidenceScore: _normalizeConfidence(r['text_confidence_score']),
+    textModelName: r['text_model_name'] as String?,
     updatedAt: r['updated_at'] != null ? DateTime.tryParse(r['updated_at'] as String) : null,
     deletedAt: r['deleted_at'] != null ? DateTime.tryParse(r['deleted_at'] as String) : null,
   );

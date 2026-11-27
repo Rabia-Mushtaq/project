@@ -14,6 +14,9 @@ class StressLogCreate(BaseModel):
     shimmer_val: Optional[float] = None
     pitch_f0: Optional[float] = None
     transcript: Optional[str] = None
+    text_stress_label: Optional[str] = None
+    text_confidence_score: Optional[float] = Field(default=None, ge=0, le=100)
+    text_model_name: Optional[str] = None
     pss4_score: Optional[int] = None
     task_id: Optional[str] = None
     task_title: Optional[str] = None
@@ -32,6 +35,9 @@ class StressLogResponse(BaseModel):
     shimmer_val: Optional[float] = None
     pitch_f0: Optional[float] = None
     transcript: Optional[str] = None
+    text_stress_label: Optional[str] = None
+    text_confidence_score: Optional[float] = Field(default=None, ge=0, le=100)
+    text_model_name: Optional[str] = None
     pss4_score: Optional[int] = None
     task_id: Optional[str] = None
     task_title: Optional[str] = None

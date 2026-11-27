@@ -1,9 +1,9 @@
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 
 from backend.config import DB_PATH
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _db_initialized = False
 
 
@@ -125,6 +125,9 @@ def _create_schema(cursor: sqlite3.Cursor) -> None:
             shimmer_val REAL,
             pitch_f0 REAL,
             transcript TEXT,
+            text_stress_label TEXT,
+            text_confidence_score REAL,
+            text_model_name TEXT,
             pss4_score INTEGER,
             task_id TEXT,
             task_title TEXT,
@@ -164,8 +167,18 @@ def _create_schema(cursor: sqlite3.Cursor) -> None:
     )
 
 
+def migrate_v1_to_v2(conn: sqlite3.Connection) -> None:
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(stress_logs)").fetchall()}
+    if "text_stress_label" not in columns:
+        conn.execute("ALTER TABLE stress_logs ADD COLUMN text_stress_label TEXT")
+    if "text_confidence_score" not in columns:
+        conn.execute("ALTER TABLE stress_logs ADD COLUMN text_confidence_score REAL")
+    if "text_model_name" not in columns:
+        conn.execute("ALTER TABLE stress_logs ADD COLUMN text_model_name TEXT")
+
+
 MIGRATIONS: list[tuple[int, callable]] = [
-    # (2, migrate_v1_to_v2),
+    (2, migrate_v1_to_v2),
 ]
 
 
@@ -175,6 +188,10 @@ def _apply_migrations(conn: sqlite3.Connection) -> None:
         raise RuntimeError(
             f"Database schema version {current_version} is newer than supported {SCHEMA_VERSION}."
         )
+
+    if current_version == 0:
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        return
 
     for version, migrate in MIGRATIONS:
         if version <= current_version:
@@ -187,14 +204,11 @@ def _apply_migrations(conn: sqlite3.Connection) -> None:
         conn.execute(f"PRAGMA user_version = {version}")
         current_version = version
 
-    if current_version == 0:
-        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-
 
 def init_db() -> None:
     """Initialize the SQLite schema and apply forward migrations."""
     global _db_initialized
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute("PRAGMA foreign_keys=ON")
         cursor = conn.cursor()
         _create_schema(cursor)

@@ -234,6 +234,14 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
     ctrl.startRecording();
   }
 
+  Color _textStressColor(String? label) {
+    if (label == null) return AppColors.underArousal;
+    final lower = label.toLowerCase();
+    if (lower.contains('high')) return AppColors.highStress;
+    if (lower.contains('low')) return AppColors.flowState;
+    return AppColors.moderateStress;
+  }
+
   String _getStressFeedback(String? label) {
     if (label == null) return '';
     final lower = label.toLowerCase();
@@ -384,12 +392,16 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                           color: AppColors.flowState,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'Protocol Verified (Quiet & Alert)',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.flowState,
+                        Flexible(
+                          child: Text(
+                            'Protocol Verified (Quiet & Alert)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.flowState,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -848,6 +860,173 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                           ],
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.lg),
+              ],
+
+              if (isDone) ...[
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.subject_rounded,
+                            color: AppColors.primaryLight,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Transcribed Text',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 16),
+                      SelectableText(
+                        ctrl.transcript != null && ctrl.transcript!.trim().isNotEmpty
+                            ? ctrl.transcript!
+                            : 'No speech detected or transcript unavailable.',
+                        style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.md),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.text_fields_rounded,
+                            color: AppColors.primaryLight,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Text Stress Result',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          if (ctrl.textStressLabel != null) ...[
+                            const SizedBox(width: AppDimensions.sm),
+                            Flexible(
+                              child: StatusBadge(label: ctrl.textStressLabel!),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const Divider(height: 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Label',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  ctrl.textStressLabel ?? '---',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: _textStressColor(
+                                      ctrl.textStressLabel,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 42,
+                            color: theme.dividerColor,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Confidence',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  ctrl.textConfidenceScore == null
+                                      ? '---'
+                                      : '${(ctrl.textConfidenceScore! * 100).clamp(0.0, 100.0).toStringAsFixed(1)}%',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primaryLight,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (ctrl.textModelName == 'keyword_fallback') ...[
+                        const SizedBox(height: AppDimensions.md),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.warning.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radiusMd,
+                            ),
+                            border: Border.all(
+                              color: AppColors.warning.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                size: 16,
+                                color: AppColors.warning,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Keyword fallback was used because the trained text model was unavailable.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.warning,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

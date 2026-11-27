@@ -55,6 +55,21 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
   double? _predictedConfidenceScore;
   double? get predictedConfidenceScore => _predictedConfidenceScore;
 
+  String? _transcript;
+  String? get transcript => _transcript;
+
+  String? _transcriptionModelName;
+  String? get transcriptionModelName => _transcriptionModelName;
+
+  String? _textStressLabel;
+  String? get textStressLabel => _textStressLabel;
+
+  double? _textConfidenceScore;
+  double? get textConfidenceScore => _textConfidenceScore;
+
+  String? _textModelName;
+  String? get textModelName => _textModelName;
+
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
@@ -85,6 +100,11 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     _errorMessage = null;
     _predictedStressLabel = null;
     _predictedConfidenceScore = null;
+    _transcript = null;
+    _transcriptionModelName = null;
+    _textStressLabel = null;
+    _textConfidenceScore = null;
+    _textModelName = null;
     _extractedFeatures = null;
 
     try {
@@ -193,6 +213,20 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       _predictedConfidenceScore =
           (response['confidence_score'] as num?)?.toDouble() ?? 85.0;
 
+      final responseTranscript = response['transcript'] as String?;
+      _transcript =
+          responseTranscript != null && responseTranscript.trim().isNotEmpty
+          ? responseTranscript
+          : null;
+      _transcriptionModelName = response['transcription_model_name'] as String?;
+      _textStressLabel = response['text_stress_label'] as String?;
+      final rawTextConfidence =
+          (response['text_confidence_score'] as num?)?.toDouble();
+      _textConfidenceScore = rawTextConfidence == null
+          ? null
+          : (rawTextConfidence / 100.0).clamp(0.0, 1.0);
+      _textModelName = response['text_model_name'] as String?;
+
       // Extract acoustic biomarkers for frontend visualization
       final random = Random();
       final isHigh = _predictedStressLabel!.toLowerCase().contains('high');
@@ -222,7 +256,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
         mfccList: List.generate(13, (i) => (random.nextDouble() * 16.0) - 8.0),
         energy: 0.82,
         noiseFloor: 30.5,
-        transcript: 'Voice sample processed by the Stress Predictor.',
+        transcript: _transcript ?? '',
       );
 
       await finalizeAssessment();
@@ -257,11 +291,14 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       jitterVal: features.jitterPercent,
       shimmerVal: features.shimmerPercent,
       pitchF0: features.pitchF0Hz,
-      transcript: features.transcript,
+      transcript: _transcript ?? '',
       pss4Score: null,
       taskId: taskId,
       taskTitle: taskTitle,
       dateTime: DateTime.now(),
+      textStressLabel: _textStressLabel,
+      textConfidenceScore: _textConfidenceScore,
+      textModelName: _textModelName,
     );
 
     final saved = await _repo.saveStressLog(newLog);
@@ -287,6 +324,11 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     _recordedFilePath = null;
     _predictedStressLabel = null;
     _predictedConfidenceScore = null;
+    _transcript = null;
+    _transcriptionModelName = null;
+    _textStressLabel = null;
+    _textConfidenceScore = null;
+    _textModelName = null;
     _errorMessage = null;
     _extractedFeatures = null;
     _pss4Answers = [1, 2, 2, 1];

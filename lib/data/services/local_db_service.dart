@@ -6,27 +6,49 @@ class LocalDbService {
   static final LocalDbService instance = LocalDbService();
   LocalDbService({Database? database}) : _db = database;
   Database? _db;
+  Future<Database>? _opening;
 
   Future<Database> get db async {
-    _db ??= await _open();
-    return _db!;
+    final existing = _db;
+    if (existing != null) return existing;
+    final opening = _opening ??= _open();
+    try {
+      final opened = await opening;
+      _db = opened;
+      return opened;
+    } finally {
+      _opening = null;
+    }
   }
 
   Future<Database> _open() async {
     try {
       final dir = await getDatabasesPath();
       final path = p.join(dir, 'cognivoice_local.db');
-      return await openDatabase(path, version: 2, onCreate: _create, onUpgrade: _upgrade, onConfigure: (db) async {
+      return await openDatabase(path, version: 3, onCreate: _create, onUpgrade: _upgrade, onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       });
     } catch (_) {
-      return await databaseFactory.openDatabase(inMemoryDatabasePath, options: OpenDatabaseOptions(version: 2, onCreate: _create, onUpgrade: _upgrade));
+      return await databaseFactory.openDatabase(inMemoryDatabasePath, options: OpenDatabaseOptions(version: 3, onCreate: _create, onUpgrade: _upgrade));
     }
   }
 
   Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _createDailyPlans(db);
+    }
+    if (oldVersion < 3) {
+      final columns = await db.rawQuery('PRAGMA table_info(stress_logs)');
+      final names = columns.map((column) => column['name'] as String).toSet();
+      if (!names.contains('text_stress_label')) {
+        await db.execute('ALTER TABLE stress_logs ADD COLUMN text_stress_label TEXT');
+      }
+      if (!names.contains('text_confidence_score')) {
+        await db.execute('ALTER TABLE stress_logs ADD COLUMN text_confidence_score REAL');
+      }
+      if (!names.contains('text_model_name')) {
+        await db.execute('ALTER TABLE stress_logs ADD COLUMN text_model_name TEXT');
+      }
     }
   }
 
@@ -68,6 +90,9 @@ class LocalDbService {
         pss4_score INTEGER,
         task_id TEXT,
         task_title TEXT,
+        text_stress_label TEXT,
+        text_confidence_score REAL,
+        text_model_name TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT,

@@ -172,6 +172,28 @@ class AssessmentResultView extends StatelessWidget {
                             : '${confidence.toStringAsFixed(1)}%',
                       ),
                       const Divider(height: 16),
+                      if (result.transcript.isNotEmpty) ...[
+                        _ResultRow(
+                          label: 'Transcript',
+                          value: result.transcript,
+                        ),
+                        const Divider(height: 16),
+                      ],
+                      if (result.textStressLabel != null) ...[
+                        _ResultRow(
+                          label: 'Text label',
+                          value: result.textStressLabel!,
+                        ),
+                        const Divider(height: 16),
+                      ],
+                      if (result.textConfidenceScore != null) ...[
+                        _ResultRow(
+                          label: 'Text confidence',
+                          value:
+                              '${(result.textConfidenceScore! * 100).clamp(0.0, 100.0).toStringAsFixed(1)}%',
+                        ),
+                        const Divider(height: 16),
+                      ],
                       _ResultRow(
                         label: 'Recorded',
                         value: DateFormat('MMM d, yyyy HH:mm')

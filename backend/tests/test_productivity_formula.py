@@ -60,7 +60,7 @@ class ProductivityFormulaTests(unittest.TestCase):
         from backend.services.task_service import create_task
 
         today = datetime.now().astimezone().date().isoformat()
-        task = create_task(TaskCreate(title="Study", priority="High", estimated_minutes=60))
+        task = create_task(TaskCreate(title="Study", priority="High", estimated_minutes=60), "test_user")
         create_entry(DailyTaskEntryCreate(
             task_id=task.task_id,
             entry_date=today,
@@ -68,8 +68,8 @@ class ProductivityFormulaTests(unittest.TestCase):
             actual_minutes=60,
             completion_percentage=100,
             difficulty="High",
-        ))
-        entries = sync_entries_from_tasks(today)
+        ), "test_user")
+        entries = sync_entries_from_tasks("test_user", today)
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0].source, "manual")
         self.assertEqual(entries[0].difficulty, 5)
@@ -80,11 +80,14 @@ class ProductivityFormulaTests(unittest.TestCase):
         from backend.models.task_schemas import TaskUpdate
 
         today = datetime.now().astimezone().date().isoformat()
-        task = create_task(TaskCreate(title="Study", priority="High", difficulty_weight=3, estimated_minutes=60))
-        toggle_complete_task(task.task_id)
-        update_task(task.task_id, TaskUpdate(elapsed_seconds=1800))
+        task = create_task(
+            TaskCreate(title="Study", priority="High", difficulty_weight=3, estimated_minutes=60),
+            "test_user",
+        )
+        toggle_complete_task(task.task_id, "test_user")
+        update_task(task.task_id, TaskUpdate(elapsed_seconds=1800), "test_user")
 
-        entries = sync_entries_from_tasks(today)
+        entries = sync_entries_from_tasks("test_user", today)
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0].difficulty, 5)
         self.assertEqual(entries[0].completion_percentage, 100.0)

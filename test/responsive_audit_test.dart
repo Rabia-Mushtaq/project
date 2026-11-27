@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cognivoice/data/models/feedback_model.dart';
 import 'package:cognivoice/data/models/stress_log_model.dart';
@@ -123,21 +124,67 @@ void main() {
       await tester.pump();
     });
   }
+
+  testWidgets('VoiceRecordingView text cards have no overflow at 320x700', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final stressRepo = _AuditStressRepository();
+    final stressController = StressAssessmentController(
+      stressRepo,
+      apiService: _AuditPredictionApiService(),
+    );
+
+    await tester.pumpWidget(
+      _buildApp(const VoiceRecordingView(), stressController: stressController),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I Understand & Continue'));
+    await tester.pumpAndSettle();
+    await stressController.submitAudioToBackend();
+    await tester.pumpAndSettle();
+
+    final errors = <String>[];
+    Object? exception;
+    while ((exception = tester.takeException()) != null) {
+      errors.add(exception.toString());
+    }
+    final overflows = errors.where((e) => e.contains('overflowed')).toList();
+    expect(overflows, isEmpty, reason: 'Voice text cards overflow: $overflows');
+    expect(find.text('Transcribed Text'), findsOneWidget);
+    expect(find.text('Text Stress Result'), findsOneWidget);
+    expect(
+      find.textContaining('Keyword fallback was used'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 }
 
-Widget _buildApp(Widget screen) {
-  final apiService = ApiService();
+Widget _buildApp(
+  Widget screen, {
+  ApiService? apiService,
+  StressRepository? stressRepository,
+  StressAssessmentController? stressController,
+}) {
+  final api = apiService ?? ApiService();
   final authRepo = _FakeAuthRepository();
   final authController = AuthController(authRepo)..restoreSession();
-  final taskRepo = TaskRepository(apiService: apiService);
-  final stressRepo = StressRepository();
+  final taskRepo = TaskRepository(apiService: api);
+  final stressRepo = stressRepository ?? StressRepository();
   final prodRepo = ProductivityRepository();
   final feedbackRepo = _FakeFeedbackRepository();
   final dailyPlanRepo = DailyPlanRepository();
 
   return MultiProvider(
     providers: [
-      Provider<ApiService>.value(value: apiService),
+      Provider<ApiService>.value(value: api),
       Provider<AuthRepository>.value(value: authRepo),
       Provider<TaskRepository>.value(value: taskRepo),
       Provider<StressRepository>.value(value: stressRepo),
@@ -151,18 +198,20 @@ Widget _buildApp(Widget screen) {
             DailyPlanController(dailyPlanRepo, context.read<TaskController>()),
       ),
       ChangeNotifierProvider(
-        create: (context) => StressAssessmentController(
-          stressRepo,
-          apiService: apiService,
-          dailyPlanController: context.read<DailyPlanController>(),
-        ),
+        create: (context) =>
+            stressController ??
+            StressAssessmentController(
+              stressRepo,
+              apiService: api,
+              dailyPlanController: context.read<DailyPlanController>(),
+            ),
       ),
       ChangeNotifierProvider(
         create: (context) => DashboardController(
           stressRepo: stressRepo,
           prodRepo: prodRepo,
           taskRepo: taskRepo,
-          apiService: apiService,
+          apiService: api,
           dailyPlanController: context.read<DailyPlanController>(),
         ),
       ),
@@ -242,6 +291,32 @@ class _FakeAuthRepository extends AuthRepository {
 class _FakeFeedbackRepository extends FeedbackRepository {
   @override
   Future<List<FeedbackModel>> getFeedbacks() async => [];
+}
+
+class _AuditStressRepository extends StressRepository {
+  @override
+  Future<List<StressLogModel>> getStressLogs() async => [];
+
+  @override
+  Future<StressLogModel> saveStressLog(StressLogModel log) async => log;
+}
+
+class _AuditPredictionApiService extends ApiService {
+  @override
+  Future<Map<String, dynamic>> predictStress({
+    String? audioFilePath,
+    Uint8List? audioBytes,
+    String filename = 'audio_sample.wav',
+  }) async {
+    return {
+      'stress_label': 'High Stress',
+      'confidence_score': 90.0,
+      'transcript': 'I felt a little tense while preparing a long weekly report for work.',
+      'text_stress_label': 'Medium Stress',
+      'text_confidence_score': 82.0,
+      'text_model_name': 'keyword_fallback',
+    };
+  }
 }
 
 

@@ -296,5 +296,17 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Added tests for voice finalization, PSS-4 separation, weekly/monthly scoping, latest-per-day overwrite, graph gap rendering, and updated result routing.
   - Added `test/flutter_test_config.dart` to initialize the SQLite FFI factory for all widget tests, and replaced DB-backed auth/feedback fakes where pending timers were unnecessary.
   - Updated `README.md` voice result and graph behavior descriptions.
-  - Verification: `flutter analyze` 0 issues; `flutter test` 45/45 passed.
+   - Verification: `flutter analyze` 0 issues; `flutter test` 45/45 passed.
+- **Phase 34 Whisper Transcript and Text Stress Result (Completed)**:
+  - Added Whisper `tiny.en` transcription to `POST /predict-stress`. The backend reuses the same decoded 16 kHz mono waveform for HuBERT voice stress prediction, Whisper transcription, and text stress analysis.
+  - Added `backend/services/transcription_service.py` with a lazy `transformers` speech recognition pipeline. Whisper failure returns an empty transcript and never breaks voice stress prediction.
+  - Added `backend/services/text_stress_service.py` based on the root prototype logic. It prefers a saved joblib artifact from `COGNIVOICE_TEXT_STRESS_ARTIFACT_PATH`, then trains from `backend/data/text_stress_dataset.csv`, then falls back to keyword scoring and reports `keyword_fallback`.
+  - Extended `/predict-stress` response with `transcript`, `transcription_model_name`, `text_stress_label`, `text_confidence_score`, and `text_model_name`.
+  - Added `text_stress_label`, `text_confidence_score`, and `text_model_name` to backend and Flutter local `stress_logs` schemas with guarded migrations. Backend schema version is now 2; Flutter local DB version is now 3.
+  - Extended `StressLogModel`, `StressRepository`, and `StressAssessmentController` so transcript and text result state is persisted with the same voice stress log. Daily dashboard stress remains driven only by the voice label and confidence.
+  - Added responsive **Transcribed Text** and **Text Stress Result** cards to `voice_recording_view.dart`, with fallback copy when transcript is missing and a visible notice when keyword fallback is used. Added saved result rows in `assessment_result_view.dart`.
+  - Added backend tests for text normalization, fallback confidence, dataset and artifact paths, DB migration, and persistence mapping. Added Flutter tests for field aliases, controller parsing, card rendering, fallback rendering, and 320x700 overflow.
+  - Updated `README.md` for Whisper, text stress behavior, new dependencies, response fields, persistence, and fallback policy.
+  - Verification: `python -m compileall -q backend` passed; `python -m unittest discover -s backend/tests -v` 13/13 passed; `flutter analyze` 0 issues; `flutter test` 49/49 passed.
+
 
