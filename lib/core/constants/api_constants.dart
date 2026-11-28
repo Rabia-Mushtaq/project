@@ -6,9 +6,10 @@ class ApiConstants {
   // Physical Android/iOS devices must override baseUrl with the PC LAN IP.
   static String get defaultBaseUrl {
     if (defaultTargetPlatform == TargetPlatform.android) {
+      // change on the basis of your local machine IP address
       // return 'http://10.0.2.2:8000';
       return 'http://10.47.0.164:8000';
-    // return 'http://192.168.100.11:8000';
+      // return 'http://192.168.100.11:8000';
     }
     return 'http://localhost:8000';
   }
