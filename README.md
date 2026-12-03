@@ -11,6 +11,8 @@ CogniVoice is an AI-powered system that measures cognitive stress and tracks pro
 
 Database tables, schemas, queries, and persistence behavior are documented in [database.md](database.md).
 
+Software process model, system design, entity relationship diagrams, and UML diagrams are documented in [design.md](design.md).
+
 Development strategy, tools, coding structure, user interface, and deployment notes are documented in [devnimplement.md](devnimplement.md).
 
 Proposed system scope, stakeholder understanding, needs, functional requirements, non-functional requirements, baseline, and need to feature mapping are documented in [req_eng.md](req_eng.md).

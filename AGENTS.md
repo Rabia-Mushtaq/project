@@ -315,5 +315,10 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Added `backend/tests/test_transcription_service.py` covering pipeline task configuration, Whisper generation options, chunk concatenation, and generation option retry.
   - Updated `README.md` with the first-use Whisper model download requirement.
   - Verification: `python -m compileall -q backend` passed; `python -m unittest discover -s backend/tests -v` 16/16 passed.
+- **Phase 36 Design Chapter Documentation (Completed)**:
+  - Added `design.md` covering the Agile-Scrum software process model, benefits, limitations, proposed system methodology, backend and Flutter local SQLite ERDs, and the required UML diagrams for use case, class, activity, sequence, and component views.
+  - Documented the current architecture with Flutter local first repositories, FastAPI routers and services, HuBERT Base voice stress, Whisper transcription, separate text stress, PSS-4 separation, productivity formula, offline sync, and independent stress and productivity timelines.
+  - Linked `design.md` from `README.md`.
+  - Verification: documentation only, no application code changed; required section headings and no em dashes verified.
 
 
