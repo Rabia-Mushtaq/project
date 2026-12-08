@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -20,6 +19,10 @@ enum AssessmentMode { voiceOnly, surveyOnly, combined }
 enum RecordingState { idle, recording, recorded, analyzing, completed, error }
 
 class StressAssessmentController extends ChangeNotifier with SafeNotifier {
+  static const String emptyAudioMessage = 'The audio is empty.';
+  static const String emptyAudioError =
+      'The audio is empty. Please record again.';
+
   final StressRepository _repo;
   final ApiService _apiService;
   final DailyPlanController? dailyPlanController;
@@ -54,6 +57,9 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
 
   double? _predictedConfidenceScore;
   double? get predictedConfidenceScore => _predictedConfidenceScore;
+
+  Map<String, double> _classProbabilities = const {};
+  Map<String, double> get classProbabilities => _classProbabilities;
 
   String? _transcript;
   String? get transcript => _transcript;
@@ -100,6 +106,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     _errorMessage = null;
     _predictedStressLabel = null;
     _predictedConfidenceScore = null;
+    _classProbabilities = const {};
     _transcript = null;
     _transcriptionModelName = null;
     _textStressLabel = null;
@@ -178,30 +185,45 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
   Future<void> submitAudioToBackend() async {
     if (_recordingState == RecordingState.analyzing) return;
 
+    Uint8List? audioBytes;
+    final filePath = _recordedFilePath;
+
+    // Verify if the recorded file exists and contains data.
+    if (filePath != null && filePath.isNotEmpty) {
+      try {
+        final file = File(filePath);
+        if (await file.exists()) {
+          audioBytes = await file.readAsBytes();
+        }
+      } catch (_) {
+        audioBytes = null;
+      }
+    }
+
+    await _runPrediction(audioBytes);
+  }
+
+  @visibleForTesting
+  Future<void> debugSubmitAudioBytes(Uint8List audioBytes) async {
+    await _runPrediction(audioBytes);
+  }
+
+  Future<void> _runPrediction(Uint8List? audioBytes) async {
+    if (_recordingState == RecordingState.analyzing) return;
+
+    // Never fabricate audio. If the capture produced no data, surface it.
+    if (audioBytes == null || audioBytes.isEmpty) {
+      _recordingState = RecordingState.error;
+      _errorMessage = emptyAudioError;
+      safeNotifyListeners();
+      return;
+    }
+
     _recordingState = RecordingState.analyzing;
     _errorMessage = null;
     safeNotifyListeners();
 
     try {
-      Uint8List? audioBytes;
-      String? filePath = _recordedFilePath;
-
-      // Verify if recorded file exists
-      if (filePath != null && filePath.isNotEmpty) {
-        final file = File(filePath);
-        if (await file.exists()) {
-          audioBytes = await file.readAsBytes();
-        }
-      }
-
-      // If no physical audio file was produced (e.g. desktop simulator without mic),
-      // synthesize a valid 16kHz mono WAV audio sample
-      if (audioBytes == null || audioBytes.isEmpty) {
-        audioBytes = _generateSyntheticWav(
-          durationSeconds: _recordingSeconds > 0 ? _recordingSeconds : 4,
-        );
-      }
-
       // Upload to Python backend: POST /predict-stress
       final response = await _apiService.predictStress(
         audioBytes: audioBytes,
@@ -212,6 +234,11 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
           response['stress_label'] as String? ?? 'Moderate Stress';
       _predictedConfidenceScore =
           (response['confidence_score'] as num?)?.toDouble() ?? 85.0;
+      _classProbabilities = _parseClassProbabilities(
+        response['class_probabilities'],
+        _predictedStressLabel!,
+        _predictedConfidenceScore!,
+      );
 
       final responseTranscript = response['transcript'] as String?;
       _transcript =
@@ -264,7 +291,13 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
       safeNotifyListeners();
     } catch (e) {
       _recordingState = RecordingState.error;
-      if (_apiService.isNetworkError(e)) {
+      final rawMessage = e is ApiException ? e.message : e.toString();
+      final lowered = rawMessage.toLowerCase();
+      if (lowered.contains('empty') ||
+          lowered.contains('too short') ||
+          lowered.contains('no audio')) {
+        _errorMessage = emptyAudioError;
+      } else if (_apiService.isNetworkError(e)) {
         _errorMessage =
             'Voice stress analysis requires internet/backend connection. Other features work offline. Please try again when connected.';
       } else {
@@ -316,6 +349,54 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     return saved;
   }
 
+  static const List<String> _classOrder = [
+    'Low Stress',
+    'Medium Stress',
+    'High Stress',
+  ];
+
+  String? _canonicalClassLabel(String value) {
+    final lower = value.toLowerCase();
+    if (lower.contains('low')) return 'Low Stress';
+    if (lower.contains('medium') || lower.contains('moderate')) {
+      return 'Medium Stress';
+    }
+    if (lower.contains('high')) return 'High Stress';
+    return null;
+  }
+
+  Map<String, double> _parseClassProbabilities(
+    dynamic raw,
+    String predictedLabel,
+    double confidence,
+  ) {
+    final parsed = <String, double>{};
+    if (raw is Map) {
+      for (final entry in raw.entries) {
+        final label = _canonicalClassLabel(entry.key.toString());
+        final value = entry.value;
+        if (label != null && value is num) {
+          parsed[label] = value.toDouble();
+        }
+      }
+    }
+    if (parsed.length == _classOrder.length) return parsed;
+    return _fallbackClassProbabilities(predictedLabel, confidence);
+  }
+
+  Map<String, double> _fallbackClassProbabilities(
+    String predictedLabel,
+    double confidence,
+  ) {
+    final canonical = _canonicalClassLabel(predictedLabel) ?? 'Medium Stress';
+    final predicted = confidence.clamp(0.0, 100.0);
+    final remainder = ((100.0 - predicted) / 2).clamp(0.0, 100.0);
+    return {
+      for (final label in _classOrder)
+        label: label == canonical ? predicted : remainder,
+    };
+  }
+
   void reset() {
     _timer?.cancel();
     _mode = AssessmentMode.voiceOnly;
@@ -324,6 +405,7 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     _recordedFilePath = null;
     _predictedStressLabel = null;
     _predictedConfidenceScore = null;
+    _classProbabilities = const {};
     _transcript = null;
     _transcriptionModelName = null;
     _textStressLabel = null;
@@ -334,54 +416,6 @@ class StressAssessmentController extends ChangeNotifier with SafeNotifier {
     _pss4Answers = [1, 2, 2, 1];
     _latestResult = null;
     safeNotifyListeners();
-  }
-
-  Uint8List _generateSyntheticWav({
-    int durationSeconds = 3,
-    int sampleRate = 16000,
-  }) {
-    final numSamples = durationSeconds * sampleRate;
-    final byteData = ByteData(44 + numSamples * 2);
-
-    // RIFF header
-    byteData.setUint8(0, 0x52); // 'R'
-    byteData.setUint8(1, 0x49); // 'I'
-    byteData.setUint8(2, 0x46); // 'F'
-    byteData.setUint8(3, 0x46); // 'F'
-    byteData.setUint32(4, 36 + numSamples * 2, Endian.little);
-    byteData.setUint8(8, 0x57); // 'W'
-    byteData.setUint8(9, 0x41); // 'A'
-    byteData.setUint8(10, 0x56); // 'V'
-    byteData.setUint8(11, 0x45); // 'E'
-
-    // fmt subchunk
-    byteData.setUint8(12, 0x66); // 'f'
-    byteData.setUint8(13, 0x6D); // 'm'
-    byteData.setUint8(14, 0x74); // 't'
-    byteData.setUint8(15, 0x20); // ' '
-    byteData.setUint32(16, 16, Endian.little);
-    byteData.setUint16(20, 1, Endian.little); // PCM
-    byteData.setUint16(22, 1, Endian.little); // Mono
-    byteData.setUint32(24, sampleRate, Endian.little);
-    byteData.setUint32(28, sampleRate * 2, Endian.little); // Byte rate
-    byteData.setUint16(32, 2, Endian.little); // Block align
-    byteData.setUint16(34, 16, Endian.little); // Bits per sample
-
-    // data subchunk
-    byteData.setUint8(36, 0x64); // 'd'
-    byteData.setUint8(37, 0x61); // 'a'
-    byteData.setUint8(38, 0x74); // 't'
-    byteData.setUint8(39, 0x61); // 'a'
-    byteData.setUint32(40, numSamples * 2, Endian.little);
-
-    // 220Hz sine wave samples
-    for (int i = 0; i < numSamples; i++) {
-      final t = i / sampleRate;
-      final sample = (sin(2 * pi * 220 * t) * 16000).toInt();
-      byteData.setInt16(44 + i * 2, sample, Endian.little);
-    }
-
-    return byteData.buffer.asUint8List();
   }
 
   @override

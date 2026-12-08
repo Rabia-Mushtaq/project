@@ -78,11 +78,13 @@ The trained classification head checkpoint is located at `hubert_base/best_head.
 
 `POST /predict-stress` reuses the same decoded 16 kHz mono waveform for three steps:
 
-1. HuBERT voice stress prediction returns `stress_label` and `confidence_score`.
+1. HuBERT voice stress prediction returns `stress_label`, `confidence_score`, and per-class `class_probabilities` percentages for Low, Medium, and High stress.
 2. Whisper `tiny.en` transcribes the waveform and returns `transcript` plus `transcription_model_name`.
 3. The transcript is analyzed for text stress and returns `text_stress_label`, `text_confidence_score`, and `text_model_name`.
 
-The Whisper model is loaded lazily on first transcription through Transformers. The first successful transcription requires access to `openai/whisper-tiny.en` unless that model is already cached. If Whisper cannot load, voice prediction still works and the app shows the transcript unavailable message.
+The voice recording screen shows the Low, Medium, and High class probabilities as percentage bars instead of raw acoustic biomarkers.
+
+The Whisper model is loaded lazily on first transcription through Transformers. The first successful transcription requires access to `openai/whisper-tiny.en` unless that model is already cached. If Whisper cannot load or produces no text, voice prediction still works and the app shows `The audio is empty.`
 
 The text analyzer prefers a saved model artifact from `COGNIVOICE_TEXT_STRESS_ARTIFACT_PATH`. If no artifact exists, it trains from `backend/data/text_stress_dataset.csv` when that file exists. If neither is available, it uses a keyword fallback and reports `text_model_name = keyword_fallback`. Raw audio is never stored.
 
@@ -176,7 +178,8 @@ flutter test
 - Tap **Start Recording** (or the microphone button) and speak naturally for 3-8 seconds.
 - Tap **Stop Recording**, then **Submit Audio**.
 - The voice result is saved immediately and opens **Voice Analysis Result** with the AI label, confidence, and coping guidance. PSS-4 is separate and does not create a stress log.
-- The voice recording screen also shows **Transcribed Text** from Whisper and a separate **Text Stress Result** card with its own label and confidence. If Whisper finds no speech, the screen shows `No speech detected or transcript unavailable.`
+- The voice recording screen also shows **Transcribed Text** from Whisper and a separate **Text Stress Result** card with its own label and confidence. If Whisper finds no speech, the screen shows `The audio is empty.`
+- The frontend never fabricates or synthesizes audio. If the microphone capture produces no audio bytes, submission is blocked with `The audio is empty. Please record again.` and nothing is sent to the backend. Backend errors that report empty or too-short audio show the same message instead of a raw prediction failure.
 - **Online required**: audio is sent to `POST /predict-stress` on the Python backend, which returns voice label and confidence plus transcript and text stress fields. Text stress uses TF-IDF plus logistic regression when the dataset or artifact is available, otherwise it uses a keyword fallback and labels the result accordingly.
 - **Offline**: if backend/internet is unavailable, the app shows a clear message that voice prediction requires connection; all other features (tasks, PSS-4, daily plan, dashboard local data, feedback, history) remain usable offline.
 

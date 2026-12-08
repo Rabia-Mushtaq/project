@@ -9,8 +9,8 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/stress_assessment_controller.dart';
-import '../widgets/acoustic_metrics_grid.dart';
 import '../widgets/audio_waveform_widget.dart';
+import '../widgets/stress_probability_card.dart';
 
 class VoiceRecordingView extends StatefulWidget {
   const VoiceRecordingView({super.key});
@@ -895,7 +895,7 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                       SelectableText(
                         ctrl.transcript != null && ctrl.transcript!.trim().isNotEmpty
                             ? ctrl.transcript!
-                            : 'No speech detected or transcript unavailable.',
+                            : StressAssessmentController.emptyAudioMessage,
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                       ),
                     ],
@@ -1033,9 +1033,9 @@ class _VoiceRecordingViewState extends State<VoiceRecordingView> {
                 const SizedBox(height: AppDimensions.lg),
               ],
 
-              // Acoustic Metrics Display
-              if (isDone && ctrl.extractedFeatures != null) ...[
-                AcousticMetricsGrid(features: ctrl.extractedFeatures!),
+              // Predicted Class Probabilities Display
+              if (isDone && ctrl.classProbabilities.isNotEmpty) ...[
+                StressProbabilityCard(probabilities: ctrl.classProbabilities),
                 const SizedBox(height: AppDimensions.lg),
                 CustomButton(
                   label: 'View Voice Analysis Result',

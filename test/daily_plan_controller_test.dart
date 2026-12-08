@@ -299,7 +299,7 @@ void main() {
       dailyPlanController: dailyPlan,
     );
 
-    await controller.submitAudioToBackend();
+    await controller.debugSubmitAudioBytes(_testAudioBytes);
 
     expect(controller.recordingState, RecordingState.completed);
     expect(stressRepo.saved, hasLength(1));
@@ -356,7 +356,7 @@ void main() {
     await tester.tap(find.text('I Understand & Continue'));
     await tester.pumpAndSettle();
 
-    await controller.submitAudioToBackend();
+    await controller.debugSubmitAudioBytes(_testAudioBytes);
     await tester.pumpAndSettle();
 
     expect(find.text('Transcribed Text'), findsOneWidget);
@@ -393,17 +393,61 @@ void main() {
     await tester.tap(find.text('I Understand & Continue'));
     await tester.pumpAndSettle();
 
-    await controller.submitAudioToBackend();
+    await controller.debugSubmitAudioBytes(_testAudioBytes);
     await tester.pumpAndSettle();
 
     expect(find.text('Transcribed Text'), findsOneWidget);
     expect(
-      find.text('No speech detected or transcript unavailable.'),
+      find.text('The audio is empty.'),
       findsOneWidget,
     );
     expect(find.text('Text Stress Result'), findsOneWidget);
     expect(find.text('---'), findsNWidgets(2));
     expect(find.textContaining('Keyword fallback was used'), findsOneWidget);
+
+    controller.dispose();
+  });
+
+  testWidgets('Empty captured audio is reported and not sent to backend', (
+    tester,
+  ) async {
+    final api = _TrackingPredictionApiService();
+    final stressRepo = _FakeStressRepository();
+    final controller = StressAssessmentController(
+      stressRepo,
+      apiService: api,
+    );
+
+    await controller.submitAudioToBackend();
+
+    expect(controller.recordingState, RecordingState.error);
+    expect(
+      controller.errorMessage,
+      'The audio is empty. Please record again.',
+    );
+    expect(controller.latestResult, isNull);
+    expect(stressRepo.saved, isEmpty);
+    expect(api.callCount, 0);
+
+    controller.dispose();
+  });
+
+  testWidgets('Backend empty audio error shows the audio is empty message', (
+    tester,
+  ) async {
+    final controller = StressAssessmentController(
+      _FakeStressRepository(),
+      apiService: _EmptyAudioErrorPredictionApiService(),
+    );
+
+    await controller.debugSubmitAudioBytes(_testAudioBytes);
+
+    expect(controller.recordingState, RecordingState.error);
+    expect(
+      controller.errorMessage,
+      'The audio is empty. Please record again.',
+    );
+    expect(controller.latestResult, isNull);
 
     controller.dispose();
   });
@@ -486,6 +530,10 @@ TaskModel _task(
     createdAt: DateTime.now(),
   );
 }
+
+final Uint8List _testAudioBytes = Uint8List.fromList(
+  List<int>.generate(256, (i) => i % 256),
+);
 
 class _SeededTaskRepository extends TaskRepository {
   final List<TaskModel> seededTasks;
@@ -602,6 +650,35 @@ class _FakeTextMissingPredictionApiService extends ApiService {
       'transcript': '',
       'text_model_name': 'keyword_fallback',
     };
+  }
+}
+
+class _TrackingPredictionApiService extends ApiService {
+  int callCount = 0;
+
+  @override
+  Future<Map<String, dynamic>> predictStress({
+    String? audioFilePath,
+    Uint8List? audioBytes,
+    String filename = 'audio_sample.wav',
+  }) async {
+    callCount++;
+    return {
+      'stress_label': 'Low Stress',
+      'confidence_score': 90.0,
+      'transcript': 'Test transcript.',
+    };
+  }
+}
+
+class _EmptyAudioErrorPredictionApiService extends ApiService {
+  @override
+  Future<Map<String, dynamic>> predictStress({
+    String? audioFilePath,
+    Uint8List? audioBytes,
+    String filename = 'audio_sample.wav',
+  }) async {
+    throw const ApiException('Uploaded audio file is empty.');
   }
 }
 

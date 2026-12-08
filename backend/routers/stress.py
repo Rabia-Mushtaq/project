@@ -35,7 +35,9 @@ async def predict_stress(
 
     try:
         classifier = get_classifier()
-        stress_label, confidence_score = classifier.predict(audio_data, sample_rate=16000)
+        stress_label, confidence_score, class_probabilities = classifier.predict(
+            audio_data, sample_rate=16000
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"AI inference error: {str(e)}")
 
@@ -67,6 +69,7 @@ async def predict_stress(
     return StressPredictionResponse(
         stress_label=stress_label,
         confidence_score=confidence_score,
+        class_probabilities=class_probabilities,
         model_name=classifier.model_name,
         audio_duration_seconds=duration_seconds,
         transcript=transcript or None,

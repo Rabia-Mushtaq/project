@@ -145,7 +145,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('I Understand & Continue'));
     await tester.pumpAndSettle();
-    await stressController.submitAudioToBackend();
+    await stressController.debugSubmitAudioBytes(_testAudioBytes);
     await tester.pumpAndSettle();
 
     final errors = <String>[];
@@ -166,6 +166,10 @@ void main() {
     await tester.pump();
   });
 }
+
+final Uint8List _testAudioBytes = Uint8List.fromList(
+  List<int>.generate(256, (i) => i % 256),
+);
 
 Widget _buildApp(
   Widget screen, {

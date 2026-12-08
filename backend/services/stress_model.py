@@ -180,10 +180,10 @@ class BestHeadClassifier:
         projected = (projected - np.mean(projected)) / (np.std(projected) + 1e-6)
         return projected
 
-    def predict(self, audio_data: np.ndarray, sample_rate: int = 16000) -> Tuple[str, float]:
+    def predict(self, audio_data: np.ndarray, sample_rate: int = 16000) -> Tuple[str, float, dict]:
         """
         Runs inference through the HuBERT classification head.
-        Returns (predicted_stress_label, confidence_score_percentage).
+        Returns (predicted_stress_label, confidence_score_percentage, class_probabilities).
         """
         if not self.loaded:
             self.load_model()
@@ -213,7 +213,13 @@ class BestHeadClassifier:
         predicted_label = self.id_to_label.get(pred_index, "Medium Stress")
         confidence_score = round(float(probs[pred_index]) * 100.0, 1)
 
-        return predicted_label, confidence_score
+        # Step 5: Expose per-class probabilities as percentages
+        class_probabilities = {
+            self.id_to_label.get(index, f"Class {index}"): round(float(prob) * 100.0, 1)
+            for index, prob in enumerate(probs)
+        }
+
+        return predicted_label, confidence_score, class_probabilities
 
 
 # Singleton instance loaded once when FastAPI starts

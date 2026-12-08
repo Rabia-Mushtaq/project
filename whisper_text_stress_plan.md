@@ -201,7 +201,7 @@ Add the three new text result fields to create and response schemas.
 
 - Insert a responsive transcript card after the voice result card and before acoustic metrics.
 - Show `Transcribed Text` with `SelectableText`.
-- Show `No speech detected or transcript unavailable.` when transcript is missing.
+- Show `The audio is empty.` when transcript is missing.
 - Add a separate `Text Stress Result` card showing text label, confidence, and `---` when unavailable.
 - Show a fallback indicator when the backend reports keyword fallback instead of TF-IDF plus logistic regression.
 - Use `Expanded`, `Flexible`, and `Wrap` to avoid 320px overflow.

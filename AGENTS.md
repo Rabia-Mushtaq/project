@@ -320,5 +320,23 @@ All 11 project rules documented in `.agents/rules/project-rules.md` are actively
   - Documented the current architecture with Flutter local first repositories, FastAPI routers and services, HuBERT Base voice stress, Whisper transcription, separate text stress, PSS-4 separation, productivity formula, offline sync, and independent stress and productivity timelines.
   - Linked `design.md` from `README.md`.
   - Verification: documentation only, no application code changed; required section headings and no em dashes verified.
+- **Phase 37 Voice Stress Class Probabilities (Completed)**:
+  - `BestHeadClassifier.predict` now also returns per-class probabilities mapped to `Low Stress`, `Medium Stress`, and `High Stress`.
+  - `POST /predict-stress` returns a new `class_probabilities` object of percentage values.
+  - `StressAssessmentController` parses `class_probabilities`, normalizes label keys, and falls back to a label/confidence distribution when the field is missing.
+  - Added `StressProbabilityCard`, which shows each class percentage with a colored progress bar, and replaced the removed acoustic biomarker grid on the voice recording screen.
+  - Deleted the now-unused `acoustic_metrics_grid.dart`; acoustic values are still persisted with stress logs.
+  - Updated `README.md` voice prediction response description.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 49/49 passed; `python -m compileall -q backend` passed; backend `unittest` 16/16 passed.
 
 
+
+- **Phase 38 Empty Audio Guard (Completed)**:
+  - Removed `_generateSyntheticWav` from `StressAssessmentController`; the frontend no longer fabricates audio for missing microphone captures.
+  - `submitAudioToBackend` now stops when the recorded file is missing or empty and sets the error `The audio is empty. Please record again.` without calling the backend.
+  - The Transcribed Text card now shows `The audio is empty.` when the transcript is missing instead of the old no-speech message.
+  - Backend errors that report empty or too-short audio are mapped to the same empty-audio message instead of a raw prediction failure.
+  - Added a `@visibleForTesting` `debugSubmitAudioBytes` seam so tests can drive the success path without real file I/O or fabricated audio.
+  - Updated `test/daily_plan_controller_test.dart` and `test/responsive_audit_test.dart` for real audio injection, added empty-audio guard and backend empty-error tests, and updated the transcript fallback assertion.
+  - Updated `README.md` and `whisper_text_stress_plan.md`.
+  - Verification: `flutter analyze` 0 issues; `flutter test` 51/51 passed.
